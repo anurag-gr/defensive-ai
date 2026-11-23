@@ -1,0 +1,787 @@
+{
+  "name": "defensive-ai offline ATT&CK knowledge base",
+  "attack_version_reference": "MITRE ATT&CK Enterprise v20.1 (current since 2026-10-13, https://attack.mitre.org/resources/versions/)",
+  "tactic_note": "ATT&CK v19 split 'Defense Evasion' into 'Stealth' and 'Defense Impairment' (https://attack.mitre.org/resources/updates/updates-april-2026/). Tactic labels here follow that split; verify against the bundled STIX bundle when refreshing.",
+  "use_policy": "Defensive use only. Entries describe how to recognize and respond to techniques; they contain no exploit code or offensive procedures.",
+  "tactic_order": [
+    "Reconnaissance",
+    "Resource Development",
+    "Initial Access",
+    "Execution",
+    "Persistence",
+    "Privilege Escalation",
+    "Defense Impairment",
+    "Stealth",
+    "Credential Access",
+    "Discovery",
+    "Lateral Movement",
+    "Collection",
+    "Command and Control",
+    "Exfiltration",
+    "Impact"
+  ],
+  "techniques": [
+    {
+      "id": "T1595",
+      "name": "Active Scanning",
+      "tactics": [
+        "Reconnaissance"
+      ],
+      "severity": 3,
+      "signal_types": [
+        "port_scan_external"
+      ],
+      "plain_language": "Someone outside is knocking on many doors of your network to see which ones are open.",
+      "why_it_matters": "Scanning is usually the first step before a real attack; it tells an attacker what to target.",
+      "detection_indicators": [
+        "Many connection attempts to different ports from one address in a short time",
+        "Connection attempts to closed ports"
+      ],
+      "detection_rules": [
+        "suricata: ET SCAN rule group",
+        "zeek: Scan::Port_Scan notice"
+      ],
+      "defensive_responses": [
+        "Watch the scanning address closely",
+        "Make sure only needed ports are open"
+      ],
+      "mitigation_actions": [
+        "block_ip"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1595/"
+    },
+    {
+      "id": "T1046",
+      "name": "Network Service Discovery",
+      "tactics": [
+        "Discovery"
+      ],
+      "severity": 4,
+      "signal_types": [
+        "port_scan",
+        "service_probe"
+      ],
+      "plain_language": "A device is sweeping your network to list which services are running.",
+      "why_it_matters": "If it comes from inside your network, a machine may already be compromised and mapping targets.",
+      "detection_indicators": [
+        "One host contacting many ports or many hosts within minutes",
+        "SYN packets with no completed handshake"
+      ],
+      "detection_rules": [
+        "suricata: ET SCAN rule group",
+        "sigma: network port scan (firewall logs)"
+      ],
+      "defensive_responses": [
+        "Identify the scanning device and confirm whether it is authorized",
+        "Block the source if unauthorized"
+      ],
+      "mitigation_actions": [
+        "block_ip"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1046/"
+    },
+    {
+      "id": "T1110",
+      "name": "Brute Force",
+      "tactics": [
+        "Credential Access"
+      ],
+      "severity": 6,
+      "signal_types": [
+        "ssh_failed_login",
+        "auth_failure_burst"
+      ],
+      "plain_language": "Someone is guessing passwords over and over to break into an account.",
+      "why_it_matters": "If one guess succeeds, the attacker gets the same access as the real user.",
+      "detection_indicators": [
+        "Many failed logins from one address",
+        "Failed logins across many usernames"
+      ],
+      "detection_rules": [
+        "sigma: sshd failed password burst",
+        "auth.log: 'Failed password for'"
+      ],
+      "defensive_responses": [
+        "Block the guessing address",
+        "Turn off password logins and use keys",
+        "Check whether any login succeeded"
+      ],
+      "mitigation_actions": [
+        "block_ip",
+        "harden_ssh"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1110/"
+    },
+    {
+      "id": "T1110.001",
+      "name": "Brute Force: Password Guessing",
+      "tactics": [
+        "Credential Access"
+      ],
+      "severity": 6,
+      "signal_types": [
+        "ssh_failed_login"
+      ],
+      "plain_language": "Repeated password guesses against one account.",
+      "why_it_matters": "A weak password can be guessed in minutes.",
+      "detection_indicators": [
+        "Many failures for the same username"
+      ],
+      "detection_rules": [
+        "sigma: sshd failed password burst"
+      ],
+      "defensive_responses": [
+        "Block the address",
+        "Enforce key-only login"
+      ],
+      "mitigation_actions": [
+        "block_ip",
+        "harden_ssh"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1110/001/"
+    },
+    {
+      "id": "T1110.003",
+      "name": "Brute Force: Password Spraying",
+      "tactics": [
+        "Credential Access"
+      ],
+      "severity": 6,
+      "signal_types": [
+        "password_spray"
+      ],
+      "plain_language": "One common password is being tried against many accounts.",
+      "why_it_matters": "Avoids lockouts, so it often goes unnoticed.",
+      "detection_indicators": [
+        "Failures across many different usernames from one source"
+      ],
+      "detection_rules": [
+        "sigma: many distinct users failed from one source"
+      ],
+      "defensive_responses": [
+        "Block the address",
+        "Review accounts with weak passwords"
+      ],
+      "mitigation_actions": [
+        "block_ip",
+        "harden_ssh"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1110/003/"
+    },
+    {
+      "id": "T1110.004",
+      "name": "Brute Force: Credential Stuffing",
+      "tactics": [
+        "Credential Access"
+      ],
+      "severity": 6,
+      "signal_types": [
+        "credential_stuffing"
+      ],
+      "plain_language": "Username/password pairs leaked elsewhere are being tried on your system.",
+      "why_it_matters": "People reuse passwords; one leak can open many doors.",
+      "detection_indicators": [
+        "Many username/password pairs tried, each a few times"
+      ],
+      "detection_rules": [
+        "sigma: many distinct users failed from one source"
+      ],
+      "defensive_responses": [
+        "Block the address",
+        "Force password resets for targeted accounts"
+      ],
+      "mitigation_actions": [
+        "block_ip",
+        "harden_ssh"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1110/004/"
+    },
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "tactics": [
+        "Initial Access",
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "severity": 8,
+      "signal_types": [
+        "login_success_after_failures",
+        "unusual_login"
+      ],
+      "plain_language": "Someone logged in successfully with a real account, possibly a stolen one.",
+      "why_it_matters": "A successful login after many failures strongly suggests the password was guessed.",
+      "detection_indicators": [
+        "Successful login right after a burst of failures",
+        "Login from a never-seen address"
+      ],
+      "detection_rules": [
+        "sigma: successful logon after brute force"
+      ],
+      "defensive_responses": [
+        "Lock the affected account",
+        "End its active sessions",
+        "Rotate its password and keys"
+      ],
+      "mitigation_actions": [
+        "lock_account",
+        "harden_ssh"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1078/"
+    },
+    {
+      "id": "T1021.004",
+      "name": "Remote Services: SSH",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "severity": 6,
+      "signal_types": [
+        "ssh_lateral"
+      ],
+      "plain_language": "Someone is using SSH to hop from one of your machines to another.",
+      "why_it_matters": "Lets an attacker spread across the network.",
+      "detection_indicators": [
+        "SSH from an internal host that normally does not use SSH"
+      ],
+      "detection_rules": [
+        "zeek: ssh.log internal-to-internal"
+      ],
+      "defensive_responses": [
+        "Restrict which hosts may SSH to which",
+        "Isolate the source host"
+      ],
+      "mitigation_actions": [
+        "block_ip",
+        "harden_ssh"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1021/004/"
+    },
+    {
+      "id": "T1133",
+      "name": "External Remote Services",
+      "tactics": [
+        "Initial Access",
+        "Persistence"
+      ],
+      "severity": 6,
+      "signal_types": [
+        "remote_service_exposed"
+      ],
+      "plain_language": "A remote-access service (SSH, RDP, VNC) is reachable from outside.",
+      "why_it_matters": "Exposed remote access is a top way attackers get in.",
+      "detection_indicators": [
+        "Remote-access port listening on all interfaces"
+      ],
+      "detection_rules": [
+        "local scanner: exposed remote-access port"
+      ],
+      "defensive_responses": [
+        "Limit the service to your local network or a VPN"
+      ],
+      "mitigation_actions": [
+        "close_port"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1133/"
+    },
+    {
+      "id": "T1190",
+      "name": "Exploit Public-Facing Application",
+      "tactics": [
+        "Initial Access"
+      ],
+      "severity": 8,
+      "signal_types": [
+        "exploit_attempt",
+        "vulnerable_service"
+      ],
+      "plain_language": "A service you expose has a known weakness that attackers can use to break in.",
+      "why_it_matters": "Known flaws have ready-made attack tools.",
+      "detection_indicators": [
+        "Service banner matches a known-vulnerable version",
+        "IDS exploit signature hit"
+      ],
+      "detection_rules": [
+        "suricata: ET EXPLOIT rule group",
+        "local scanner: vulnerable banner"
+      ],
+      "defensive_responses": [
+        "Update the software",
+        "Block the service from untrusted networks until patched"
+      ],
+      "mitigation_actions": [
+        "close_port"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1190/"
+    },
+    {
+      "id": "T1210",
+      "name": "Exploitation of Remote Services",
+      "tactics": [
+        "Lateral Movement"
+      ],
+      "severity": 7,
+      "signal_types": [
+        "internal_exploit_attempt"
+      ],
+      "plain_language": "An internal machine is attacking a weakness in another internal machine.",
+      "why_it_matters": "Means an attacker is already inside and spreading.",
+      "detection_indicators": [
+        "IDS exploit hit between internal hosts"
+      ],
+      "detection_rules": [
+        "suricata: ET EXPLOIT (internal)"
+      ],
+      "defensive_responses": [
+        "Isolate the source host",
+        "Patch the target"
+      ],
+      "mitigation_actions": [
+        "block_ip"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1210/"
+    },
+    {
+      "id": "T1068",
+      "name": "Exploitation for Privilege Escalation",
+      "tactics": [
+        "Privilege Escalation"
+      ],
+      "severity": 7,
+      "signal_types": [
+        "privesc_vulnerable_component"
+      ],
+      "plain_language": "A program on this machine has a known flaw that lets a normal user become administrator.",
+      "why_it_matters": "Turns a small break-in into full control.",
+      "detection_indicators": [
+        "Known-vulnerable sudo/pkexec version installed"
+      ],
+      "detection_rules": [
+        "local scanner: vulnerable local component"
+      ],
+      "defensive_responses": [
+        "Update the affected package"
+      ],
+      "mitigation_actions": [
+        "update_package"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1068/"
+    },
+    {
+      "id": "T1071",
+      "name": "Application Layer Protocol",
+      "tactics": [
+        "Command and Control"
+      ],
+      "severity": 7,
+      "signal_types": [
+        "beacon_outbound"
+      ],
+      "plain_language": "A device is regularly 'phoning home' to an outside server, like a check-in signal.",
+      "why_it_matters": "Regular check-ins are how attackers remotely control infected machines.",
+      "detection_indicators": [
+        "Outbound connections at very regular intervals to the same address",
+        "Small, repeated payloads"
+      ],
+      "detection_rules": [
+        "zeek: conn.log periodicity analysis",
+        "suricata: ET MALWARE / ET CNC"
+      ],
+      "defensive_responses": [
+        "Block the outside address",
+        "Isolate the device",
+        "Inspect it for malware"
+      ],
+      "mitigation_actions": [
+        "block_outbound",
+        "isolate_host"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1071/"
+    },
+    {
+      "id": "T1071.004",
+      "name": "Application Layer Protocol: DNS",
+      "tactics": [
+        "Command and Control"
+      ],
+      "severity": 7,
+      "signal_types": [
+        "dns_tunnel"
+      ],
+      "plain_language": "Hidden messages are being sent inside normal-looking DNS lookups.",
+      "why_it_matters": "DNS is rarely blocked, so attackers hide control traffic in it.",
+      "detection_indicators": [
+        "Very long or random-looking subdomains",
+        "High volume of TXT queries"
+      ],
+      "detection_rules": [
+        "zeek: dns.log long query names"
+      ],
+      "defensive_responses": [
+        "Block the domain at the local resolver",
+        "Isolate the device"
+      ],
+      "mitigation_actions": [
+        "block_outbound",
+        "isolate_host"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1071/004/"
+    },
+    {
+      "id": "T1573",
+      "name": "Encrypted Channel",
+      "tactics": [
+        "Command and Control"
+      ],
+      "severity": 6,
+      "signal_types": [
+        "unknown_tls_outbound"
+      ],
+      "plain_language": "A device is talking to an unknown outside server over an encrypted connection.",
+      "why_it_matters": "Encryption hides what is being sent or received.",
+      "detection_indicators": [
+        "TLS to rare destinations with self-signed certificates"
+      ],
+      "detection_rules": [
+        "zeek: ssl.log rare JA3/JA4"
+      ],
+      "defensive_responses": [
+        "Block the destination",
+        "Investigate the device"
+      ],
+      "mitigation_actions": [
+        "block_outbound"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1573/"
+    },
+    {
+      "id": "T1041",
+      "name": "Exfiltration Over C2 Channel",
+      "tactics": [
+        "Exfiltration"
+      ],
+      "severity": 8,
+      "signal_types": [
+        "large_outbound_transfer"
+      ],
+      "plain_language": "Data is being sent out through the same channel an attacker uses to control the device.",
+      "why_it_matters": "This is how stolen data leaves your network.",
+      "detection_indicators": [
+        "Unusually large outbound transfer to a beaconing destination"
+      ],
+      "detection_rules": [
+        "zeek: conn.log orig_bytes outlier"
+      ],
+      "defensive_responses": [
+        "Block the destination immediately",
+        "Preserve logs for review"
+      ],
+      "mitigation_actions": [
+        "block_outbound",
+        "isolate_host"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1041/"
+    },
+    {
+      "id": "T1048",
+      "name": "Exfiltration Over Alternative Protocol",
+      "tactics": [
+        "Exfiltration"
+      ],
+      "severity": 8,
+      "signal_types": [
+        "exfil_alt_protocol"
+      ],
+      "plain_language": "Data is leaving through an unusual route such as FTP or DNS.",
+      "why_it_matters": "Attackers use odd routes to sneak data past defenses.",
+      "detection_indicators": [
+        "Outbound FTP/SMB/DNS volume spike"
+      ],
+      "detection_rules": [
+        "zeek: conn.log protocol outlier"
+      ],
+      "defensive_responses": [
+        "Block outbound traffic on that protocol"
+      ],
+      "mitigation_actions": [
+        "block_outbound"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1048/"
+    },
+    {
+      "id": "T1003",
+      "name": "OS Credential Dumping",
+      "tactics": [
+        "Credential Access"
+      ],
+      "severity": 9,
+      "signal_types": [
+        "credential_file_access"
+      ],
+      "plain_language": "Something tried to read the file where the system stores password data.",
+      "why_it_matters": "With those hashes, attackers can crack passwords offline.",
+      "detection_indicators": [
+        "Read of /etc/shadow by a non-system process"
+      ],
+      "detection_rules": [
+        "auditd: watch /etc/shadow (-w /etc/shadow -p r)",
+        "sigma: linux shadow file read"
+      ],
+      "defensive_responses": [
+        "Isolate the host",
+        "Rotate all local passwords"
+      ],
+      "mitigation_actions": [
+        "isolate_host",
+        "fix_permissions"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1003/"
+    },
+    {
+      "id": "T1552.004",
+      "name": "Unsecured Credentials: Private Keys",
+      "tactics": [
+        "Credential Access"
+      ],
+      "severity": 7,
+      "signal_types": [
+        "private_key_exposed"
+      ],
+      "plain_language": "A secret key file can be read by people who should not see it.",
+      "why_it_matters": "Anyone with the key can log in as you.",
+      "detection_indicators": [
+        "Private key files readable by group or others"
+      ],
+      "detection_rules": [
+        "local scanner: key permission check"
+      ],
+      "defensive_responses": [
+        "Restrict the file to its owner only (chmod 600)",
+        "Rotate the key if it may have been copied"
+      ],
+      "mitigation_actions": [
+        "fix_permissions"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1552/004/"
+    },
+    {
+      "id": "T1098.004",
+      "name": "Account Manipulation: SSH Authorized Keys",
+      "tactics": [
+        "Persistence"
+      ],
+      "severity": 7,
+      "signal_types": [
+        "authorized_keys_modified"
+      ],
+      "plain_language": "Someone added a new key that lets them log in without a password.",
+      "why_it_matters": "This gives an attacker a permanent back door.",
+      "detection_indicators": [
+        "Change to ~/.ssh/authorized_keys outside a change window"
+      ],
+      "detection_rules": [
+        "auditd: watch authorized_keys files"
+      ],
+      "defensive_responses": [
+        "Remove unknown keys",
+        "Lock down write permissions"
+      ],
+      "mitigation_actions": [
+        "fix_permissions"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1098/004/"
+    },
+    {
+      "id": "T1053.003",
+      "name": "Scheduled Task/Job: Cron",
+      "tactics": [
+        "Execution",
+        "Persistence"
+      ],
+      "severity": 6,
+      "signal_types": [
+        "cron_modified"
+      ],
+      "plain_language": "A new scheduled task was added that runs automatically.",
+      "why_it_matters": "Attackers use scheduled tasks to keep coming back after a reboot.",
+      "detection_indicators": [
+        "New entries in /etc/cron* or user crontabs"
+      ],
+      "detection_rules": [
+        "auditd: watch /etc/crontab and /etc/cron.d"
+      ],
+      "defensive_responses": [
+        "Review and remove unknown jobs"
+      ],
+      "mitigation_actions": [
+        "review_config"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1053/003/"
+    },
+    {
+      "id": "T1059.004",
+      "name": "Command and Scripting Interpreter: Unix Shell",
+      "tactics": [
+        "Execution"
+      ],
+      "severity": 5,
+      "signal_types": [
+        "suspicious_shell"
+      ],
+      "plain_language": "A command shell was started in an unusual way, for example by a web server.",
+      "why_it_matters": "Often the moment an attacker starts running their own commands.",
+      "detection_indicators": [
+        "Web/database service spawning /bin/sh"
+      ],
+      "detection_rules": [
+        "sigma: web server spawning shell"
+      ],
+      "defensive_responses": [
+        "Stop the parent service",
+        "Isolate the host"
+      ],
+      "mitigation_actions": [
+        "isolate_host"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1059/004/"
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactics": [
+        "Command and Control"
+      ],
+      "severity": 6,
+      "signal_types": [
+        "tool_download"
+      ],
+      "plain_language": "A device downloaded a tool or script from an outside address.",
+      "why_it_matters": "Attackers bring in their own tools after breaking in.",
+      "detection_indicators": [
+        "curl/wget to raw IPs",
+        "Executable downloaded to /tmp"
+      ],
+      "detection_rules": [
+        "sigma: download to tmp and execute"
+      ],
+      "defensive_responses": [
+        "Block the address",
+        "Delete the file and investigate"
+      ],
+      "mitigation_actions": [
+        "block_outbound"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1105/"
+    },
+    {
+      "id": "T1562.004",
+      "name": "Impair Defenses: Disable or Modify System Firewall",
+      "tactics": [
+        "Defense Impairment"
+      ],
+      "severity": 8,
+      "signal_types": [
+        "firewall_disabled"
+      ],
+      "plain_language": "The firewall was turned off or weakened.",
+      "why_it_matters": "Without the firewall, every open service is exposed.",
+      "detection_indicators": [
+        "ufw disabled",
+        "iptables/nftables rules flushed"
+      ],
+      "detection_rules": [
+        "auditd: execve of ufw/iptables/nft"
+      ],
+      "defensive_responses": [
+        "Re-enable the firewall",
+        "Find out who changed it"
+      ],
+      "mitigation_actions": [
+        "enable_firewall"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1562/004/"
+    },
+    {
+      "id": "T1070.002",
+      "name": "Indicator Removal: Clear Linux or Mac System Logs",
+      "tactics": [
+        "Stealth"
+      ],
+      "severity": 7,
+      "signal_types": [
+        "logs_cleared"
+      ],
+      "plain_language": "System logs were deleted or emptied.",
+      "why_it_matters": "Attackers erase logs to hide what they did.",
+      "detection_indicators": [
+        "Sudden truncation of /var/log files"
+      ],
+      "detection_rules": [
+        "auditd: watch /var/log writes/truncates"
+      ],
+      "defensive_responses": [
+        "Preserve remaining logs on the box",
+        "Investigate the host"
+      ],
+      "mitigation_actions": [
+        "isolate_host"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1070/002/"
+    },
+    {
+      "id": "T1486",
+      "name": "Data Encrypted for Impact",
+      "tactics": [
+        "Impact"
+      ],
+      "severity": 10,
+      "signal_types": [
+        "mass_file_encryption"
+      ],
+      "plain_language": "Files are being scrambled so you cannot open them (ransomware).",
+      "why_it_matters": "This can lock you out of your data and is often paired with an extortion demand.",
+      "detection_indicators": [
+        "Many files rewritten with new extensions in minutes"
+      ],
+      "detection_rules": [
+        "yara: ransomware note patterns",
+        "auditd: high-rate rename"
+      ],
+      "defensive_responses": [
+        "Disconnect the device immediately",
+        "Restore from offline backup"
+      ],
+      "mitigation_actions": [
+        "isolate_host"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1486/"
+    },
+    {
+      "id": "T1498",
+      "name": "Network Denial of Service",
+      "tactics": [
+        "Impact"
+      ],
+      "severity": 6,
+      "signal_types": [
+        "traffic_flood"
+      ],
+      "plain_language": "Your network is being flooded with traffic to knock services offline.",
+      "why_it_matters": "Legitimate users lose access.",
+      "detection_indicators": [
+        "Packet rate far above baseline from many sources"
+      ],
+      "detection_rules": [
+        "suricata: threshold rules"
+      ],
+      "defensive_responses": [
+        "Rate-limit at the firewall",
+        "Block worst sources"
+      ],
+      "mitigation_actions": [
+        "block_ip"
+      ],
+      "url": "https://attack.mitre.org/techniques/T1498/"
+    }
+  ]
+}

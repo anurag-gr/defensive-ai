@@ -1,0 +1,488 @@
+{
+  "name": "defensive-ai offline vulnerability & misconfiguration ruleset",
+  "version": "2026.11.23",
+  "note": "Version-based matches only. Linux distributions often backport security fixes without changing the upstream version string, so every version match is reported as 'likely' and must be confirmed with the distro's package changelog.",
+  "port_rules": [
+    {
+      "port": 23,
+      "proto": "tcp",
+      "service": "Telnet",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1133",
+        "T1110"
+      ],
+      "plain": "Telnet sends passwords as plain text that anyone on the network can read.",
+      "fix": "Turn off Telnet and use SSH instead.",
+      "action": "close_port"
+    },
+    {
+      "port": 21,
+      "proto": "tcp",
+      "service": "FTP",
+      "severity": "WARNING",
+      "attack": [
+        "T1190",
+        "T1048"
+      ],
+      "plain": "FTP usually sends passwords and files unencrypted.",
+      "fix": "Turn off FTP or replace it with SFTP.",
+      "action": "close_port"
+    },
+    {
+      "port": 22,
+      "proto": "tcp",
+      "service": "SSH",
+      "severity": "OK",
+      "attack": [
+        "T1133",
+        "T1021.004"
+      ],
+      "plain": "SSH remote login is available.",
+      "fix": "Keep SSH limited to your local network and use keys instead of passwords.",
+      "action": "harden_ssh",
+      "exposed_severity": "WARNING"
+    },
+    {
+      "port": 3389,
+      "proto": "tcp",
+      "service": "Remote Desktop (RDP)",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1133",
+        "T1110"
+      ],
+      "plain": "Remote Desktop open to the network is a top target for password guessing and ransomware gangs.",
+      "fix": "Close RDP or restrict it to a VPN/local network.",
+      "action": "close_port"
+    },
+    {
+      "port": 5900,
+      "proto": "tcp",
+      "service": "VNC remote screen",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1133"
+      ],
+      "plain": "VNC lets someone see and control the screen; it often has weak or no passwords.",
+      "fix": "Close VNC or restrict it to localhost and tunnel over SSH.",
+      "action": "close_port"
+    },
+    {
+      "port": 445,
+      "proto": "tcp",
+      "service": "Windows file sharing (SMB)",
+      "severity": "WARNING",
+      "attack": [
+        "T1210",
+        "T1021.004"
+      ],
+      "plain": "File sharing exposed to the network has been used by worms and ransomware.",
+      "fix": "Limit file sharing to trusted local hosts.",
+      "action": "close_port"
+    },
+    {
+      "port": 139,
+      "proto": "tcp",
+      "service": "NetBIOS file sharing",
+      "severity": "WARNING",
+      "attack": [
+        "T1210"
+      ],
+      "plain": "Old file-sharing protocol that leaks information about the machine.",
+      "fix": "Disable NetBIOS if you do not need it.",
+      "action": "close_port"
+    },
+    {
+      "port": 6379,
+      "proto": "tcp",
+      "service": "Redis database",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1190"
+      ],
+      "plain": "Redis has no password by default; anyone who can reach it can read or change data and sometimes run commands.",
+      "fix": "Bind Redis to 127.0.0.1 and set a password.",
+      "action": "close_port"
+    },
+    {
+      "port": 27017,
+      "proto": "tcp",
+      "service": "MongoDB database",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1190"
+      ],
+      "plain": "Exposed MongoDB databases are routinely wiped and held for ransom.",
+      "fix": "Bind MongoDB to 127.0.0.1 and enable authentication.",
+      "action": "close_port"
+    },
+    {
+      "port": 9200,
+      "proto": "tcp",
+      "service": "Elasticsearch",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1190"
+      ],
+      "plain": "An exposed search database can leak all stored data.",
+      "fix": "Bind to 127.0.0.1 and enable security.",
+      "action": "close_port"
+    },
+    {
+      "port": 11211,
+      "proto": "tcp",
+      "service": "Memcached",
+      "severity": "WARNING",
+      "attack": [
+        "T1498"
+      ],
+      "plain": "Memcached can be abused to flood other networks and leaks cached data.",
+      "fix": "Bind to 127.0.0.1.",
+      "action": "close_port"
+    },
+    {
+      "port": 2375,
+      "proto": "tcp",
+      "service": "Docker API (unencrypted)",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1190",
+        "T1068"
+      ],
+      "plain": "The unencrypted Docker API gives full control of the machine to anyone who can reach it.",
+      "fix": "Disable TCP access to Docker or require TLS (port 2376).",
+      "action": "close_port"
+    },
+    {
+      "port": 3306,
+      "proto": "tcp",
+      "service": "MySQL/MariaDB database",
+      "severity": "WARNING",
+      "attack": [
+        "T1190",
+        "T1110"
+      ],
+      "plain": "Databases should not be reachable from the network unless required.",
+      "fix": "Bind to 127.0.0.1 or firewall it to app servers only.",
+      "action": "close_port"
+    },
+    {
+      "port": 5432,
+      "proto": "tcp",
+      "service": "PostgreSQL database",
+      "severity": "WARNING",
+      "attack": [
+        "T1190",
+        "T1110"
+      ],
+      "plain": "Databases should not be reachable from the network unless required.",
+      "fix": "Bind to 127.0.0.1 or firewall it to app servers only.",
+      "action": "close_port"
+    },
+    {
+      "port": 161,
+      "proto": "udp",
+      "service": "SNMP",
+      "severity": "WARNING",
+      "attack": [
+        "T1046"
+      ],
+      "plain": "SNMP with default 'public' community strings leaks device details.",
+      "fix": "Disable SNMP or use SNMPv3 with authentication.",
+      "action": "close_port"
+    },
+    {
+      "port": 69,
+      "proto": "udp",
+      "service": "TFTP",
+      "severity": "WARNING",
+      "attack": [
+        "T1048"
+      ],
+      "plain": "TFTP has no passwords at all.",
+      "fix": "Disable TFTP when not provisioning devices.",
+      "action": "close_port"
+    }
+  ],
+  "banner_rules": [
+    {
+      "id": "CVE-2024-6387",
+      "product": "OpenSSH",
+      "regex": "OpenSSH_([0-9][0-9.p]*)",
+      "affected": [
+        {
+          "min": "8.5p1",
+          "max_exclusive": "9.8p1"
+        },
+        {
+          "min": "0",
+          "max_exclusive": "4.4p1"
+        }
+      ],
+      "severity": "CRITICAL",
+      "attack": [
+        "T1190"
+      ],
+      "plain": "This OpenSSH version is in the range affected by 'regreSSHion', a flaw that can let a remote attacker take over the machine.",
+      "fix": "Update OpenSSH to 9.8p1 or later (or your distro's patched build).",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387"
+    },
+    {
+      "id": "CVE-2018-15473",
+      "product": "OpenSSH",
+      "regex": "OpenSSH_([0-9][0-9.p]*)",
+      "affected": [
+        {
+          "min": "0",
+          "max_exclusive": "7.7"
+        }
+      ],
+      "severity": "WARNING",
+      "attack": [
+        "T1110"
+      ],
+      "plain": "This old OpenSSH version lets attackers check which usernames exist, making password guessing easier.",
+      "fix": "Update OpenSSH.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-15473"
+    },
+    {
+      "id": "CVE-2011-2523",
+      "product": "vsftpd",
+      "regex": "vsFTPd ([0-9.]+)",
+      "affected": [
+        {
+          "min": "2.3.4",
+          "max_exclusive": "2.3.5"
+        }
+      ],
+      "severity": "CRITICAL",
+      "attack": [
+        "T1190"
+      ],
+      "plain": "This exact FTP server version shipped with a hidden back door.",
+      "fix": "Remove vsftpd 2.3.4 immediately and install a clean, current version.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2011-2523"
+    },
+    {
+      "id": "CVE-2015-3306",
+      "product": "ProFTPD",
+      "regex": "ProFTPD ([0-9.]+[a-z]?)",
+      "affected": [
+        {
+          "min": "1.3.5",
+          "max_exclusive": "1.3.5.1"
+        }
+      ],
+      "severity": "CRITICAL",
+      "attack": [
+        "T1190"
+      ],
+      "plain": "This FTP server version lets anyone copy files on the machine without logging in.",
+      "fix": "Update ProFTPD.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2015-3306"
+    },
+    {
+      "id": "CVE-2019-10149",
+      "product": "Exim",
+      "regex": "Exim ([0-9.]+)",
+      "affected": [
+        {
+          "min": "4.87",
+          "max_exclusive": "4.92"
+        }
+      ],
+      "severity": "CRITICAL",
+      "attack": [
+        "T1190"
+      ],
+      "plain": "This mail server version can be taken over remotely.",
+      "fix": "Update Exim to 4.92 or later.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-10149"
+    }
+  ],
+  "component_rules": [
+    {
+      "id": "CVE-2021-3156",
+      "component": "sudo",
+      "command": [
+        "sudo",
+        "-V"
+      ],
+      "regex": "Sudo version ([0-9][0-9.p]*)",
+      "affected": [
+        {
+          "min": "1.8.2",
+          "max_exclusive": "1.9.5p2"
+        }
+      ],
+      "severity": "CRITICAL",
+      "attack": [
+        "T1068"
+      ],
+      "plain": "This sudo version is in the range affected by 'Baron Samedit', which lets any local user become administrator.",
+      "fix": "Update sudo to 1.9.5p2 or later (or your distro's patched build).",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-3156"
+    },
+    {
+      "id": "CVE-2021-4034",
+      "component": "pkexec",
+      "command": [
+        "pkexec",
+        "--version"
+      ],
+      "regex": "pkexec version ([0-9.]+)",
+      "affected": [
+        {
+          "min": "0",
+          "max_exclusive": "0.120"
+        }
+      ],
+      "severity": "WARNING",
+      "attack": [
+        "T1068"
+      ],
+      "plain": "This pkexec version may be affected by 'PwnKit', which lets local users become administrator. Most distros back-patched it, so confirm with your package manager.",
+      "fix": "Update the polkit package.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-4034"
+    }
+  ],
+  "sshd_rules": [
+    {
+      "key": "permitrootlogin",
+      "bad": [
+        "yes"
+      ],
+      "severity": "CRITICAL",
+      "attack": [
+        "T1110",
+        "T1078"
+      ],
+      "plain": "The administrator (root) account can log in directly over the network.",
+      "fix": "Set 'PermitRootLogin no' and log in as a normal user.",
+      "setting": "PermitRootLogin no"
+    },
+    {
+      "key": "passwordauthentication",
+      "bad": [
+        "yes"
+      ],
+      "default_bad": true,
+      "severity": "WARNING",
+      "attack": [
+        "T1110"
+      ],
+      "plain": "Password logins are allowed, so attackers can try to guess passwords.",
+      "fix": "Use SSH keys and set 'PasswordAuthentication no'.",
+      "setting": "PasswordAuthentication no"
+    },
+    {
+      "key": "permitemptypasswords",
+      "bad": [
+        "yes"
+      ],
+      "severity": "CRITICAL",
+      "attack": [
+        "T1078"
+      ],
+      "plain": "Accounts with no password can log in over the network.",
+      "fix": "Set 'PermitEmptyPasswords no'.",
+      "setting": "PermitEmptyPasswords no"
+    },
+    {
+      "key": "x11forwarding",
+      "bad": [
+        "yes"
+      ],
+      "severity": "WARNING",
+      "attack": [
+        "T1021.004"
+      ],
+      "plain": "Remote graphical forwarding is enabled, which widens what an intruder can reach.",
+      "fix": "Set 'X11Forwarding no' unless you need it.",
+      "setting": "X11Forwarding no"
+    },
+    {
+      "key": "maxauthtries",
+      "max": 4,
+      "severity": "WARNING",
+      "attack": [
+        "T1110"
+      ],
+      "plain": "Each connection may try many passwords before being cut off.",
+      "fix": "Set 'MaxAuthTries 3'.",
+      "setting": "MaxAuthTries 3"
+    }
+  ],
+  "permission_rules": [
+    {
+      "path": "/etc/shadow",
+      "max_mode": "640",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1003"
+      ],
+      "plain": "The file holding password data can be read by ordinary users."
+    },
+    {
+      "path": "/etc/gshadow",
+      "max_mode": "640",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1003"
+      ],
+      "plain": "The file holding group password data can be read by ordinary users."
+    },
+    {
+      "path": "/etc/passwd",
+      "max_mode": "644",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1098.004"
+      ],
+      "plain": "The list of user accounts can be changed by ordinary users."
+    },
+    {
+      "path": "/etc/sudoers",
+      "max_mode": "440",
+      "severity": "CRITICAL",
+      "attack": [
+        "T1068"
+      ],
+      "plain": "The file deciding who can become administrator can be changed by the wrong people."
+    },
+    {
+      "path": "/etc/ssh/sshd_config",
+      "max_mode": "644",
+      "severity": "WARNING",
+      "attack": [
+        "T1098.004"
+      ],
+      "plain": "The SSH server settings can be changed by ordinary users."
+    },
+    {
+      "path": "/etc/crontab",
+      "max_mode": "644",
+      "severity": "WARNING",
+      "attack": [
+        "T1053.003"
+      ],
+      "plain": "System scheduled tasks can be changed by ordinary users."
+    }
+  ],
+  "key_globs": [
+    "home/*/.ssh/id_*",
+    "root/.ssh/id_*",
+    "etc/ssh/ssh_host_*_key"
+  ],
+  "authorized_keys_globs": [
+    "home/*/.ssh/authorized_keys",
+    "root/.ssh/authorized_keys"
+  ],
+  "remote_access_ports": [
+    22,
+    23,
+    3389,
+    5900
+  ]
+}
