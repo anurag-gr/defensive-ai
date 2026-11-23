@@ -1,0 +1,19 @@
+id: port-and-service-lockdown
+name: Port and service lockdown
+priority: 20
+goal: Close risky ports and services that are reachable from the network and make sure a firewall is on.
+triggers:
+  jobs: [scan, lockdown, defend]
+  techniques: [T1046, T1595, T1133, T1190, T1210, T1562.004]
+steps:
+  - id: scan-ports
+    tool: scan_local_system
+    when: not scan
+    args: {only: ["PORT-", "FIREWALL-", "CVE-"]}
+    explain: List services listening on the network (skipped if a scan already ran in this job).
+  - id: lockdown
+    tool: run_mitigation
+    args: {source: findings, actions: [close_port, enable_firewall, review_ports], min_severity: WARNING}
+    explain: Generate firewall rules that close risky ports and turn the firewall on.
+  - id: report
+    tool: write_report

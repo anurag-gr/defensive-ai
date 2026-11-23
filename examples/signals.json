@@ -1,0 +1,64 @@
+{
+  "signals": [
+    {
+      "type": "port_scan",
+      "src": "198.51.100.23",
+      "target": "192.168.50.10",
+      "time": "2026-11-23T22:35:00+00:00",
+      "detail": "1,024 ports probed in 40s"
+    },
+    {
+      "type": "ssh_failed_login",
+      "src": "198.51.100.23",
+      "target": "192.168.50.10",
+      "time": "2026-11-23T22:40:00+00:00",
+      "count": 312,
+      "detail": "312 failed SSH logins for user 'admin'"
+    },
+    {
+      "type": "password_spray",
+      "src": "198.51.100.23",
+      "target": "192.168.50.10",
+      "time": "2026-11-23T22:44:00+00:00",
+      "count": 58,
+      "detail": "Password 'Winter2026!' tried for 58 accounts"
+    },
+    {
+      "type": "login_success_after_failures",
+      "src": "198.51.100.23",
+      "target": "192.168.50.10",
+      "user": "backup",
+      "time": "2026-11-23T22:48:00+00:00",
+      "detail": "SSH login as 'backup' succeeded after 370 failures"
+    },
+    {
+      "type": "credential_file_access",
+      "src": "backup",
+      "target": "192.168.50.10",
+      "host": "192.168.50.10",
+      "time": "2026-11-23T22:50:00+00:00",
+      "detail": "process 'python3' read /etc/shadow"
+    },
+    {
+      "type": "beacon_outbound",
+      "src": "192.168.50.10",
+      "target": "203.0.113.50",
+      "time": "2026-11-23T22:52:00+00:00",
+      "detail": "HTTPS check-in every 60s"
+    },
+    {
+      "type": "large_outbound_transfer",
+      "src": "192.168.50.10",
+      "target": "203.0.113.50",
+      "time": "2026-11-23T22:57:00+00:00",
+      "detail": "1.8 GB sent in 4 min"
+    },
+    {
+      "type": "port_scan",
+      "src": "198.51.100.77",
+      "target": "192.168.50.20",
+      "time": "2026-11-23T22:55:00+00:00",
+      "detail": "slow scan of 20 ports"
+    }
+  ]
+}
