@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "defensive-ai"
+version = "0.1.0"
+description = "Always-on, air-gapped, single-agent defensive AI CLI: local vulnerability scanning (VulnHunter-compatible), ATT&CK-mapped multi-vector defense, and plain-language reports."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+dependencies = ["PyYAML>=5.4"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+defensive-ai = "defensive_ai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+defensive_ai = ["data/*.json", "playbooks/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
