@@ -1,0 +1,26 @@
+id: local-vuln-triage
+name: Local vulnerability triage
+priority: 10
+goal: >
+  Find weak spots on this machine (VulnHunter results if available, otherwise the built-in
+  offline scanner), explain each in plain language, map it to ATT&CK, and plan the fixes.
+triggers:
+  jobs: [scan]
+  techniques: []
+steps:
+  - id: scan
+    tool: scan_local_system
+    required: true
+    explain: Check open ports, service versions, SSH settings, firewall and file permissions (read-only).
+  - id: map
+    tool: lookup_attack_pattern
+    when: findings
+    explain: Look up which known attack techniques each weak spot enables.
+  - id: plan
+    tool: run_mitigation
+    when: findings
+    args: {source: findings, min_severity: WARNING}
+    explain: Turn each weak spot into a concrete fix (dry-run unless --apply).
+  - id: report
+    tool: write_report
+    explain: Write the plain-language report.

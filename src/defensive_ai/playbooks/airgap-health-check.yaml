@@ -1,0 +1,14 @@
+id: airgap-health-check
+name: Air-gap health check
+priority: 90
+goal: Prove the box works with zero internet - offline knowledge base, rules, playbooks, scanner and internet guard.
+triggers:
+  jobs: [status, airgap]
+  techniques: []
+steps:
+  - id: check
+    tool: check_airgap_readiness
+    required: true
+    explain: Verify every dependency is local and that outbound internet connections are blocked.
+  - id: report
+    tool: write_report

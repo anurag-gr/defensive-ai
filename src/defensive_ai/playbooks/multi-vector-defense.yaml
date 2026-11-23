@@ -1,0 +1,28 @@
+id: multi-vector-defense
+name: Multi-vector attack defense
+priority: 5
+goal: >
+  Take many simultaneous alerts (scans, password guessing, logins, beacons, data leaving),
+  link the ones that belong to the same attack, rank attacks by severity and blast radius,
+  and contain the worst first.
+triggers:
+  jobs: [defend, simulate]
+  techniques: []
+steps:
+  - id: correlate
+    tool: correlate_signals
+    required: true
+    args: {window_minutes: 30}
+    explain: Group alerts by attacker, target and time into incidents, and score each one.
+  - id: map
+    tool: lookup_attack_pattern
+    when: incidents
+    explain: Map every incident to ATT&CK techniques and attack stages.
+  - id: contain
+    tool: run_mitigation
+    when: incidents
+    args: {source: incidents}
+    explain: Block attackers, cut off command-and-control, lock stolen accounts, isolate hit machines.
+  - id: report
+    tool: write_report
+    explain: Write the incident report, worst incident first.
