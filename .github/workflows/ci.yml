@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install defensive-ai
+        run: pip install -e .
+
+      # Each step fails the job on any nonzero exit (GitHub's default bash shell runs with -e).
+      # Color is off automatically because stdout is not a terminal in CI (src/defensive_ai/cli.py:282).
+      - name: defensive-ai status
+        run: defensive-ai status
+
+      - name: defensive-ai playbooks
+        run: defensive-ai playbooks
+
+      - name: defensive-ai scan
+        run: defensive-ai scan
+
+      - name: defensive-ai simulate
+        run: defensive-ai simulate
