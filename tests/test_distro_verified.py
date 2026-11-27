@@ -195,3 +195,24 @@ def test_update_data_writes_snapshot_and_lock_without_network_in_tests(tmp_path,
     assert entry["sources"][0]["sha256"] == "cd" * 32 and entry["in_git"] is False
     loaded = distro_data.load_snapshot("debian", dirs=[tmp_path])
     assert loaded["_sha256"] == entry["snapshot_sha256"]
+
+
+def test_version_only_flag_skips_package_check(monkeypatch):
+    calls = []
+    ls = [scanner.Listener("tcp", "127.0.0.1", 2222)]
+    got = scanner.check_banners(ls, {2222: "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3"}.get,
+                                containers_fn=lambda: {2222: {"container": "dai-demo", "image": "x"}},
+                                container_pkgs_fn=lambda c, p: calls.append(c), verify=False)
+    assert calls == [] and {f.evidence_grade for f in got} == {"banner_only"}
+    seen = {}
+    monkeypatch.setattr(scanner, "check_banners", lambda *a, **k: seen.update(k) or [])
+    monkeypatch.setattr(scanner, "read_proc_listeners", lambda _: ls)
+    scanner.scan(root="/", use_vulnhunter=False, containers_fn=lambda: {}, verify_packages=False)
+    assert seen["verify"] is False
+
+
+def test_cli_accepts_version_only(tmp_path, fake_root):
+    out = tmp_path / "r.json"
+    assert main(["--no-color", "scan", "--root", str(fake_root), "--no-vulnhunter", "--version-only",
+                 "--json", str(out)]) in (0, 1, 2)
+    assert json.loads(out.read_text())["schema"] == "findings-v2"

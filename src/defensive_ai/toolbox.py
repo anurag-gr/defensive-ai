@@ -30,6 +30,7 @@ def scan_local_system(ctx: Dict[str, Any], **args) -> Dict[str, Any]:
                   use_vulnhunter=args.get("use_vulnhunter", opts.get("use_vulnhunter", True)),
                   grab_banners=args.get("grab_banners", opts.get("grab_banners", True)),
                   connector=opts.get("connector"), check_installed=opts.get("check_installed"),
+                  verify_packages=opts.get("verify_packages", True),
                   **({"banner_fn": opts["banner_fn"]} if "banner_fn" in opts else {}))
     data = result.to_dict()
     only = args.get("only")

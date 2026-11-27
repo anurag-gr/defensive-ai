@@ -136,7 +136,7 @@ def _agent(args, **kw) -> DefensiveAgent:
 
 def cmd_scan(args, out: Out) -> int:
     opts = {"root": args.root, "use_vulnhunter": not args.no_vulnhunter, "grab_banners": not args.no_banners,
-            "target": args.target}
+            "target": args.target, "verify_packages": not args.version_only}
     if args.vulnhunter_results:
         opts["connector"] = VulnHunterConnector(results_dir=args.vulnhunter_results)
     ctx = _agent(args, scan_options=opts).scan(report_targets=_report_targets(args))
@@ -287,6 +287,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--vulnhunter-results", metavar="DIR", help="import a *_VULNHUNT_RESULTS_* folder")
     s.add_argument("--no-vulnhunter", action="store_true", help="only use the built-in scanner")
     s.add_argument("--no-banners", action="store_true", help="do not read local service greetings")
+    s.add_argument("--version-only", action="store_true",
+                   help="match CVEs on the greeting's version string only (banner_only); skip the installed-package "
+                        "check against distro data (baseline method for the corpus study)")
     s.add_argument("--limit", type=int, default=15, help="max findings to print")
     s.add_argument("--apply", action="store_true", help="actually apply safe local fixes (needs sudo)")
     reports(s)

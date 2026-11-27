@@ -580,7 +580,8 @@ def scan(root: str = "/", proc_root: Optional[str] = None, target: str = ".", us
          grab_banners: bool = True, connector: Optional[VulnHunterConnector] = None,
          banner_fn: Callable[[int], str] = grab_banner, runner: Callable = subprocess.run,
          check_installed: Optional[bool] = None,
-         containers_fn: Optional[Callable[[], Dict[int, Dict[str, Any]]]] = None) -> ScanResult:
+         containers_fn: Optional[Callable[[], Dict[int, Dict[str, Any]]]] = None,
+         verify_packages: bool = True) -> ScanResult:
     """Run VulnHunter (if configured) plus the local scanner. Read-only; changes nothing."""
     proc_root = proc_root or (str(Path(root) / "proc") if root != "/" else "/proc")
     listeners = read_proc_listeners(proc_root)
@@ -593,7 +594,8 @@ def scan(root: str = "/", proc_root: Optional[str] = None, target: str = ".", us
         if containers_fn is None and root == "/":
             def containers_fn() -> Dict[int, Dict[str, Any]]:
                 return published_ports(proc_root, runner)
-        findings += check_banners([l for l in listeners], banner_fn, containers_fn=containers_fn)
+        findings += check_banners([l for l in listeners], banner_fn, containers_fn=containers_fn,
+                                  verify=verify_packages)
     findings += check_sshd(root)
     findings += ai_findings
     findings += check_firewall(root, runner)

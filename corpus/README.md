@@ -19,6 +19,14 @@ keyboard-interactive logins off and no keys installed, so nobody can log in.
   CVEs, giving 50 labels: 10 affected and 40 not affected. Each label carries the tracker's status, the fixed version
   and its source URL (Debian Security Tracker or Ubuntu CVE tracker). The labeling rule is spelled out in each label's
   `basis` field.
+- `label_source`: `tracker` (44 labels: 10 affected, 34 not affected) when the label comes from the tracker's own
+  status or fixed version for that release; `derived` (6 labels, all not affected) when the tracker has no row for the
+  release and the label follows a stated rule (`derived_rule`): Ubuntu 22.04/24.04 × CVE-2018-15473 ("upstream fixed
+  in 7.8; release ships 8.9p1/9.6p1") and Debian 11 × CVE-2018-15473 (fixed in unstable 1:7.7p1-4, bullseye ships
+  1:8.4p1). Results report false positives/negatives for all labels and for tracker-only labels
+  ([PREREGISTRATION.md](../PREREGISTRATION.md)).
+- The Debian Security Tracker JSON downloaded 2026-11-27 (sha256 in `ground_truth.json` and
+  `src/defensive_ai/data/LOCK.json`) has rows for bookworm, trixie, forky and sid, and **none for bullseye**.
 - `debian-11-*`: bullseye-security has moved off deb.debian.org; on 2026-11-27 its index still listed packages its
   pool returned 404 for. So openssh (and `ucf`) come from snapshot.debian.org.
 - `current` versions will be superseded over time. Ubuntu keeps old versions in its archive; for Debian, the
