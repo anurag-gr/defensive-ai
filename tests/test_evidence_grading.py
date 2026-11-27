@@ -45,7 +45,9 @@ def test_openssh_9_7_is_banner_only_and_capped_at_warning():
 
 def test_openssh_7_7_is_cve_2018_15473_warning_not_regresshion():
     got = {x.id: x for x in _banner(2223, "SSH-2.0-OpenSSH_7.7")}
-    assert set(got) == {"CVE-2018-15473-2223"}
+    # 7.7 is also inside the NVD ranges of CVE-2023-48795 (< 9.6) and CVE-2021-41617 (6.2 to < 8.8)
+    assert set(got) == {"CVE-2018-15473-2223", "CVE-2023-48795-2223", "CVE-2021-41617-2223"}
+    assert "CVE-2024-6387-2223" not in got
     assert got["CVE-2018-15473-2223"].severity == "WARNING"
     assert got["CVE-2018-15473-2223"].evidence_grade == "banner_only"
 

@@ -1,6 +1,6 @@
 {
   "name": "defensive-ai offline vulnerability & misconfiguration ruleset",
-  "version": "2026.11.27b",
+  "version": "2026.11.27d",
   "note": "Version-based matches only. Linux distributions often backport security fixes without changing the upstream version string, so every version match is reported as 'likely' and must be confirmed with the distro's package changelog.",
   "port_rules": [
     {
@@ -228,7 +228,8 @@
       "plain": "This OpenSSH version is in the range affected by 'regreSSHion', a flaw that can let a remote attacker take over the machine.",
       "fix": "Update OpenSSH to 9.8p1 or later (or your distro's patched build).",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
-      "range_note": "Qualys advisory (https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt): 8.5p1 <= OpenSSH < 9.8p1, and OpenSSH < 4.4p1 unless backport-patched for CVE-2006-5051 / CVE-2008-4109. Upper bounds are written as 9.8 and 4.4 (not 9.8p1 / 4.4p1) so the fixed releases' non-portable banners 'OpenSSH_9.8' and 'OpenSSH_4.4' are not flagged; every portable version inside the advisory's ranges still matches."
+      "range_note": "Qualys advisory (https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt): 8.5p1 <= OpenSSH < 9.8p1, and OpenSSH < 4.4p1 unless backport-patched for CVE-2006-5051 / CVE-2008-4109. Upper bounds are written as 9.8 and 4.4 (not 9.8p1 / 4.4p1) so the fixed releases' non-portable banners 'OpenSSH_9.8' and 'OpenSSH_4.4' are not flagged; every portable version inside the advisory's ranges still matches.",
+      "deb_package": "openssh-server"
     },
     {
       "id": "CVE-2018-15473",
@@ -247,7 +248,8 @@
       "plain": "This old OpenSSH version lets attackers check which usernames exist, making password guessing easier.",
       "fix": "Update OpenSSH to 7.8 or later (or your distro's patched build).",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-15473",
-      "range_note": "NVD lists cpe openbsd:openssh versionEndIncluding 7.7 ('OpenSSH through 7.7'); 7.7p1 is the portable build of 7.7, and 7.8 is the first fixed release, so the range is < 7.8."
+      "range_note": "NVD lists cpe openbsd:openssh versionEndIncluding 7.7 ('OpenSSH through 7.7'); 7.7p1 is the portable build of 7.7, and 7.8 is the first fixed release, so the range is < 7.8.",
+      "deb_package": "openssh-server"
     },
     {
       "id": "CVE-2011-2523",
@@ -302,6 +304,66 @@
       "plain": "This mail server version can be taken over remotely.",
       "fix": "Update Exim to 4.92 or later.",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-10149"
+    },
+    {
+      "id": "CVE-2023-48795",
+      "product": "OpenSSH",
+      "regex": "OpenSSH_([0-9][0-9.p]*)",
+      "affected": [
+        {
+          "min": "0",
+          "max_exclusive": "9.6"
+        }
+      ],
+      "severity": "WARNING",
+      "attack": [
+        "T1557"
+      ],
+      "plain": "This OpenSSH version is affected by 'Terrapin': an attacker in the network path can strip some security messages at the start of a connection and weaken its protections.",
+      "fix": "Update OpenSSH to 9.6 or later (or your distro's patched build).",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-48795",
+      "range_note": "NVD: cpe openbsd:openssh versionEndExcluding 9.6.",
+      "deb_package": "openssh-server"
+    },
+    {
+      "id": "CVE-2021-41617",
+      "product": "OpenSSH",
+      "regex": "OpenSSH_([0-9][0-9.p]*)",
+      "affected": [
+        {
+          "min": "6.2",
+          "max_exclusive": "8.8"
+        }
+      ],
+      "severity": "WARNING",
+      "attack": [
+        "T1068"
+      ],
+      "plain": "In this OpenSSH version, sshd may run AuthorizedKeysCommand/AuthorizedPrincipalsCommand helpers with extra group privileges, which a local user could abuse if such a helper is configured.",
+      "fix": "Update OpenSSH to 8.8 or later (or your distro's patched build).",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41617",
+      "range_note": "NVD: cpe openbsd:openssh versionStartIncluding 6.2, versionEndExcluding 8.8.",
+      "deb_package": "openssh-server"
+    },
+    {
+      "id": "CVE-2025-26466",
+      "product": "OpenSSH",
+      "regex": "OpenSSH_([0-9][0-9.p]*)",
+      "affected": [
+        {
+          "min": "9.5p1",
+          "max_exclusive": "9.9p2"
+        }
+      ],
+      "severity": "WARNING",
+      "attack": [
+        "T1499"
+      ],
+      "plain": "This OpenSSH version can be made to use a lot of memory and CPU by an unauthenticated attacker (denial of service).",
+      "fix": "Update OpenSSH to 9.9p2 or later (or your distro's patched build).",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-26466",
+      "range_note": "NVD lists exactly openssh 9.5p1 through 9.9p1 (9.6, 9.7, 9.8, 9.9 with and without p1); 9.9p2 is the fixed release. Range: 9.5p1 ≤ v < 9.9p2.",
+      "deb_package": "openssh-server"
     }
   ],
   "component_rules": [

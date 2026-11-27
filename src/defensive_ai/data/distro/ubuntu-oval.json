@@ -1,0 +1,531 @@
+{
+ "distro": "ubuntu",
+ "downloaded_at": "2026-11-27T14:03:58-05:00",
+ "format": "defensive-ai-distro-snapshot-v1",
+ "license": "Ubuntu OVAL data, Copyright (C) Canonical Ltd., CC BY-SA 4.0 (https://security-metadata.canonical.com/oval/LICENSE). This file is a filtered extract.",
+ "packages": {
+  "openssh": {
+   "focal": {
+    "CVE-2021-28041": {
+     "fixed_version": "1:8.2p1-4ubuntu0.2",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2021-28041"
+    },
+    "CVE-2021-41617": {
+     "fixed_version": "1:8.2p1-4ubuntu0.11",
+     "priority": "low",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2021-41617"
+    },
+    "CVE-2023-38408": {
+     "fixed_version": "1:8.2p1-4ubuntu0.8",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-38408"
+    },
+    "CVE-2023-48795": {
+     "fixed_version": "1:8.2p1-4ubuntu0.10",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-48795"
+    },
+    "CVE-2023-51385": {
+     "fixed_version": "1:8.2p1-4ubuntu0.11",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-51385"
+    },
+    "CVE-2025-26465": {
+     "fixed_version": "1:8.2p1-4ubuntu0.12",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-26465"
+    },
+    "CVE-2025-32728": {
+     "fixed_version": "1:8.2p1-4ubuntu0.13",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-32728"
+    }
+   },
+   "jammy": {
+    "CVE-2016-20012": {
+     "fixed_version": null,
+     "priority": "negligible",
+     "status": "open",
+     "url": "https://ubuntu.com/security/CVE-2016-20012"
+    },
+    "CVE-2023-28531": {
+     "fixed_version": "1:8.9p1-3ubuntu0.5",
+     "priority": "low",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-28531"
+    },
+    "CVE-2023-38408": {
+     "fixed_version": "1:8.9p1-3ubuntu0.3",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-38408"
+    },
+    "CVE-2023-48795": {
+     "fixed_version": "1:8.9p1-3ubuntu0.5",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-48795"
+    },
+    "CVE-2023-51384": {
+     "fixed_version": "1:8.9p1-3ubuntu0.6",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-51384"
+    },
+    "CVE-2023-51385": {
+     "fixed_version": "1:8.9p1-3ubuntu0.6",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-51385"
+    },
+    "CVE-2024-6387": {
+     "fixed_version": "1:8.9p1-3ubuntu0.10",
+     "priority": "high",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2024-6387"
+    },
+    "CVE-2025-26465": {
+     "fixed_version": "1:8.9p1-3ubuntu0.11",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-26465"
+    },
+    "CVE-2025-32728": {
+     "fixed_version": "1:8.9p1-3ubuntu0.13",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-32728"
+    },
+    "CVE-2025-61984": {
+     "fixed_version": "1:8.9p1-3ubuntu0.14",
+     "priority": "low",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-61984"
+    },
+    "CVE-2025-61985": {
+     "fixed_version": "1:8.9p1-3ubuntu0.14",
+     "priority": "low",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-61985"
+    },
+    "CVE-2026-106552": {
+     "fixed_version": "1:8.9p1-3ubuntu0.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106552"
+    },
+    "CVE-2026-106553": {
+     "fixed_version": "1:8.9p1-3ubuntu0.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106553"
+    },
+    "CVE-2026-106555": {
+     "fixed_version": "1:8.9p1-3ubuntu0.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106555"
+    },
+    "CVE-2026-106582": {
+     "fixed_version": "1:8.9p1-3ubuntu0.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106582"
+    },
+    "CVE-2026-106583": {
+     "fixed_version": "1:8.9p1-3ubuntu0.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106583"
+    },
+    "CVE-2026-106584": {
+     "fixed_version": "1:8.9p1-3ubuntu0.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106584"
+    },
+    "CVE-2026-106585": {
+     "fixed_version": "1:8.9p1-3ubuntu0.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106585"
+    },
+    "CVE-2026-106586": {
+     "fixed_version": "1:8.9p1-3ubuntu0.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106586"
+    },
+    "CVE-2026-106587": {
+     "fixed_version": "1:8.9p1-3ubuntu0.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106587"
+    },
+    "CVE-2026-110928": {
+     "fixed_version": null,
+     "priority": "medium",
+     "status": "open",
+     "url": "https://ubuntu.com/security/CVE-2026-110928"
+    },
+    "CVE-2026-3497": {
+     "fixed_version": "1:8.9p1-3ubuntu0.14",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-3497"
+    },
+    "CVE-2026-35385": {
+     "fixed_version": "1:8.9p1-3ubuntu0.15",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-35385"
+    },
+    "CVE-2026-35386": {
+     "fixed_version": "1:8.9p1-3ubuntu0.15",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-35386"
+    },
+    "CVE-2026-35387": {
+     "fixed_version": "1:8.9p1-3ubuntu0.15",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-35387"
+    },
+    "CVE-2026-35388": {
+     "fixed_version": "1:8.9p1-3ubuntu0.15",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-35388"
+    },
+    "CVE-2026-35414": {
+     "fixed_version": "1:8.9p1-3ubuntu0.15",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-35414"
+    },
+    "CVE-2026-59995": {
+     "fixed_version": "1:8.9p1-3ubuntu0.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-59995"
+    },
+    "CVE-2026-59996": {
+     "fixed_version": "1:8.9p1-3ubuntu0.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-59996"
+    },
+    "CVE-2026-59997": {
+     "fixed_version": "1:8.9p1-3ubuntu0.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-59997"
+    },
+    "CVE-2026-59998": {
+     "fixed_version": "1:8.9p1-3ubuntu0.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-59998"
+    },
+    "CVE-2026-59999": {
+     "fixed_version": "1:8.9p1-3ubuntu0.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-59999"
+    },
+    "CVE-2026-60000": {
+     "fixed_version": "1:8.9p1-3ubuntu0.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-60000"
+    },
+    "CVE-2026-60001": {
+     "fixed_version": "1:8.9p1-3ubuntu0.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-60001"
+    },
+    "CVE-2026-60002": {
+     "fixed_version": "1:8.9p1-3ubuntu0.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-60002"
+    },
+    "CVE-2026-73281": {
+     "fixed_version": "1:8.9p1-3ubuntu0.17",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-73281"
+    },
+    "CVE-2026-73282": {
+     "fixed_version": "1:8.9p1-3ubuntu0.17",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-73282"
+    },
+    "CVE-2026-73283": {
+     "fixed_version": "1:8.9p1-3ubuntu0.17",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-73283"
+    }
+   },
+   "noble": {
+    "CVE-2023-48795": {
+     "fixed_version": "1:9.6p1-3ubuntu1",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-48795"
+    },
+    "CVE-2023-51384": {
+     "fixed_version": "1:9.6p1-3ubuntu1",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-51384"
+    },
+    "CVE-2023-51385": {
+     "fixed_version": "1:9.6p1-3ubuntu1",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2023-51385"
+    },
+    "CVE-2024-39894": {
+     "fixed_version": "1:9.6p1-3ubuntu13.4",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2024-39894"
+    },
+    "CVE-2024-6387": {
+     "fixed_version": "1:9.6p1-3ubuntu13.3",
+     "priority": "high",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2024-6387"
+    },
+    "CVE-2025-26465": {
+     "fixed_version": "1:9.6p1-3ubuntu13.8",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-26465"
+    },
+    "CVE-2025-26466": {
+     "fixed_version": "1:9.6p1-3ubuntu13.8",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-26466"
+    },
+    "CVE-2025-32728": {
+     "fixed_version": "1:9.6p1-3ubuntu13.11",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-32728"
+    },
+    "CVE-2025-61984": {
+     "fixed_version": "1:9.6p1-3ubuntu13.15",
+     "priority": "low",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-61984"
+    },
+    "CVE-2025-61985": {
+     "fixed_version": "1:9.6p1-3ubuntu13.15",
+     "priority": "low",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2025-61985"
+    },
+    "CVE-2026-106552": {
+     "fixed_version": "1:9.6p1-3ubuntu13.20",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106552"
+    },
+    "CVE-2026-106553": {
+     "fixed_version": "1:9.6p1-3ubuntu13.20",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106553"
+    },
+    "CVE-2026-106555": {
+     "fixed_version": "1:9.6p1-3ubuntu13.20",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106555"
+    },
+    "CVE-2026-106582": {
+     "fixed_version": "1:9.6p1-3ubuntu13.20",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106582"
+    },
+    "CVE-2026-106583": {
+     "fixed_version": "1:9.6p1-3ubuntu13.20",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106583"
+    },
+    "CVE-2026-106584": {
+     "fixed_version": "1:9.6p1-3ubuntu13.20",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106584"
+    },
+    "CVE-2026-106585": {
+     "fixed_version": "1:9.6p1-3ubuntu13.20",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106585"
+    },
+    "CVE-2026-106586": {
+     "fixed_version": "1:9.6p1-3ubuntu13.20",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106586"
+    },
+    "CVE-2026-106587": {
+     "fixed_version": "1:9.6p1-3ubuntu13.20",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-106587"
+    },
+    "CVE-2026-110928": {
+     "fixed_version": null,
+     "priority": "medium",
+     "status": "open",
+     "url": "https://ubuntu.com/security/CVE-2026-110928"
+    },
+    "CVE-2026-3497": {
+     "fixed_version": "1:9.6p1-3ubuntu13.15",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-3497"
+    },
+    "CVE-2026-35385": {
+     "fixed_version": "1:9.6p1-3ubuntu13.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-35385"
+    },
+    "CVE-2026-35386": {
+     "fixed_version": "1:9.6p1-3ubuntu13.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-35386"
+    },
+    "CVE-2026-35387": {
+     "fixed_version": "1:9.6p1-3ubuntu13.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-35387"
+    },
+    "CVE-2026-35388": {
+     "fixed_version": "1:9.6p1-3ubuntu13.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-35388"
+    },
+    "CVE-2026-35414": {
+     "fixed_version": "1:9.6p1-3ubuntu13.16",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-35414"
+    },
+    "CVE-2026-59995": {
+     "fixed_version": "1:9.6p1-3ubuntu13.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-59995"
+    },
+    "CVE-2026-59996": {
+     "fixed_version": "1:9.6p1-3ubuntu13.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-59996"
+    },
+    "CVE-2026-59997": {
+     "fixed_version": "1:9.6p1-3ubuntu13.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-59997"
+    },
+    "CVE-2026-59998": {
+     "fixed_version": "1:9.6p1-3ubuntu13.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-59998"
+    },
+    "CVE-2026-59999": {
+     "fixed_version": "1:9.6p1-3ubuntu13.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-59999"
+    },
+    "CVE-2026-60000": {
+     "fixed_version": "1:9.6p1-3ubuntu13.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-60000"
+    },
+    "CVE-2026-60001": {
+     "fixed_version": "1:9.6p1-3ubuntu13.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-60001"
+    },
+    "CVE-2026-60002": {
+     "fixed_version": "1:9.6p1-3ubuntu13.18",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-60002"
+    },
+    "CVE-2026-73281": {
+     "fixed_version": "1:9.6p1-3ubuntu13.19",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-73281"
+    },
+    "CVE-2026-73282": {
+     "fixed_version": "1:9.6p1-3ubuntu13.19",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-73282"
+    },
+    "CVE-2026-73283": {
+     "fixed_version": "1:9.6p1-3ubuntu13.19",
+     "priority": "medium",
+     "status": "fixed",
+     "url": "https://ubuntu.com/security/CVE-2026-73283"
+    }
+   }
+  }
+ },
+ "packages_filter": [
+  "openssh"
+ ],
+ "sources": [
+  {
+   "bytes": 8776535,
+   "release": "focal",
+   "sha256": "6dc35f0b56f12b29e7eb1725ffc268caf9b5eb217b987550f8f8f996fca8e730",
+   "url": "https://security-metadata.canonical.com/oval/com.ubuntu.focal.cve.oval.xml.bz2"
+  },
+  {
+   "bytes": 13997522,
+   "release": "jammy",
+   "sha256": "6cd7443c26bc55a27c39f0dc2e6adc4d0b4caf883e57dc915583d49745f1ef99",
+   "url": "https://security-metadata.canonical.com/oval/com.ubuntu.jammy.cve.oval.xml.bz2"
+  },
+  {
+   "bytes": 12315722,
+   "release": "noble",
+   "sha256": "856bb5b09432b0ba357e0b89e8b8b60f0434b4de3cd1362490bd2318f589e712",
+   "url": "https://security-metadata.canonical.com/oval/com.ubuntu.noble.cve.oval.xml.bz2"
+  }
+ ]
+}

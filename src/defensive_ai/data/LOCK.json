@@ -1,0 +1,55 @@
+{
+  "description": "Distro security snapshots used for verified_package findings. Written by `defensive-ai update-data --lock`. snapshot_sha256 is what findings report as data_snapshot_sha256. Snapshots with in_git=false live outside the repo (~/.local/share/defensive-ai/distro/).",
+  "snapshots": {
+    "debian": {
+      "distro": "debian",
+      "downloaded_at": "2026-11-27T14:04:37-05:00",
+      "file": "debian-tracker.json",
+      "in_git": false,
+      "license": "Debian Security Tracker data: no license stated by the source (not redistributed by this repo).",
+      "packages_filter": [
+        "openssh"
+      ],
+      "snapshot_sha256": "1d73ae4e7c3b944e226deed6b80ae95ce22456d319e68be70bfbbd4074cbdf2a",
+      "sources": [
+        {
+          "bytes": 93004952,
+          "release": "bullseye,bookworm,trixie",
+          "sha256": "4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820",
+          "url": "https://security-tracker.debian.org/tracker/data/json"
+        }
+      ]
+    },
+    "ubuntu": {
+      "distro": "ubuntu",
+      "downloaded_at": "2026-11-27T14:03:58-05:00",
+      "file": "ubuntu-oval.json",
+      "in_git": true,
+      "license": "Ubuntu OVAL data, Copyright (C) Canonical Ltd., CC BY-SA 4.0 (https://security-metadata.canonical.com/oval/LICENSE). This file is a filtered extract.",
+      "packages_filter": [
+        "openssh"
+      ],
+      "snapshot_sha256": "cb31b8d9ed81156b038905ddc42be64285cb2be38debd7d1617a1c30fdff6ab5",
+      "sources": [
+        {
+          "bytes": 8776535,
+          "release": "focal",
+          "sha256": "6dc35f0b56f12b29e7eb1725ffc268caf9b5eb217b987550f8f8f996fca8e730",
+          "url": "https://security-metadata.canonical.com/oval/com.ubuntu.focal.cve.oval.xml.bz2"
+        },
+        {
+          "bytes": 13997522,
+          "release": "jammy",
+          "sha256": "6cd7443c26bc55a27c39f0dc2e6adc4d0b4caf883e57dc915583d49745f1ef99",
+          "url": "https://security-metadata.canonical.com/oval/com.ubuntu.jammy.cve.oval.xml.bz2"
+        },
+        {
+          "bytes": 12315722,
+          "release": "noble",
+          "sha256": "856bb5b09432b0ba357e0b89e8b8b60f0434b4de3cd1362490bd2318f589e712",
+          "url": "https://security-metadata.canonical.com/oval/com.ubuntu.noble.cve.oval.xml.bz2"
+        }
+      ]
+    }
+  }
+}

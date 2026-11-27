@@ -31,7 +31,7 @@ def test_openssh_7_7_banner_is_flagged():
 def test_openssh_9_7_still_flags_regresshion_only():
     ls = [scanner.Listener("tcp", "127.0.0.1", 2222)]
     got = {x.id for x in scanner.check_banners(ls, {2222: "SSH-2.0-OpenSSH_9.7"}.get)}
-    assert got == {"CVE-2024-6387-2222"}
+    assert got == {"CVE-2024-6387-2222", "CVE-2025-26466-2222"}  # 9.7 is in both NVD ranges
 
 
 # ---- evidence parsing -------------------------------------------------------------------------
@@ -130,7 +130,7 @@ def test_no_evidence_gives_generic_text():
 def test_container_lookup_only_runs_when_a_rule_matches():
     calls = []
     ls = [scanner.Listener("tcp", "127.0.0.1", 2222)]
-    scanner.check_banners(ls, {2222: "SSH-2.0-OpenSSH_9.9p1"}.get, containers_fn=lambda: calls.append(1) or {})
+    scanner.check_banners(ls, {2222: "SSH-2.0-OpenSSH_10.0p2"}.get, containers_fn=lambda: calls.append(1) or {})
     assert calls == []
 
 
@@ -155,3 +155,14 @@ def test_cve_2024_6387_bounds_match_qualys():
         assert version_in_ranges(v, rng), v
     for v in ("9.8", "9.8p1", "9.9p1", "10.0p2", "8.4p1", "7.7", "7.7p1", "4.4", "4.4p1", "6.6.1p1"):
         assert not version_in_ranges(v, rng), v
+
+
+def test_new_openssh_rule_ranges_match_nvd():
+    # NVD cpe ranges: CVE-2023-48795 < 9.6; CVE-2021-41617 6.2 to < 8.8; CVE-2025-26466 9.5p1 through 9.9p1
+    cases = {"CVE-2023-48795": (("9.5p1", "8.9p1", "7.7"), ("9.6", "9.6p1", "9.9p1")),
+             "CVE-2021-41617": (("6.2", "8.2p1", "8.7p1"), ("6.1p1", "8.8", "8.9p1")),
+             "CVE-2025-26466": (("9.5p1", "9.6p1", "9.9p1"), ("9.5", "9.4p1", "9.9p2", "10.0p2"))}
+    for cve, (inside, outside) in cases.items():
+        rng = _rule(cve)["affected"]
+        assert all(version_in_ranges(v, rng) for v in inside), cve
+        assert not any(version_in_ranges(v, rng) for v in outside), cve

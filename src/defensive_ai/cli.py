@@ -221,6 +221,11 @@ def cmd_status(args, out: Out) -> int:
     out.h(f"defensive-ai {__version__} - status")
     print(f"Knowledge base: {len(attack_kb()['techniques'])} ATT&CK techniques ({attack_kb()['attack_version_reference'].split(' (')[0]})")
     print(f"Vulnerability rules: ruleset {local_vulns()['version']}")
+    from .distro_data import load_snapshot
+    for d in ("ubuntu", "debian"):
+        sn = load_snapshot(d)
+        print(f"Distro data ({d}): " + (f"{sn['_path']} (downloaded {sn.get('downloaded_at')})" if sn
+                                         else "none - run `defensive-ai update-data` to enable verified package checks"))
     print(f"Playbooks: {len(load_playbooks())}")
     print(f"VulnHunter: {VulnHunterConnector().describe()}")
     out.h("Can this box run with no internet?")
@@ -228,6 +233,32 @@ def cmd_status(args, out: Out) -> int:
         print(f"{out.badge(c['status'])}  {c['check']}: {c['detail']}")
     _summary(out, ctx)
     return _exit(ctx, args)
+
+
+def cmd_update_data(args, out: Out) -> int:
+    """The only command that uses the network: download distro security data into an offline snapshot."""
+    from pathlib import Path
+    from . import distro_data
+    out_dir = Path(args.out) if args.out else distro_data.user_data_dir()
+    distros = ["ubuntu", "debian"] if args.distro == "all" else [args.distro]
+    rc = 0
+    for d in distros:
+        try:
+            snap = distro_data.build_snapshot(d, packages=args.package or distro_data.DEFAULT_PACKAGES)
+        except Exception as e:  # network or parse error: report, keep the old snapshot
+            print(f"{d}: download failed ({e}); the existing snapshot (if any) is unchanged.")
+            rc = 1
+            continue
+        path = distro_data.write_snapshot(snap, out_dir)
+        if args.lock:
+            distro_data.update_lock(distro_data.lock_entry(snap, path), Path(args.lock))
+            print(f"  recorded date + sha256 in {args.lock}")
+        n = sum(len(c) for rel in snap["packages"].values() for c in rel.values())
+        print(f"{d}: wrote {path} ({n} package/release/CVE entries, downloaded {snap['downloaded_at']})")
+        for src in snap["sources"]:
+            print(f"  {src['url']}  sha256 {src['sha256']}  {src['bytes']} bytes")
+        print(f"  license: {snap['license']}")
+    return rc
 
 
 def _exit(ctx: Dict[str, Any], args) -> int:
@@ -281,6 +312,15 @@ def build_parser() -> argparse.ArgumentParser:
     st.add_argument("--root", default="/")
     reports(st)
     st.set_defaults(func=cmd_status)
+
+    ud = sub.add_parser("update-data", help="download distro security data for offline package checks (uses the network)")
+    ud.add_argument("--distro", choices=["ubuntu", "debian", "all"], default="all")
+    ud.add_argument("--package", action="append", metavar="SOURCE_PKG",
+                    help="source package to keep (repeatable; default: openssh)")
+    ud.add_argument("--out", metavar="DIR", help="output folder (default: ~/.local/share/defensive-ai/distro)")
+    ud.add_argument("--lock", metavar="LOCK.json", help="also record date + sha256 in this lock file "
+                    "(maintainers: src/defensive_ai/data/LOCK.json)")
+    ud.set_defaults(func=cmd_update_data)
     return p
 
 

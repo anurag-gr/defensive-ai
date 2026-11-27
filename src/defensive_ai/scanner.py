@@ -30,6 +30,7 @@ from urllib.parse import urlparse
 
 from .common import Finding, is_local_address, local_vulns, ruleset_sha256, version_in_ranges, worst
 from .ai_infra import check_ollama
+from .verified import container_packages, load_snapshots, verdict
 from .platform_hints import distro_from_os_release, fix_plan, published_ports
 
 # --------------------------------------------------------------------------------------
@@ -176,8 +177,9 @@ def check_ports(listeners: List[Listener], skip_ports: Optional[set] = None) -> 
 
 
 def check_banners(listeners: List[Listener], banner_fn: Callable[[int], str] = grab_banner,
-                  limit: int = 40, containers_fn: Optional[Callable[[], Dict[int, Dict[str, Any]]]] = None
-                  ) -> List[Finding]:
+                  limit: int = 40, containers_fn: Optional[Callable[[], Dict[int, Dict[str, Any]]]] = None,
+                  verify: bool = True, container_pkgs_fn: Callable = container_packages,
+                  snapshots_fn: Callable = load_snapshots) -> List[Finding]:
     """Match service greetings against version rules.
 
     ``containers_fn`` returns {host_port: container info} and is called at most once, and only when a
@@ -190,6 +192,8 @@ def check_banners(listeners: List[Listener], banner_fn: Callable[[int], str] = g
     with ThreadPoolExecutor(max_workers=16) as pool:
         banners = dict(zip(ports, pool.map(banner_fn, ports)))
     containers: Optional[Dict[int, Dict[str, Any]]] = None
+    installed_cache: Dict[str, Any] = {}
+    snapshots = None
     for port in ports:
         banner = banners.get(port)
         if not banner:
@@ -203,6 +207,20 @@ def check_banners(listeners: List[Listener], banner_fn: Callable[[int], str] = g
                     except Exception:
                         containers = {}
                 plan = fix_plan(rule["product"], port=port, banner=banner, containers=containers)
+                v = None
+                pkg_name = rule.get("deb_package")
+                cinfo = containers.get(port) or {}
+                if verify and pkg_name and cinfo.get("container") and rule["id"].startswith("CVE-"):
+                    if cinfo["container"] not in installed_cache:
+                        installed_cache[cinfo["container"]] = container_pkgs_fn(cinfo["container"], [pkg_name])
+                    inst = installed_cache[cinfo["container"]]
+                    if inst:
+                        if snapshots is None:
+                            snapshots = snapshots_fn()
+                        v = verdict(rule["id"], pkg_name, inst, snapshots)
+                if v is not None:
+                    findings.append(_verified_finding(rule, port, banner, m.group(1), plan, v))
+                    continue
                 findings.append(Finding(
                     id=f"{rule['id']}-{port}",
                     title=f"{rule['product']} {m.group(1)} on port {port}: possible {rule['id']} (version match only)",
@@ -218,6 +236,41 @@ def check_banners(listeners: List[Listener], banner_fn: Callable[[int], str] = g
                     cve=rule["id"] if rule["id"].startswith("CVE-") else None,
                     rules_sha256=ruleset_sha256()))
     return findings
+
+
+def _verified_finding(rule, port, banner, reported, plan, v) -> Finding:
+    """A banner rule matched and the installed package was checked against the distro snapshot."""
+    where = f"{v['distro'].capitalize()} {v['release']}"
+    common = dict(
+        action={"type": "update_package", "package": rule["product"], "port": port, "platform": plan},
+        details={"banner": banner[:200], "reported_version": reported, "port": port, "distro": v["distro"],
+                 "release": v["release"], "source_package": v["source_package"], "tracker_status": v["status"],
+                 "read_with": v["how"], "snapshot_file": v["snapshot_path"].rsplit("/", 1)[-1],
+                 "snapshot_downloaded_at": v["snapshot_downloaded_at"],
+                 **({"platform_evidence": plan["evidence"]} if plan["evidence"] else {})},
+        reference=v["source_url"], evidence_grade="verified_package", check_id=f"package:{rule['id']}",
+        cve=rule["id"], package_name=v["package_name"], installed_version=v["installed_version"],
+        fixed_version=v["fixed_version"], data_snapshot_sha256=v["snapshot_sha256"], rules_sha256=ruleset_sha256(),
+        attack=rule["attack"])
+    found = (f"The service on port {port} reports '{banner[:80]}'. `{v['how']}` shows {v['package_name']} "
+             f"{v['installed_version']} on {where}.")
+    if v["vulnerable"]:
+        fixed = (f"{where} fixed it in {v['fixed_version']}" if v["fixed_version"]
+                 else f"{where} has no fixed version yet")
+        return Finding(
+            id=f"{rule['id']}-{port}", title=f"{rule['product']} on port {port} is vulnerable to {rule['id']} "
+            f"(installed package {v['installed_version']} checked)", severity=rule["severity"],
+            what_we_found=f"{found} The distro's security data says this version is affected ({fixed}).",
+            why_it_matters=rule["plain"],
+            what_to_do=(f"Update {v['package_name']} to {v['fixed_version']} or later. {plan['text']}"
+                        if v["fixed_version"] else f"{rule['fix']} {plan['text']}"), **common)
+    return Finding(
+        id=f"{rule['id']}-{port}", title=f"{rule['product']} on port {port}: not affected by {rule['id']} "
+        f"(installed package {v['installed_version']} checked)", severity="OK",
+        what_we_found=(f"{found} The version string alone matched {rule['id']}, but the distro's security data says "
+                       + (f"it was fixed in {v['fixed_version']}." if v["status"] == "fixed" else "this release is not affected.")),
+        why_it_matters="Distros backport fixes without changing the upstream version number, so the banner was misleading.",
+        what_to_do="Nothing to do for this CVE.", **common)
 
 
 def _sshd_settings(root: str) -> Optional[Dict[str, str]]:

@@ -75,7 +75,7 @@ def test_banner_rules_with_fake_banners():
     banners = {22: "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3", 21: "220 (vsFTPd 2.3.4)"}
     f = ids(scanner.check_banners(ls, banners.get))
     assert {"CVE-2024-6387-22", "CVE-2011-2523-21"} <= f
-    assert not scanner.check_banners(ls, {22: "SSH-2.0-OpenSSH_9.9p1"}.get)
+    assert not scanner.check_banners(ls, {22: "SSH-2.0-OpenSSH_10.0p2"}.get)
 
 
 def test_real_banner_grab_on_loopback():

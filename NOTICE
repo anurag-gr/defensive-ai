@@ -1,0 +1,20 @@
+defensive-ai
+Copyright (c) anurag-gr and contributors. Code licensed under the terms in LICENSE.
+
+This repository includes third-party data:
+
+src/defensive_ai/data/distro/ubuntu-oval.json
+  An adapted extract (source package "openssh" only; releases focal, jammy, noble) of
+  Ubuntu CVE OVAL data, https://security-metadata.canonical.com/oval/
+  Copyright (C) Canonical Ltd.
+  Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License
+  (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/
+  Source license: https://security-metadata.canonical.com/oval/LICENSE
+  Changes: parsed from OVAL XML into JSON, filtered to one source package and three releases.
+  The adapted extract is shared under the same license (CC BY-SA 4.0). Download date and
+  sha256 of each source file are recorded inside the file and in src/defensive_ai/data/LOCK.json.
+
+Not included: Debian Security Tracker data (https://security-tracker.debian.org/tracker/data/json).
+  The source states no license, so this repository does not redistribute it. `defensive-ai update-data`
+  downloads it into the user's own data directory; only its download date and sha256 are recorded
+  in src/defensive_ai/data/LOCK.json.

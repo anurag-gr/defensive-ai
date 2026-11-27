@@ -43,7 +43,7 @@ service's greeting gets the matching `apt-get` command. With no evidence, the ad
 
 | Grade | Meaning | Today |
 |---|---|---|
-| `verified_package` | installed package version read locally (dpkg-query / rpm) and compared against the distro's own security data; can say "vulnerable" or "patched" | not produced yet (no distro security data is bundled) |
+| `verified_package` | installed package version read locally (`docker exec <container> dpkg-query -W` for a port that belongs to a local container) and compared with Debian's version rules against the distro's own security data; says "vulnerable" (rule severity) or "not affected" (OK) | OpenSSH CVE rules on Debian/Ubuntu containers, when a distro snapshot has an entry for that CVE |
 | `banner_only` | only a banner or version string is known. Text says "possible — version match only; your distro may have patched it", and severity never goes above WARNING | OpenSSH/vsftpd/ProFTPD/Exim greetings, `sudo -V`, `pkexec --version` |
 | `config_observed` | a fact read directly: listening socket, environment variable, config file line, file mode | ports, Docker API, Ollama, sshd settings, firewall, permissions |
 | `code_pattern` | a source-code match, not verified at runtime; severity never goes above WARNING | imported VulnHunter findings |
@@ -53,6 +53,23 @@ The grade appears in the text report (`Evidence:` line), in `--json` (field `evi
 [`schemas/findings-v2.json`](schemas/findings-v2.json), checked in CI) and in `--sarif` (`properties.evidence_grade`).
 `data_snapshot_sha256` is the hash of the distro security snapshot a finding used (null when none was used), and
 `rules_sha256` is the hash of the bundled rules file ([schemas/README.md](schemas/README.md)).
+
+## Distro security data (offline)
+
+`verified_package` needs the distro's own security data, read from an offline snapshot; scans never use the network.
+
+- **Ubuntu** (focal, jammy, noble; source package `openssh`): bundled as
+  [`src/defensive_ai/data/distro/ubuntu-oval.json`](src/defensive_ai/data/distro/README.md), an adapted extract of
+  Canonical's [Ubuntu CVE OVAL data](https://security-metadata.canonical.com/oval/), Copyright (C) Canonical Ltd.,
+  licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and shared under the same license. See [NOTICE](NOTICE).
+- **Debian** (bullseye, bookworm, trixie): **not bundled**, because the
+  [Debian Security Tracker](https://security-tracker.debian.org/tracker/data/json) states no license. Run
+  `defensive-ai update-data --distro debian` to download it into `~/.local/share/defensive-ai/distro/`.
+
+`defensive-ai update-data` is the only command that uses the network. The download date and sha256 of every snapshot
+used for this repo's results are recorded in [`src/defensive_ai/data/LOCK.json`](src/defensive_ai/data/LOCK.json); each
+finding's `data_snapshot_sha256` is the sha256 of the snapshot it used. Without a snapshot entry for a CVE, the finding
+stays `banner_only`.
 
 ## Speed and footprint
 
@@ -82,7 +99,7 @@ Source: [results/comparison.json](results/comparison.json) (raw files in `result
 ## Rules
 
 <!-- BEGIN:rules -->
-Generated from [`src/defensive_ai/data/local_vulns.json`](src/defensive_ai/data/local_vulns.json) (ruleset `2026.11.27b`) and `src/defensive_ai/ai_infra.py` by `scripts/render_readme.py`.
+Generated from [`src/defensive_ai/data/local_vulns.json`](src/defensive_ai/data/local_vulns.json) (ruleset `2026.11.27d`) and `src/defensive_ai/ai_infra.py` by `scripts/render_readme.py`.
 
 **Evidence rule:** a `banner_only` finding can never be reported above **WARNING**. The only way above it is `verified_package`: the installed package version read locally and matched against the distro's own security data. There are no other exceptions.
 
@@ -93,6 +110,9 @@ Generated from [`src/defensive_ai/data/local_vulns.json`](src/defensive_ai/data/
 | CVE-2011-2523 | vsftpd version in the service greeting: 2.3.4 ≤ v < 2.3.5 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2011-2523 |
 | CVE-2015-3306 | ProFTPD version in the service greeting: 1.3.5 ≤ v < 1.3.5.1 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2015-3306 |
 | CVE-2019-10149 | Exim version in the service greeting: 4.87 ≤ v < 4.92 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2019-10149 |
+| CVE-2023-48795 | OpenSSH version in the service greeting: v < 9.6 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2023-48795 |
+| CVE-2021-41617 | OpenSSH version in the service greeting: 6.2 ≤ v < 8.8 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2021-41617 |
+| CVE-2025-26466 | OpenSSH version in the service greeting: 9.5p1 ≤ v < 9.9p2 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2025-26466 |
 | CVE-2021-3156 | `sudo -V` reports sudo version 1.8.2 ≤ v < 1.9.5p2 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2021-3156 |
 | CVE-2021-4034 | `pkexec --version` reports pkexec version v < 0.120 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2021-4034 |
 | port tcp/23 (Telnet) | listening on a non-loopback address | config_observed | CRITICAL | CRITICAL |  |
@@ -128,6 +148,9 @@ Generated from [`src/defensive_ai/data/local_vulns.json`](src/defensive_ai/data/
 Range notes:
 - CVE-2024-6387: Qualys advisory (https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt): 8.5p1 <= OpenSSH < 9.8p1, and OpenSSH < 4.4p1 unless backport-patched for CVE-2006-5051 / CVE-2008-4109. Upper bounds are written as 9.8 and 4.4 (not 9.8p1 / 4.4p1) so the fixed releases' non-portable banners 'OpenSSH_9.8' and 'OpenSSH_4.4' are not flagged; every portable version inside the advisory's ranges still matches.
 - CVE-2018-15473: NVD lists cpe openbsd:openssh versionEndIncluding 7.7 ('OpenSSH through 7.7'); 7.7p1 is the portable build of 7.7, and 7.8 is the first fixed release, so the range is < 7.8.
+- CVE-2023-48795: NVD: cpe openbsd:openssh versionEndExcluding 9.6.
+- CVE-2021-41617: NVD: cpe openbsd:openssh versionStartIncluding 6.2, versionEndExcluding 8.8.
+- CVE-2025-26466: NVD lists exactly openssh 9.5p1 through 9.9p1 (9.6, 9.7, 9.8, 9.9 with and without p1); 9.9p2 is the fixed release. Range: 9.5p1 ≤ v < 9.9p2.
 <!-- END:rules -->
 
 ## Why this is different

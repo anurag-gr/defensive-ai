@@ -21,7 +21,7 @@ defensive-ai = "defensive_ai.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-defensive_ai = ["data/*.json", "playbooks/*.yaml"]
+defensive_ai = ["data/*.json", "data/distro/*.json", "data/distro/*.md", "playbooks/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
