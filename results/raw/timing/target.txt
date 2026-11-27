@@ -1,0 +1,6 @@
+image: dai-demo-target:ubuntu-22.04-openssh-8.9p1-3 (built from corpus/ubuntu-22.04-vulnerable)
+image_id: sha256:235648a9227d179568a2ff537598971281acb890094663a0d4ac75bc7db9f67b
+published: 127.0.0.1:2222 -> 22
+greeting: SSH-2.0-OpenSSH_8.9p1 Ubuntu-3
+installed: openssh-server	1:8.9p1-3
+user: box (uid 1000)

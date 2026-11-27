@@ -5,10 +5,25 @@ Mode: SAFE PREVIEW (nothing was changed)   |   Internet: not used (air-gap guard
 Playbook chosen: local-vuln-triage  (it handles every 'scan' job)
 Playbook chosen: port-and-service-lockdown  (techniques seen: T1046, T1190, T1562.004)
 Scanner used: local - VulnHunter is not set up here; used the built-in offline scanner.
-Open network services: 10 reachable from other machines, 42 local-only
+Open network services: 10 reachable from other machines, 33 local-only
 
 What we found
 =============
+
+[CRIT] CRITICAL  OpenSSH on port 2222 is vulnerable to CVE-2024-6387 (installed package 1:8.9p1-3 checked)
+  What we found:    The service on port 2222 reports 'SSH-2.0-OpenSSH_8.9p1 Ubuntu-3'. `docker
+    exec dai-vuln-target dpkg-query -W` shows openssh-server 1:8.9p1-3 on Ubuntu jammy. The
+    distro's security data says this version is affected (Ubuntu jammy fixed it in
+    1:8.9p1-3ubuntu0.10).
+  Why it matters:   This OpenSSH version is in the range affected by 'regreSSHion', a flaw that
+    can let a remote attacker take over the machine.
+  What to do:       Update openssh-server to 1:8.9p1-3ubuntu0.10 or later. `docker ps` shows
+    port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-
+    target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the
+    container. Updating this machine's own packages will not fix it.
+  Evidence:         verified_package - verified - installed package version checked against the
+    distro's security data
+  Attack type (MITRE ATT&CK): T1190
 
 [CRIT] CRITICAL  Docker API (unencrypted) is reachable from the network
   What we found:    Docker API (unencrypted) is listening on port 2375/tcp on every network
@@ -35,18 +50,21 @@ What we found
     settings or files
   Attack type (MITRE ATT&CK): T1562.004
 
-[WARN] WARNING  OpenSSH 9.7 on port 2222: possible CVE-2024-6387 (version match only)
-  What we found:    The service on port 2222 reports itself as 'SSH-2.0-OpenSSH_9.7'.
-  Why it matters:   This OpenSSH version is in the range affected by 'regreSSHion', a flaw that
-    can let a remote attacker take over the machine. Possible — version match only; your distro
-    may have patched it.
-  What to do:       Update OpenSSH to 9.8p1 or later (or your distro's patched build). `docker
-    ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image
-    linuxserver/openssh-server:version-9.7_p1-r3): rebuild or pull a patched image and recreate
-    the container. Updating this machine's own packages will not fix it.
-  Evidence:         banner_only - possible — version match only; your distro may have patched it
-    [rule severity CRITICAL, capped at WARNING: banner_only never exceeds WARNING]
-  Attack type (MITRE ATT&CK): T1190
+[WARN] WARNING  OpenSSH on port 2222 is vulnerable to CVE-2023-48795 (installed package 1:8.9p1-3 checked)
+  What we found:    The service on port 2222 reports 'SSH-2.0-OpenSSH_8.9p1 Ubuntu-3'. `docker
+    exec dai-vuln-target dpkg-query -W` shows openssh-server 1:8.9p1-3 on Ubuntu jammy. The
+    distro's security data says this version is affected (Ubuntu jammy fixed it in
+    1:8.9p1-3ubuntu0.5).
+  Why it matters:   This OpenSSH version is affected by 'Terrapin': an attacker in the network
+    path can strip some security messages at the start of a connection and weaken its
+    protections.
+  What to do:       Update openssh-server to 1:8.9p1-3ubuntu0.5 or later. `docker ps` shows port
+    2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-
+    target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the
+    container. Updating this machine's own packages will not fix it.
+  Evidence:         verified_package - verified - installed package version checked against the
+    distro's security data
+  Attack type (MITRE ATT&CK): T1557
 
 [WARN] WARNING  9 other service(s) are reachable from the network
   What we found:    These ports accept connections from other machines: tcp/1337, tcp/1338,
@@ -59,6 +77,9 @@ What we found
 
 What we're doing to protect you
 ===============================
+- Rebuild or pull a patched image for the container 'dai-vuln-target' (it serves OpenSSH), then recreate it.
+    Status: ACTION NEEDED: a person must do this
+    $ # rebuild or pull a patched image for container dai-vuln-target, then recreate it (not a host update)
 - Close port 2375/tcp to other machines.
     Status: READY (run again with --apply to do it)
     $ iptables -I INPUT -p tcp --dport 2375 -j DROP
@@ -68,9 +89,6 @@ What we're doing to protect you
     $ iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
     $ iptables -A INPUT -p tcp --dport 22 -j ACCEPT
     $ iptables -P INPUT DROP
-- Rebuild or pull a patched image for the container 'dai-vuln-target' (it serves OpenSSH), then recreate it.
-    Status: ACTION NEEDED: a person must do this
-    $ # rebuild or pull a patched image for container dai-vuln-target, then recreate it (not a host update)
 - Review these open ports and close any you do not use: tcp/1337, tcp/1338, tcp/1339, tcp/1340, tcp/6080, tcp/6081, tcp/8790, tcp/26500, tcp/50052.
     Status: ACTION NEEDED: a person must do this
 

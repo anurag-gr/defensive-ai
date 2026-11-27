@@ -5,7 +5,9 @@
   python3 scripts/build_results.py --check  # exit 1 if a results file differs from what the raw files give
 
 Raw files:
-  results/raw/timing/      `/usr/bin/time -v defensive-ai --no-color scan` x3 with the demo target running
+  results/raw/timing/      `/usr/bin/time -v defensive-ai --no-color scan` x3 with the current demo target running
+                           (target.txt: image, installed package, greeting)
+  results/raw/timing-alpine-target/  the same, earlier, with the comparison's Alpine target (comparison row)
   results/raw/machine_specs.txt
   results/raw/comparison/  the benchmark in COMPARISON.md (same target, earlier the same day)
 """
@@ -41,19 +43,26 @@ def summarize(runs: list) -> dict:
             "wall_s_max": max(walls), "peak_rss_kb": rss, "peak_rss_mib": round(rss / 1024, 1)}
 
 
-def build_timing() -> dict:
-    d = RAW / "timing"
+def _timing_dir(d: Path, what: str) -> dict:
     runs = [time_v(p) for p in sorted(d.glob("time_run*.txt"))]
     scan = json.loads((d / "scan_run1.json").read_text())
     target = [f for f in scan["findings"] if (f.get("details") or {}).get("port") == 2222]
-    return {"what": "defensive-ai --no-color scan of the whole machine, demo target (linuxserver/openssh-server "
-                    "9.7_p1-r3, digest sha256:f643c0c4...) on 127.0.0.1:2222, run as a non-root user",
-            "measured_at": (d / "measured_at.txt").read_text().strip(),
+    return {"what": what, "measured_at": (d / "measured_at.txt").read_text().strip(),
             "listening_tcp_sockets": int((d / "listening_tcp_sockets.txt").read_text().strip()),
             "runs": runs, **summarize(runs),
             "target_findings": [{"id": f["id"], "severity": f["severity"], "evidence_grade": f["evidence_grade"],
-                                 "rule_severity": (f.get("details") or {}).get("rule_severity")} for f in target],
+                                 "rule_severity": (f.get("details") or {}).get("rule_severity"),
+                                 "installed_version": f.get("installed_version"), "fixed_version": f.get("fixed_version"),
+                                 "data_snapshot_sha256": f.get("data_snapshot_sha256")} for f in target],
             "raw_dir": str(d.relative_to(ROOT))}
+
+
+def build_timing() -> dict:
+    d = RAW / "timing"
+    tgt = dict(l.split(": ", 1) for l in (d / "target.txt").read_text().splitlines() if ": " in l)
+    return {**_timing_dir(d, f"defensive-ai --no-color scan of the whole machine, demo target {tgt['image']} "
+                             f"({tgt['installed']}) on 127.0.0.1:2222, run as user {tgt['user']}"),
+            "target": tgt}
 
 
 def build_machine() -> dict:
@@ -114,7 +123,11 @@ def build_comparison() -> dict:
                  "hardening_index": int(re.search(r"^hardening_index=(\d+)", ly, re.M).group(1)),
                  "tests_done": int(re.search(r"^lynis_tests_done=(\d+)", ly, re.M).group(1)),
                  "found_cve_2024_6387": False, "runs": runs, "raw": "lynis-report_run1.dat"})
+    dai = _timing_dir(RAW / "timing-alpine-target",
+                      "defensive-ai --no-color scan of the whole machine with this comparison's target, before "
+                      "verified_package existed (code as of that measurement)")
     return {"target": "linuxserver/openssh-server:version-9.7_p1-r3 (OpenSSH 9.7p1, Alpine 3.20.1) on 127.0.0.1:2222",
+            "defensive_ai": dai,
             "measured_on": "2026-11-27 (America/New_York), see COMPARISON.md for commands and methodology",
             "raw_dir": str(c.relative_to(ROOT)), "tools": rows}
 

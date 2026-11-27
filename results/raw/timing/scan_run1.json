@@ -1,7 +1,7 @@
 {
-  "schema": "findings-v1",
+  "schema": "findings-v2",
   "job": "scan",
-  "generated_at": "2026-11-27T13:24:58-05:00",
+  "generated_at": "2026-11-27T14:12:30-05:00",
   "apply": false,
   "playbooks_run": [
     "local-vuln-triage",
@@ -65,32 +65,12 @@
       {
         "proto": "tcp",
         "address": "127.0.0.1",
-        "port": 5902
-      },
-      {
-        "proto": "tcp",
-        "address": "::1",
-        "port": 5902
-      },
-      {
-        "proto": "tcp",
-        "address": "127.0.0.1",
         "port": 5905
       },
       {
         "proto": "tcp",
         "address": "::1",
         "port": 5905
-      },
-      {
-        "proto": "tcp",
-        "address": "127.0.0.1",
-        "port": 5906
-      },
-      {
-        "proto": "tcp",
-        "address": "::1",
-        "port": 5906
       },
       {
         "proto": "tcp",
@@ -175,27 +155,12 @@
       {
         "proto": "tcp",
         "address": "127.0.0.1",
-        "port": 9228
-      },
-      {
-        "proto": "tcp",
-        "address": "127.0.0.1",
         "port": 11434
       },
       {
         "proto": "tcp",
         "address": "127.0.0.1",
-        "port": 13602
-      },
-      {
-        "proto": "tcp",
-        "address": "127.0.0.1",
         "port": 13605
-      },
-      {
-        "proto": "tcp",
-        "address": "127.0.0.1",
-        "port": 13606
       },
       {
         "proto": "tcp",
@@ -230,17 +195,7 @@
       {
         "proto": "tcp",
         "address": "127.0.0.1",
-        "port": 14002
-      },
-      {
-        "proto": "tcp",
-        "address": "127.0.0.1",
         "port": 14005
-      },
-      {
-        "proto": "tcp",
-        "address": "127.0.0.1",
-        "port": 14006
       },
       {
         "proto": "tcp",
@@ -283,8 +238,58 @@
         "port": 50052
       }
     ],
-    "scan_time": "2026-11-27T13:24:59-05:00",
+    "scan_time": "2026-11-27T14:12:31-05:00",
     "findings": [
+      {
+        "id": "CVE-2024-6387-2222",
+        "title": "OpenSSH on port 2222 is vulnerable to CVE-2024-6387 (installed package 1:8.9p1-3 checked)",
+        "severity": "CRITICAL",
+        "what_we_found": "The service on port 2222 reports 'SSH-2.0-OpenSSH_8.9p1 Ubuntu-3'. `docker exec dai-vuln-target dpkg-query -W` shows openssh-server 1:8.9p1-3 on Ubuntu jammy. The distro's security data says this version is affected (Ubuntu jammy fixed it in 1:8.9p1-3ubuntu0.10).",
+        "why_it_matters": "This OpenSSH version is in the range affected by 'regreSSHion', a flaw that can let a remote attacker take over the machine.",
+        "what_to_do": "Update openssh-server to 1:8.9p1-3ubuntu0.10 or later. `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+        "attack": [
+          "T1190"
+        ],
+        "source": "local",
+        "action": {
+          "type": "update_package",
+          "package": "OpenSSH",
+          "port": 2222,
+          "platform": {
+            "kind": "container",
+            "container": "dai-vuln-target",
+            "image": "dai-demo-target:ubuntu-22.04-openssh-8.9p1-3",
+            "evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3)",
+            "text": "`docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+            "command": null
+          }
+        },
+        "details": {
+          "banner": "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3",
+          "reported_version": "8.9p1",
+          "port": 2222,
+          "distro": "ubuntu",
+          "release": "jammy",
+          "source_package": "openssh",
+          "tracker_status": "fixed",
+          "read_with": "docker exec dai-vuln-target dpkg-query -W",
+          "snapshot_file": "ubuntu-oval.json",
+          "snapshot_downloaded_at": "2026-11-27T14:03:58-05:00",
+          "platform_evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3)"
+        },
+        "reference": "https://ubuntu.com/security/CVE-2024-6387",
+        "evidence_grade": "verified_package",
+        "check_id": "package:CVE-2024-6387",
+        "cve": "CVE-2024-6387",
+        "package_name": "openssh-server",
+        "installed_version": "1:8.9p1-3",
+        "fixed_version": "1:8.9p1-3ubuntu0.10",
+        "data_snapshot_sha256": "cb31b8d9ed81156b038905ddc42be64285cb2be38debd7d1617a1c30fdff6ab5",
+        "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+        "source_url": "https://ubuntu.com/security/CVE-2024-6387",
+        "fix_text": "Update openssh-server to 1:8.9p1-3ubuntu0.10 or later. `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+        "scan_time": "2026-11-27T14:12:31-05:00"
+      },
       {
         "id": "PORT-TCP-2375",
         "title": "Docker API (unencrypted) is reachable from the network",
@@ -315,10 +320,11 @@
         "package_name": null,
         "installed_version": null,
         "fixed_version": null,
-        "data_snapshot_sha256": "fa449369f6949a1194e6a691b528009d204423f9ad513b03047abd895d86fe41",
+        "data_snapshot_sha256": null,
+        "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
         "source_url": "https://docs.docker.com/engine/daemon/remote-access/",
         "fix_text": "Stop Docker listening on tcp:// (keep the local socket, or reach it over SSH with DOCKER_HOST=ssh://...), or require TLS client certificates on port 2376 as Docker's docs describe.",
-        "scan_time": "2026-11-27T13:24:59-05:00"
+        "scan_time": "2026-11-27T14:12:31-05:00"
       },
       {
         "id": "FIREWALL-OFF",
@@ -345,19 +351,20 @@
         "installed_version": null,
         "fixed_version": null,
         "data_snapshot_sha256": null,
+        "rules_sha256": null,
         "source_url": null,
         "fix_text": "Turn on a firewall that blocks incoming connections by default and allows only what you need.",
-        "scan_time": "2026-11-27T13:24:59-05:00"
+        "scan_time": "2026-11-27T14:12:31-05:00"
       },
       {
-        "id": "CVE-2024-6387-2222",
-        "title": "OpenSSH 9.7 on port 2222: possible CVE-2024-6387 (version match only)",
+        "id": "CVE-2023-48795-2222",
+        "title": "OpenSSH on port 2222 is vulnerable to CVE-2023-48795 (installed package 1:8.9p1-3 checked)",
         "severity": "WARNING",
-        "what_we_found": "The service on port 2222 reports itself as 'SSH-2.0-OpenSSH_9.7'.",
-        "why_it_matters": "This OpenSSH version is in the range affected by 'regreSSHion', a flaw that can let a remote attacker take over the machine. Possible \u2014 version match only; your distro may have patched it.",
-        "what_to_do": "Update OpenSSH to 9.8p1 or later (or your distro's patched build). `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+        "what_we_found": "The service on port 2222 reports 'SSH-2.0-OpenSSH_8.9p1 Ubuntu-3'. `docker exec dai-vuln-target dpkg-query -W` shows openssh-server 1:8.9p1-3 on Ubuntu jammy. The distro's security data says this version is affected (Ubuntu jammy fixed it in 1:8.9p1-3ubuntu0.5).",
+        "why_it_matters": "This OpenSSH version is affected by 'Terrapin': an attacker in the network path can strip some security messages at the start of a connection and weaken its protections.",
+        "what_to_do": "Update openssh-server to 1:8.9p1-3ubuntu0.5 or later. `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
         "attack": [
-          "T1190"
+          "T1557"
         ],
         "source": "local",
         "action": {
@@ -367,40 +374,37 @@
           "platform": {
             "kind": "container",
             "container": "dai-vuln-target",
-            "image": "linuxserver/openssh-server:version-9.7_p1-r3@sha256:f643c0c4e8fde5d9726e3ae8ab8e93a6f8547a6b41cc68d401d473019f234015",
-            "evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3)",
-            "text": "`docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+            "image": "dai-demo-target:ubuntu-22.04-openssh-8.9p1-3",
+            "evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3)",
+            "text": "`docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
             "command": null
           }
         },
         "details": {
-          "banner": "SSH-2.0-OpenSSH_9.7",
-          "reported_version": "9.7",
+          "banner": "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3",
+          "reported_version": "8.9p1",
           "port": 2222,
-          "rule_ranges": [
-            {
-              "min": "8.5p1",
-              "max_exclusive": "9.8"
-            },
-            {
-              "min": "0",
-              "max_exclusive": "4.4"
-            }
-          ],
-          "platform_evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3)",
-          "rule_severity": "CRITICAL"
+          "distro": "ubuntu",
+          "release": "jammy",
+          "source_package": "openssh",
+          "tracker_status": "fixed",
+          "read_with": "docker exec dai-vuln-target dpkg-query -W",
+          "snapshot_file": "ubuntu-oval.json",
+          "snapshot_downloaded_at": "2026-11-27T14:03:58-05:00",
+          "platform_evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3)"
         },
-        "reference": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
-        "evidence_grade": "banner_only",
-        "check_id": "banner:CVE-2024-6387",
-        "cve": "CVE-2024-6387",
-        "package_name": null,
-        "installed_version": null,
-        "fixed_version": null,
-        "data_snapshot_sha256": "fa449369f6949a1194e6a691b528009d204423f9ad513b03047abd895d86fe41",
-        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
-        "fix_text": "Update OpenSSH to 9.8p1 or later (or your distro's patched build). `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
-        "scan_time": "2026-11-27T13:24:59-05:00"
+        "reference": "https://ubuntu.com/security/CVE-2023-48795",
+        "evidence_grade": "verified_package",
+        "check_id": "package:CVE-2023-48795",
+        "cve": "CVE-2023-48795",
+        "package_name": "openssh-server",
+        "installed_version": "1:8.9p1-3",
+        "fixed_version": "1:8.9p1-3ubuntu0.5",
+        "data_snapshot_sha256": "cb31b8d9ed81156b038905ddc42be64285cb2be38debd7d1617a1c30fdff6ab5",
+        "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+        "source_url": "https://ubuntu.com/security/CVE-2023-48795",
+        "fix_text": "Update openssh-server to 1:8.9p1-3ubuntu0.5 or later. `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+        "scan_time": "2026-11-27T14:12:31-05:00"
       },
       {
         "id": "PORT-OTHER",
@@ -448,13 +452,64 @@
         "installed_version": null,
         "fixed_version": null,
         "data_snapshot_sha256": null,
+        "rules_sha256": null,
         "source_url": null,
         "fix_text": "Confirm each one is needed; close or firewall the rest.",
-        "scan_time": "2026-11-27T13:24:59-05:00"
+        "scan_time": "2026-11-27T14:12:31-05:00"
       }
     ]
   },
   "findings": [
+    {
+      "id": "CVE-2024-6387-2222",
+      "title": "OpenSSH on port 2222 is vulnerable to CVE-2024-6387 (installed package 1:8.9p1-3 checked)",
+      "severity": "CRITICAL",
+      "what_we_found": "The service on port 2222 reports 'SSH-2.0-OpenSSH_8.9p1 Ubuntu-3'. `docker exec dai-vuln-target dpkg-query -W` shows openssh-server 1:8.9p1-3 on Ubuntu jammy. The distro's security data says this version is affected (Ubuntu jammy fixed it in 1:8.9p1-3ubuntu0.10).",
+      "why_it_matters": "This OpenSSH version is in the range affected by 'regreSSHion', a flaw that can let a remote attacker take over the machine.",
+      "what_to_do": "Update openssh-server to 1:8.9p1-3ubuntu0.10 or later. `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+      "attack": [
+        "T1190"
+      ],
+      "source": "local",
+      "action": {
+        "type": "update_package",
+        "package": "OpenSSH",
+        "port": 2222,
+        "platform": {
+          "kind": "container",
+          "container": "dai-vuln-target",
+          "image": "dai-demo-target:ubuntu-22.04-openssh-8.9p1-3",
+          "evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3)",
+          "text": "`docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+          "command": null
+        }
+      },
+      "details": {
+        "banner": "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3",
+        "reported_version": "8.9p1",
+        "port": 2222,
+        "distro": "ubuntu",
+        "release": "jammy",
+        "source_package": "openssh",
+        "tracker_status": "fixed",
+        "read_with": "docker exec dai-vuln-target dpkg-query -W",
+        "snapshot_file": "ubuntu-oval.json",
+        "snapshot_downloaded_at": "2026-11-27T14:03:58-05:00",
+        "platform_evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3)"
+      },
+      "reference": "https://ubuntu.com/security/CVE-2024-6387",
+      "evidence_grade": "verified_package",
+      "check_id": "package:CVE-2024-6387",
+      "cve": "CVE-2024-6387",
+      "package_name": "openssh-server",
+      "installed_version": "1:8.9p1-3",
+      "fixed_version": "1:8.9p1-3ubuntu0.10",
+      "data_snapshot_sha256": "cb31b8d9ed81156b038905ddc42be64285cb2be38debd7d1617a1c30fdff6ab5",
+      "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+      "source_url": "https://ubuntu.com/security/CVE-2024-6387",
+      "fix_text": "Update openssh-server to 1:8.9p1-3ubuntu0.10 or later. `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+      "scan_time": "2026-11-27T14:12:31-05:00"
+    },
     {
       "id": "PORT-TCP-2375",
       "title": "Docker API (unencrypted) is reachable from the network",
@@ -485,10 +540,11 @@
       "package_name": null,
       "installed_version": null,
       "fixed_version": null,
-      "data_snapshot_sha256": "fa449369f6949a1194e6a691b528009d204423f9ad513b03047abd895d86fe41",
+      "data_snapshot_sha256": null,
+      "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
       "source_url": "https://docs.docker.com/engine/daemon/remote-access/",
       "fix_text": "Stop Docker listening on tcp:// (keep the local socket, or reach it over SSH with DOCKER_HOST=ssh://...), or require TLS client certificates on port 2376 as Docker's docs describe.",
-      "scan_time": "2026-11-27T13:24:59-05:00"
+      "scan_time": "2026-11-27T14:12:31-05:00"
     },
     {
       "id": "FIREWALL-OFF",
@@ -515,19 +571,20 @@
       "installed_version": null,
       "fixed_version": null,
       "data_snapshot_sha256": null,
+      "rules_sha256": null,
       "source_url": null,
       "fix_text": "Turn on a firewall that blocks incoming connections by default and allows only what you need.",
-      "scan_time": "2026-11-27T13:24:59-05:00"
+      "scan_time": "2026-11-27T14:12:31-05:00"
     },
     {
-      "id": "CVE-2024-6387-2222",
-      "title": "OpenSSH 9.7 on port 2222: possible CVE-2024-6387 (version match only)",
+      "id": "CVE-2023-48795-2222",
+      "title": "OpenSSH on port 2222 is vulnerable to CVE-2023-48795 (installed package 1:8.9p1-3 checked)",
       "severity": "WARNING",
-      "what_we_found": "The service on port 2222 reports itself as 'SSH-2.0-OpenSSH_9.7'.",
-      "why_it_matters": "This OpenSSH version is in the range affected by 'regreSSHion', a flaw that can let a remote attacker take over the machine. Possible \u2014 version match only; your distro may have patched it.",
-      "what_to_do": "Update OpenSSH to 9.8p1 or later (or your distro's patched build). `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+      "what_we_found": "The service on port 2222 reports 'SSH-2.0-OpenSSH_8.9p1 Ubuntu-3'. `docker exec dai-vuln-target dpkg-query -W` shows openssh-server 1:8.9p1-3 on Ubuntu jammy. The distro's security data says this version is affected (Ubuntu jammy fixed it in 1:8.9p1-3ubuntu0.5).",
+      "why_it_matters": "This OpenSSH version is affected by 'Terrapin': an attacker in the network path can strip some security messages at the start of a connection and weaken its protections.",
+      "what_to_do": "Update openssh-server to 1:8.9p1-3ubuntu0.5 or later. `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
       "attack": [
-        "T1190"
+        "T1557"
       ],
       "source": "local",
       "action": {
@@ -537,40 +594,37 @@
         "platform": {
           "kind": "container",
           "container": "dai-vuln-target",
-          "image": "linuxserver/openssh-server:version-9.7_p1-r3@sha256:f643c0c4e8fde5d9726e3ae8ab8e93a6f8547a6b41cc68d401d473019f234015",
-          "evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3)",
-          "text": "`docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+          "image": "dai-demo-target:ubuntu-22.04-openssh-8.9p1-3",
+          "evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3)",
+          "text": "`docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
           "command": null
         }
       },
       "details": {
-        "banner": "SSH-2.0-OpenSSH_9.7",
-        "reported_version": "9.7",
+        "banner": "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3",
+        "reported_version": "8.9p1",
         "port": 2222,
-        "rule_ranges": [
-          {
-            "min": "8.5p1",
-            "max_exclusive": "9.8"
-          },
-          {
-            "min": "0",
-            "max_exclusive": "4.4"
-          }
-        ],
-        "platform_evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3)",
-        "rule_severity": "CRITICAL"
+        "distro": "ubuntu",
+        "release": "jammy",
+        "source_package": "openssh",
+        "tracker_status": "fixed",
+        "read_with": "docker exec dai-vuln-target dpkg-query -W",
+        "snapshot_file": "ubuntu-oval.json",
+        "snapshot_downloaded_at": "2026-11-27T14:03:58-05:00",
+        "platform_evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3)"
       },
-      "reference": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
-      "evidence_grade": "banner_only",
-      "check_id": "banner:CVE-2024-6387",
-      "cve": "CVE-2024-6387",
-      "package_name": null,
-      "installed_version": null,
-      "fixed_version": null,
-      "data_snapshot_sha256": "fa449369f6949a1194e6a691b528009d204423f9ad513b03047abd895d86fe41",
-      "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
-      "fix_text": "Update OpenSSH to 9.8p1 or later (or your distro's patched build). `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
-      "scan_time": "2026-11-27T13:24:59-05:00"
+      "reference": "https://ubuntu.com/security/CVE-2023-48795",
+      "evidence_grade": "verified_package",
+      "check_id": "package:CVE-2023-48795",
+      "cve": "CVE-2023-48795",
+      "package_name": "openssh-server",
+      "installed_version": "1:8.9p1-3",
+      "fixed_version": "1:8.9p1-3ubuntu0.5",
+      "data_snapshot_sha256": "cb31b8d9ed81156b038905ddc42be64285cb2be38debd7d1617a1c30fdff6ab5",
+      "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+      "source_url": "https://ubuntu.com/security/CVE-2023-48795",
+      "fix_text": "Update openssh-server to 1:8.9p1-3ubuntu0.5 or later. `docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+      "scan_time": "2026-11-27T14:12:31-05:00"
     },
     {
       "id": "PORT-OTHER",
@@ -618,13 +672,37 @@
       "installed_version": null,
       "fixed_version": null,
       "data_snapshot_sha256": null,
+      "rules_sha256": null,
       "source_url": null,
       "fix_text": "Confirm each one is needed; close or firewall the rest.",
-      "scan_time": "2026-11-27T13:24:59-05:00"
+      "scan_time": "2026-11-27T14:12:31-05:00"
     }
   ],
   "incidents": [],
   "mitigations": [
+    {
+      "action": {
+        "type": "update_package",
+        "package": "OpenSSH",
+        "port": 2222,
+        "platform": {
+          "kind": "container",
+          "container": "dai-vuln-target",
+          "image": "dai-demo-target:ubuntu-22.04-openssh-8.9p1-3",
+          "evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3)",
+          "text": "`docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image dai-demo-target:ubuntu-22.04-openssh-8.9p1-3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+          "command": null
+        },
+        "reason": "OpenSSH on port 2222 is vulnerable to CVE-2024-6387 (installed package 1:8.9p1-3 checked)",
+        "severity": "CRITICAL"
+      },
+      "explain": "Rebuild or pull a patched image for the container 'dai-vuln-target' (it serves OpenSSH), then recreate it.",
+      "commands": [
+        "# rebuild or pull a patched image for container dai-vuln-target, then recreate it (not a host update)"
+      ],
+      "backend": "iptables",
+      "status": "manual"
+    },
     {
       "action": {
         "type": "close_port",
@@ -658,29 +736,6 @@
     },
     {
       "action": {
-        "type": "update_package",
-        "package": "OpenSSH",
-        "port": 2222,
-        "platform": {
-          "kind": "container",
-          "container": "dai-vuln-target",
-          "image": "linuxserver/openssh-server:version-9.7_p1-r3@sha256:f643c0c4e8fde5d9726e3ae8ab8e93a6f8547a6b41cc68d401d473019f234015",
-          "evidence": "`docker ps` shows port 2222 is published from the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3)",
-          "text": "`docker ps` shows port 2222 is served by the Docker container 'dai-vuln-target' (image linuxserver/openssh-server:version-9.7_p1-r3): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
-          "command": null
-        },
-        "reason": "OpenSSH 9.7 on port 2222: possible CVE-2024-6387 (version match only)",
-        "severity": "WARNING"
-      },
-      "explain": "Rebuild or pull a patched image for the container 'dai-vuln-target' (it serves OpenSSH), then recreate it.",
-      "commands": [
-        "# rebuild or pull a patched image for container dai-vuln-target, then recreate it (not a host update)"
-      ],
-      "backend": "iptables",
-      "status": "manual"
-    },
-    {
-      "action": {
         "type": "review_ports",
         "ports": [
           "tcp/1337",
@@ -711,7 +766,7 @@
       "result": {
         "engine": "local",
         "engine_message": "VulnHunter is not set up here; used the built-in offline scanner.",
-        "count": 4,
+        "count": 5,
         "overall": "CRITICAL"
       },
       "status": "done"
@@ -740,8 +795,8 @@
       "result": {
         "actions": 4,
         "by_status": {
-          "planned": 2,
-          "manual": 2
+          "manual": 2,
+          "planned": 2
         }
       },
       "status": "done"

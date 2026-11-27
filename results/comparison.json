@@ -1,5 +1,51 @@
 {
   "target": "linuxserver/openssh-server:version-9.7_p1-r3 (OpenSSH 9.7p1, Alpine 3.20.1) on 127.0.0.1:2222",
+  "defensive_ai": {
+    "what": "defensive-ai --no-color scan of the whole machine with this comparison's target, before verified_package existed (code as of that measurement)",
+    "measured_at": "2026-11-27T13:25:02-05:00",
+    "listening_tcp_sockets": 52,
+    "runs": [
+      {
+        "file": "results/raw/timing-alpine-target/time_run1.txt",
+        "command": ".venv/bin/defensive-ai --no-color scan --json results/raw/timing/scan_run1.json",
+        "wall_s": 1.39,
+        "max_rss_kb": 28308,
+        "exit_status": 0
+      },
+      {
+        "file": "results/raw/timing-alpine-target/time_run2.txt",
+        "command": ".venv/bin/defensive-ai --no-color scan --json results/raw/timing/scan_run2.json",
+        "wall_s": 1.4,
+        "max_rss_kb": 28220,
+        "exit_status": 0
+      },
+      {
+        "file": "results/raw/timing-alpine-target/time_run3.txt",
+        "command": ".venv/bin/defensive-ai --no-color scan --json results/raw/timing/scan_run3.json",
+        "wall_s": 1.39,
+        "max_rss_kb": 27764,
+        "exit_status": 0
+      }
+    ],
+    "n_runs": 3,
+    "wall_s_min": 1.39,
+    "wall_s_median": 1.39,
+    "wall_s_max": 1.4,
+    "peak_rss_kb": 28308,
+    "peak_rss_mib": 27.6,
+    "target_findings": [
+      {
+        "id": "CVE-2024-6387-2222",
+        "severity": "WARNING",
+        "evidence_grade": "banner_only",
+        "rule_severity": "CRITICAL",
+        "installed_version": null,
+        "fixed_version": null,
+        "data_snapshot_sha256": "fa449369f6949a1194e6a691b528009d204423f9ad513b03047abd895d86fe41"
+      }
+    ],
+    "raw_dir": "results/raw/timing-alpine-target"
+  },
   "measured_on": "2026-11-27 (America/New_York), see COMPARISON.md for commands and methodology",
   "raw_dir": "results/raw/comparison",
   "tools": [

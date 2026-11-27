@@ -20,20 +20,27 @@ git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
 ./demo.sh          # or: bash demo.sh
 ```
 
-Needs Linux, Docker and python3. `demo.sh` starts a deliberately outdated OpenSSH 9.7p1 server (pinned by digest,
-loopback-only, nobody can log in), installs defensive-ai into `./.venv` if needed, runs a read-only scan, prints the
-target's finding with its evidence grade and suggested fix, and removes the container on exit, even on error or Ctrl-C.
-It exits 0 only if the CVE-2024-6387 ("regreSSHion") finding was reported.
+Needs Linux, Docker and python3 (and internet once, to build the target image). `demo.sh` builds
+[`corpus/ubuntu-22.04-vulnerable`](corpus/ubuntu-22.04-vulnerable/Dockerfile): Ubuntu 22.04 (pinned by digest) with
+Ubuntu's own `openssh-server 1:8.9p1-3` from the jammy release pocket, older than the CVE-2024-6387 ("regreSSHion")
+fix `1:8.9p1-3ubuntu0.10`. It runs it on loopback only (nobody can log in), installs defensive-ai into `./.venv` if
+needed, runs a read-only scan, prints the target's findings with evidence and fix, and removes the container on exit,
+even on error or Ctrl-C. It exits 0 only if CVE-2024-6387 was reported as `verified_package`.
 
-![demo.sh output: WARNING OpenSSH 9.7 on port 2222, possible CVE-2024-6387 (version match only), evidence banner_only, with plain-language explanation and fix](docs/demo-terminal.png)
+![demo.sh output: CRITICAL OpenSSH on port 2222 is vulnerable to CVE-2024-6387, evidence verified_package, openssh-server 1:8.9p1-3 read with docker exec dpkg-query, Ubuntu jammy fixed it in 1:8.9p1-3ubuntu0.10](docs/demo-terminal.png)
 
-<sub>Rendered from a real run (the full scan report in the middle is cut). The "other findings" are real services
-on the test machine, not the demo target.</sub>
+<sub>Rendered from a real run (the full scan report in the middle and the CVE-2023-48795 details are cut). The
+"other findings" are real services on the test machine, not the demo target.</sub>
 
-**Why the demo shows WARNING, not CRITICAL:** the scanner only sees the version string in the SSH greeting
-(`banner_only`), and a distro can patch a package without changing that string. So the rule's CRITICAL is capped at
-WARNING and the text says "possible — version match only; your distro may have patched it". Reading the installed
-package and checking it against the distro's own security data (`verified_package`) is the planned next step.
+**Why this one is CRITICAL:** the SSH greeting alone (`OpenSSH_8.9p1 Ubuntu-3`) would only justify WARNING
+(`banner_only`), because distros patch packages without changing that version string. Here the port belongs to a local
+container, so the scanner runs `docker exec <container> dpkg-query -W openssh-server` (read-only, local daemon only),
+gets `1:8.9p1-3`, and compares it with Debian version rules against the bundled offline Ubuntu security snapshot,
+which says jammy fixed CVE-2024-6387 in `1:8.9p1-3ubuntu0.10`. Installed is older, so the finding is
+`verified_package` at the rule's CRITICAL. An installed version at or above the fix is reported as OK
+("not affected") instead of a false alarm (tested in [`tests/test_distro_verified.py`](tests/test_distro_verified.py);
+the measured comparison on the labeled corpus is preregistered in [PREREGISTRATION.md](PREREGISTRATION.md) and runs
+next).
 
 The fix text follows the evidence too. Here `docker ps` (read-only, local daemon only) shows the port belongs to a
 container, so it says to rebuild the image instead of suggesting `apt-get`. A Debian or Ubuntu tag in the
@@ -74,13 +81,14 @@ stays `banner_only`.
 ## Speed and footprint
 
 <!-- BEGIN:headline -->
-`defensive-ai --no-color scan` of the whole machine with the demo target running: **1.39 s / 1.39 s / 1.4 s** (min / median / max of 3 timed runs), **27.6 MiB** peak RSS (`/usr/bin/time -v`). Measured 2026-11-27T13:25:02-05:00 on 8 vCPU Intel(R) Xeon(R) Processor (KVM VM), 15.6 GiB RAM, Debian GNU/Linux 13 (trixie), Linux 6.12.113+ x86_64, Python 3.13.5, with 52 listening TCP sockets on the machine. Target result: `CVE-2024-6387-2222` reported as WARNING (banner_only, rule severity CRITICAL capped).
+`defensive-ai --no-color scan` of the whole machine with the demo target (`dai-demo-target:ubuntu-22.04-openssh-8.9p1-3`) running: **1.3 s / 1.3 s / 1.3 s** (min / median / max of 3 timed runs), **28.1 MiB** peak RSS (`/usr/bin/time -v`). Measured 2026-11-27T14:12:30-05:00 on 8 vCPU Intel(R) Xeon(R) Processor (KVM VM), 15.6 GiB RAM, Debian GNU/Linux 13 (trixie), Linux 6.12.113+ x86_64, Python 3.13.5, with 43 listening TCP sockets on the machine. Target result: `CVE-2024-6387-2222` reported as CRITICAL (verified_package, installed 1:8.9p1-3, fixed in 1:8.9p1-3ubuntu0.10); `CVE-2023-48795-2222` reported as WARNING (verified_package, installed 1:8.9p1-3, fixed in 1:8.9p1-3ubuntu0.5).
 Source: [results/timing.json](results/timing.json), [results/machine.json](results/machine.json) (raw files in `results/raw/timing/`).
 <!-- END:headline -->
 
 ## How it compares
 
-Same target, same machine. **These tools look at different things**, so finding counts aren't a score. Full commands,
+Same target, same machine, measured before `verified_package` existed, on the earlier Alpine demo target
+(not the Ubuntu target above). **These tools look at different things**, so finding counts aren't a score. Full commands,
 methodology and caveats: [COMPARISON.md](COMPARISON.md).
 
 <!-- BEGIN:comparison -->
@@ -93,7 +101,7 @@ methodology and caveats: [COMPARISON.md](COMPARISON.md).
 | Grype 0.122.1 | container image packages | yes, to download its vuln DB | 3.52-5.34 (3) | 225.8 | 102 unique vulnerability IDs; CVE-2024-6387 listed |
 | Lynis 3.1.7 | host configuration | no | 34.53-34.53 (1) | 103.6 | 0 on the target (audits the host): 2 host warnings, 37 suggestions; CVE-2024-6387 not listed |
 
-Source: [results/comparison.json](results/comparison.json) (raw files in `results/raw/comparison/`, measured 2026-11-27 (America/New_York), see COMPARISON.md for commands and methodology) and [results/timing.json](results/timing.json) for the defensive-ai row, which was re-measured with the current code at 2026-11-27T13:25:02-05:00.
+Target: linuxserver/openssh-server:version-9.7_p1-r3 (OpenSSH 9.7p1, Alpine 3.20.1) on 127.0.0.1:2222. Source: [results/comparison.json](results/comparison.json) (raw files in `results/raw/comparison/`, measured 2026-11-27 (America/New_York), see COMPARISON.md for commands and methodology; defensive-ai row from `results/raw/timing-alpine-target/`, measured 2026-11-27T13:25:02-05:00, before `verified_package` existed). This target is Alpine, which defensive-ai has no distro data for, so its result there stays `banner_only`.
 <!-- END:comparison -->
 
 ## Rules
@@ -105,14 +113,14 @@ Generated from [`src/defensive_ai/data/local_vulns.json`](src/defensive_ai/data/
 
 | CVE / check | Matches | Evidence | Rule severity | Reported at most | Source |
 |---|---|---|---|---|---|
-| CVE-2024-6387 | OpenSSH version in the service greeting: 8.5p1 ≤ v < 9.8 or v < 4.4 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2024-6387 |
-| CVE-2018-15473 | OpenSSH version in the service greeting: v < 7.8 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2018-15473 |
+| CVE-2024-6387 | OpenSSH version in the service greeting: 8.5p1 ≤ v < 9.8 or v < 4.4 | banner_only; verified_package when `openssh-server` is read from a Debian/Ubuntu container | CRITICAL | WARNING (banner_only); CRITICAL (verified_package) | https://nvd.nist.gov/vuln/detail/CVE-2024-6387 |
+| CVE-2018-15473 | OpenSSH version in the service greeting: v < 7.8 | banner_only; verified_package when `openssh-server` is read from a Debian/Ubuntu container | WARNING | WARNING (banner_only); WARNING (verified_package) | https://nvd.nist.gov/vuln/detail/CVE-2018-15473 |
 | CVE-2011-2523 | vsftpd version in the service greeting: 2.3.4 ≤ v < 2.3.5 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2011-2523 |
 | CVE-2015-3306 | ProFTPD version in the service greeting: 1.3.5 ≤ v < 1.3.5.1 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2015-3306 |
 | CVE-2019-10149 | Exim version in the service greeting: 4.87 ≤ v < 4.92 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2019-10149 |
-| CVE-2023-48795 | OpenSSH version in the service greeting: v < 9.6 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2023-48795 |
-| CVE-2021-41617 | OpenSSH version in the service greeting: 6.2 ≤ v < 8.8 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2021-41617 |
-| CVE-2025-26466 | OpenSSH version in the service greeting: 9.5p1 ≤ v < 9.9p2 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2025-26466 |
+| CVE-2023-48795 | OpenSSH version in the service greeting: v < 9.6 | banner_only; verified_package when `openssh-server` is read from a Debian/Ubuntu container | WARNING | WARNING (banner_only); WARNING (verified_package) | https://nvd.nist.gov/vuln/detail/CVE-2023-48795 |
+| CVE-2021-41617 | OpenSSH version in the service greeting: 6.2 ≤ v < 8.8 | banner_only; verified_package when `openssh-server` is read from a Debian/Ubuntu container | WARNING | WARNING (banner_only); WARNING (verified_package) | https://nvd.nist.gov/vuln/detail/CVE-2021-41617 |
+| CVE-2025-26466 | OpenSSH version in the service greeting: 9.5p1 ≤ v < 9.9p2 | banner_only; verified_package when `openssh-server` is read from a Debian/Ubuntu container | WARNING | WARNING (banner_only); WARNING (verified_package) | https://nvd.nist.gov/vuln/detail/CVE-2025-26466 |
 | CVE-2021-3156 | `sudo -V` reports sudo version 1.8.2 ≤ v < 1.9.5p2 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2021-3156 |
 | CVE-2021-4034 | `pkexec --version` reports pkexec version v < 0.120 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2021-4034 |
 | port tcp/23 (Telnet) | listening on a non-loopback address | config_observed | CRITICAL | CRITICAL |  |
@@ -276,7 +284,9 @@ docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUN
 ## Scope and limits
 This project is the offline host-defense CLI. Defense against prompt injection and unsafe tool calls in AI agents is a
 separate companion project. Version-based CVE matches are graded `banner_only` (capped at WARNING) because distros backport
-fixes, so confirm them with your package manager. The scanner inspects the machine it runs on (or a folder given with `--root`). Network-wide sensing
+fixes. They become `verified_package` only when the installed package can be read (today: a local Debian/Ubuntu
+container via `docker exec ... dpkg-query`) and the offline distro snapshot has an entry for that release and CVE.
+Host packages, Alpine/RPM images and Debian 11 (no rows in the current Debian tracker data) stay `banner_only`. The scanner inspects the machine it runs on (or a folder given with `--root`). Network-wide sensing
 (Suricata/Zeek on a mirrored port) feeds `defend` as signals (see [docs/ROADMAP.md](docs/ROADMAP.md)). Defensive use
 only. Licensed Apache-2.0.
 

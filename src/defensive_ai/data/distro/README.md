@@ -6,7 +6,7 @@
 
 Not shipped: Debian Security Tracker data. Debian states no license for it, so the repo does not redistribute it.
 Run `defensive-ai update-data --distro debian` to download it into your own data directory
-(`~/.local/share/defensive-ai/distro/`). Scans read that directory first, then this folder.
+(`~/.local/share/defensive-ai/distro/`). Scans use the newer (by `downloaded_at`) of that copy and the one in this folder.
 
 Attribution: see [NOTICE](../../../../NOTICE).
 

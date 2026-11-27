@@ -39,9 +39,12 @@ def block_headline():
     t, m = load("timing.json"), load("machine.json")
     tf = t["target_findings"]
     target = "; ".join(f"`{f['id']}` reported as {f['severity']} ({f['evidence_grade']}"
-                       + (f", rule severity {f['rule_severity']} capped" if f.get("rule_severity") else "") + ")"
+                       + (f", rule severity {f['rule_severity']} capped" if f.get("rule_severity") else "")
+                       + (f", installed {f['installed_version']}, fixed in {f['fixed_version']}"
+                          if f["evidence_grade"] == "verified_package" and f.get("fixed_version") else "") + ")"
                        for f in tf) or "TBD"
-    return (f"`defensive-ai --no-color scan` of the whole machine with the demo target running: "
+    return (f"`defensive-ai --no-color scan` of the whole machine with the demo target "
+            f"(`{t['target']['image'].split(' ')[0]}`) running: "
             f"**{t['wall_s_min']} s / {t['wall_s_median']} s / {t['wall_s_max']} s** (min / median / max of {t['n_runs']} "
             f"timed runs), **{t['peak_rss_mib']} MiB** peak RSS (`/usr/bin/time -v`). Measured {t['measured_at']} on "
             f"{m['cpus']} vCPU {m['cpu_model']} ({m['hypervisor']} VM), {m['mem_total_gib']} GiB RAM, {m['os']}, "
@@ -52,7 +55,8 @@ def block_headline():
 
 
 def block_comparison():
-    t, c = load("timing.json"), load("comparison.json")
+    c = load("comparison.json")
+    t = c["defensive_ai"]
     rows = ["| Tool | What it inspects | Internet needed | Scan time (min-max s, runs) | Peak RSS (MiB) | On the demo target |",
             "|---|---|---|---|---|---|"]
     tf = t["target_findings"]
@@ -73,9 +77,10 @@ def block_comparison():
         rows.append(f"| {r['tool']} | {r['inspects']} | {r['internet']} | {r['wall_s_min']}-{r['wall_s_max']} "
                     f"({r['n_runs']}) | {r['peak_rss_mib']} | {what} |")
     rows.append("")
-    rows.append(f"Source: [results/comparison.json](results/comparison.json) (raw files in `{c['raw_dir']}/`, measured "
-                f"{c['measured_on']}) and [results/timing.json](results/timing.json) for the defensive-ai row, which "
-                f"was re-measured with the current code at {t['measured_at']}.")
+    rows.append(f"Target: {c['target']}. Source: [results/comparison.json](results/comparison.json) (raw files in "
+                f"`{c['raw_dir']}/`, measured {c['measured_on']}; defensive-ai row from `{t['raw_dir']}/`, measured "
+                f"{t['measured_at']}, before `verified_package` existed). This target is Alpine, which defensive-ai "
+                f"has no distro data for, so its result there stays `banner_only`.")
     return "\n".join(rows)
 
 
@@ -92,8 +97,13 @@ def block_rules():
            "|---|---|---|---|---|---|"]
     for r in db["banner_rules"]:
         ranges = " or ".join(rng(x) for x in r["affected"])
-        out.append(f"| {r['id']} | {r['product']} version in the service greeting: {ranges} | banner_only | "
-                   f"{r['severity']} | {capped(r['severity'])} | {r.get('url', '')} |")
+        if r.get("deb_package"):
+            grade = f"banner_only; verified_package when `{r['deb_package']}` is read from a Debian/Ubuntu container"
+            most = f"{capped(r['severity'])} (banner_only); {r['severity']} (verified_package)"
+        else:
+            grade, most = "banner_only", capped(r["severity"])
+        out.append(f"| {r['id']} | {r['product']} version in the service greeting: {ranges} | {grade} | "
+                   f"{r['severity']} | {most} | {r.get('url', '')} |")
     for r in db["component_rules"]:
         ranges = " or ".join(rng(x) for x in r["affected"])
         out.append(f"| {r['id']} | `{' '.join(r['command'])}` reports {r['component']} version {ranges} | banner_only | "

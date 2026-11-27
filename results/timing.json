@@ -1,43 +1,63 @@
 {
-  "what": "defensive-ai --no-color scan of the whole machine, demo target (linuxserver/openssh-server 9.7_p1-r3, digest sha256:f643c0c4...) on 127.0.0.1:2222, run as a non-root user",
-  "measured_at": "2026-11-27T13:25:02-05:00",
-  "listening_tcp_sockets": 52,
+  "what": "defensive-ai --no-color scan of the whole machine, demo target dai-demo-target:ubuntu-22.04-openssh-8.9p1-3 (built from corpus/ubuntu-22.04-vulnerable) (openssh-server\t1:8.9p1-3) on 127.0.0.1:2222, run as user box (uid 1000)",
+  "measured_at": "2026-11-27T14:12:30-05:00",
+  "listening_tcp_sockets": 43,
   "runs": [
     {
       "file": "results/raw/timing/time_run1.txt",
       "command": ".venv/bin/defensive-ai --no-color scan --json results/raw/timing/scan_run1.json",
-      "wall_s": 1.39,
-      "max_rss_kb": 28308,
+      "wall_s": 1.3,
+      "max_rss_kb": 28192,
       "exit_status": 0
     },
     {
       "file": "results/raw/timing/time_run2.txt",
       "command": ".venv/bin/defensive-ai --no-color scan --json results/raw/timing/scan_run2.json",
-      "wall_s": 1.4,
-      "max_rss_kb": 28220,
+      "wall_s": 1.3,
+      "max_rss_kb": 28536,
       "exit_status": 0
     },
     {
       "file": "results/raw/timing/time_run3.txt",
       "command": ".venv/bin/defensive-ai --no-color scan --json results/raw/timing/scan_run3.json",
-      "wall_s": 1.39,
-      "max_rss_kb": 27764,
+      "wall_s": 1.3,
+      "max_rss_kb": 28808,
       "exit_status": 0
     }
   ],
   "n_runs": 3,
-  "wall_s_min": 1.39,
-  "wall_s_median": 1.39,
-  "wall_s_max": 1.4,
-  "peak_rss_kb": 28308,
-  "peak_rss_mib": 27.6,
+  "wall_s_min": 1.3,
+  "wall_s_median": 1.3,
+  "wall_s_max": 1.3,
+  "peak_rss_kb": 28808,
+  "peak_rss_mib": 28.1,
   "target_findings": [
     {
       "id": "CVE-2024-6387-2222",
+      "severity": "CRITICAL",
+      "evidence_grade": "verified_package",
+      "rule_severity": null,
+      "installed_version": "1:8.9p1-3",
+      "fixed_version": "1:8.9p1-3ubuntu0.10",
+      "data_snapshot_sha256": "cb31b8d9ed81156b038905ddc42be64285cb2be38debd7d1617a1c30fdff6ab5"
+    },
+    {
+      "id": "CVE-2023-48795-2222",
       "severity": "WARNING",
-      "evidence_grade": "banner_only",
-      "rule_severity": "CRITICAL"
+      "evidence_grade": "verified_package",
+      "rule_severity": null,
+      "installed_version": "1:8.9p1-3",
+      "fixed_version": "1:8.9p1-3ubuntu0.5",
+      "data_snapshot_sha256": "cb31b8d9ed81156b038905ddc42be64285cb2be38debd7d1617a1c30fdff6ab5"
     }
   ],
-  "raw_dir": "results/raw/timing"
+  "raw_dir": "results/raw/timing",
+  "target": {
+    "image": "dai-demo-target:ubuntu-22.04-openssh-8.9p1-3 (built from corpus/ubuntu-22.04-vulnerable)",
+    "image_id": "sha256:235648a9227d179568a2ff537598971281acb890094663a0d4ac75bc7db9f67b",
+    "published": "127.0.0.1:2222 -> 22",
+    "greeting": "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3",
+    "installed": "openssh-server\t1:8.9p1-3",
+    "user": "box (uid 1000)"
+  }
 }

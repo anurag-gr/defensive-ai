@@ -6,32 +6,36 @@
 #   - Linux (defensive-ai reads listening sockets from /proc/net/*)
 #   - Docker (a reachable daemon; `docker info` must work, honours DOCKER_HOST if you set it)
 #   - python3 >= 3.9 with venv; pip needs internet once to install PyYAML if no venv exists yet
+#   - internet once to build the target image (ubuntu:22.04 base + an Ubuntu archive package)
 #   - free local port 2222 (override with DAI_DEMO_PORT=NNNN)
 #
 # What it does (no user input):
 #   1. checks Docker, removes any old `dai-vuln-target` container
-#   2. starts linuxserver/openssh-server 9.7_p1-r3 (Alpine 3.20.1, OpenSSH 9.7p1 *before* the
-#      CVE-2024-6387 "regreSSHion" fix that Alpine shipped in 9.7_p1-r4), pinned by digest,
-#      published on 127.0.0.1 only. Password login is off and no keys are installed, so nobody can log in.
+#   2. builds corpus/ubuntu-22.04-vulnerable (ubuntu:22.04 pinned by digest, with Ubuntu's own
+#      openssh-server 1:8.9p1-3 from the jammy release pocket, which predates the CVE-2024-6387
+#      "regreSSHion" fix 1:8.9p1-3ubuntu0.10) and starts it published on 127.0.0.1 only.
+#      Password login is off and no keys are installed, so nobody can log in.
 #   3. waits until the SSH greeting is served (not just until Docker's proxy opens the port)
 #   4. uses `defensive-ai` from PATH, else ./.venv, else creates ./.venv and `pip install`s this repo
 #   5. runs `defensive-ai --no-color scan` (read-only, safe preview) and prints a short summary:
 #      the target's finding, its evidence grade, the plain-language explanation and the suggested fix.
-#      The target is reported as WARNING, not CRITICAL: the scanner only sees the version in the SSH
-#      greeting (evidence grade banner_only), and banner_only findings are capped at WARNING because
-#      a distro can patch a package without changing that version string.
+#      The greeting alone would only give WARNING (banner_only). Here the scanner also runs
+#      `docker exec dai-vuln-target dpkg-query -W openssh-server` (local daemon only, read-only) and
+#      compares the installed version with the bundled offline Ubuntu security snapshot
+#      (src/defensive_ai/data/distro/ubuntu-oval.json), so CRITICAL is earned as verified_package.
 #   6. stops and removes the container on exit (trap), even on error or Ctrl-C
 #
 # Exit code: `defensive-ai scan` exits 0 unless --fail-on is given (see cli.py `_exit`), so findings
 # do not stop this script. Its exit code is still captured explicitly (`|| scan_rc=$?`)
 # so `set -e` can never skip the summary. demo.sh exits 0 if the target's CVE-2024-6387 finding
-# was reported, 1 if it was not, 2 on setup errors.
+# was reported as verified_package, 1 if it was not, 2 on setup errors.
 # Note: the scan covers the WHOLE machine, so other services already running on it show up too;
 # the summary separates the demo target's finding from everything else.
 set -euo pipefail
 
 NAME="dai-vuln-target"
-IMAGE="linuxserver/openssh-server:version-9.7_p1-r3@sha256:f643c0c4e8fde5d9726e3ae8ab8e93a6f8547a6b41cc68d401d473019f234015"
+IMAGE="dai-demo-target:ubuntu-22.04-openssh-8.9p1-3"
+TARGET_DIR="corpus/ubuntu-22.04-vulnerable"
 PORT="${DAI_DEMO_PORT:-2222}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="$(mktemp -d)"
@@ -64,9 +68,12 @@ sys.exit(0 if s.connect_ex(("127.0.0.1", int(sys.argv[1]))) == 0 else 1)
 PY
 then die "Port $PORT is already in use on 127.0.0.1. Re-run with DAI_DEMO_PORT=<free port>."; fi
 
-say "Starting deliberately outdated SSH server ($IMAGE) on 127.0.0.1:$PORT"
+say "Building the deliberately outdated SSH server ($TARGET_DIR -> $IMAGE)"
+docker build -q -t "$IMAGE" "$REPO/$TARGET_DIR" >/dev/null || die "docker build failed (needs internet once)."
+
+say "Starting it on 127.0.0.1:$PORT"
 STARTED=1
-docker run -d --quiet --name "$NAME" -p "127.0.0.1:${PORT}:2222" -e PUID=1000 -e PGID=1000 "$IMAGE" >/dev/null
+docker run -d --quiet --name "$NAME" -p "127.0.0.1:${PORT}:22" "$IMAGE" >/dev/null
 
 say "Waiting for the SSH greeting on 127.0.0.1:$PORT (up to 90 s)"
 BANNER=""
@@ -120,6 +127,12 @@ if tgt:
         rs = (x.get("details") or {}).get("rule_severity")
         print(f"  {'evidence:':<16}{x.get('evidence_grade')}" +
               (f" (rule severity {rs}, capped at {x['severity']}: version match only)" if rs and rs != x["severity"] else ""))
+        if x.get("evidence_grade") == "verified_package":
+            dd = x.get("details") or {}
+            print(f"  {'package:':<16}{x['package_name']} {x['installed_version']} (read with: {dd.get('read_with')})")
+            print(f"  {'distro data:':<16}{dd.get('distro')} {dd.get('release')} fixed it in {x['fixed_version']} ({x['source_url']})")
+            print(f"  {'':<16}offline snapshot {dd.get('snapshot_file')}, downloaded {dd.get('snapshot_downloaded_at')}, "
+                  f"sha256 {(x.get('data_snapshot_sha256') or '')[:12]}...")
         for label, text in (("plain language", x["why_it_matters"]), ("suggested fix", x["what_to_do"])):
             print(textwrap.fill(text, width=100, initial_indent=f"  {label + ':':<16}", subsequent_indent=" " * 18))
 else:
@@ -129,5 +142,6 @@ if other:
     print("Other findings on this machine (not from the demo target):")
     for x in other:
         print(f"  [{x['severity']}] {x['title']}")
-sys.exit(0 if any(x["id"].startswith("CVE-2024-6387") for x in tgt) else 1)
+sys.exit(0 if any(x["id"].startswith("CVE-2024-6387") and x.get("evidence_grade") == "verified_package"
+                  for x in tgt) else 1)
 PY
