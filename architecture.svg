@@ -76,7 +76,7 @@
   <rect x="1081.2" y="421.2" width="541.6" height="5.0" rx="2" fill="#57534e" stroke="#57534e" stroke-width="0"/>
   <text x="1094.0" y="444.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13.5" font-weight="700" font-style="normal" fill="#57534e" text-anchor="start">How simulate actually runs</text>
   <text x="1094.0" y="460.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">implemented in cli.py + agent.py</text>
-  <text x="1094.0" y="475.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cli.cmd_simulate()  (cli.py:178–184)</text>
+  <text x="1094.0" y="475.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cli.cmd_simulate()  (cli.py:184–190)</text>
   <text x="1094.0" y="491.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  1. signals = simulated_signals()     # agent.py:82–102, RFC 5737 IPs</text>
   <text x="1094.0" y="507.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  2. DefensiveAgent(apply=False, airgap=…)</text>
   <text x="1094.0" y="523.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">     .run(&quot;simulate&quot;, signals=signals, …)</text>
@@ -202,7 +202,7 @@
   <text x="54.0" y="1389.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">when the connector returns findings.</text>
   <text x="54.0" y="1406.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Read-only: scan() changes nothing.</text>
   <text x="54.0" y="1423.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Fix text: platform_hints.py:162 fix_plan(),</text>
-  <text x="54.0" y="1440.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  called at scanner.py:200 and :360; evidence:</text>
+  <text x="54.0" y="1440.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  called at scanner.py:205 and :380; evidence:</text>
   <text x="54.0" y="1457.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  docker-proxy cmdline :82, local docker ps :124,</text>
   <text x="54.0" y="1474.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  banner distro tag :52, /etc/os-release :60.</text>
   <rect x="568.0" y="1198.0" width="480.0" height="292.0" rx="8" fill="#f6f0fb" stroke="#6b21a8" stroke-width="1.7" stroke-dasharray="6 3.5"/>
