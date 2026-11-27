@@ -98,3 +98,18 @@ the decision.
 - Canonical's CVE OVAL leaves out some (release, CVE) pairs; B treats a missing entry as "no verdict" (fallback),
   never as "not affected".
 - The label set has only 10 `affected` labels, so FN-rate intervals will be wide.
+
+## Addenda (appended 2026-11-27, after commit 7a021f3 and before any corpus scan; the text above is unchanged)
+
+- **Erratum (2026-11-27):** the CVE-2023-48795 reason above says it "separates patched (`current`) from unpatched
+  (`vulnerable`) images on the same upstream version". That does not hold for noble: the noble release pocket
+  (`1:9.6p1-3ubuntu13`) already contains the fix (`1:9.6p1-3ubuntu1`), so both noble images are labeled
+  `not_affected`. Labels, metrics and the decision rule are unaffected.
+- **Decision-rule clarification from the architect (2026-11-27):** H5 is reported as **supported** only if it holds
+  on BOTH label sets (all labels and tracker-only labels); otherwise it is reported as **inconclusive**, with both
+  per-set results shown. This replaces "not supported" in the headline wording above.
+- **Label sets (2026-11-27):** the Debian 11 × CVE-2018-15473 labels stay `derived` (architect). Counts verified from
+  `corpus/ground_truth.json`: all labels n = 50 (10 affected, 40 not affected); tracker-only n = 44 (10 affected,
+  34 not affected). The architect's note gave 46 for all labels; the file has 50, and 50 is used.
+- **Debian 12 tracker-JSON labels (2026-11-27):** each now records `tracker_json_sha256` and `tracker_json_field`
+  (e.g. `["openssh"]["CVE-2018-15473"]["releases"]["bookworm"]["fixed_version"]`).
