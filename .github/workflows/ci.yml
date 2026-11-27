@@ -24,7 +24,7 @@ jobs:
 
       - name: Unit tests (pytest)
         run: |
-          pip install pytest
+          pip install pytest jsonschema
           pytest -q
 
       - name: Shell scripts parse (demo.sh, before/after examples)
@@ -33,7 +33,7 @@ jobs:
           test -x demo.sh
 
       # Each step fails the job on any nonzero exit (GitHub's default bash shell runs with -e).
-      # Color is off automatically because stdout is not a terminal in CI (src/defensive_ai/cli.py:282).
+      # Color is off automatically because stdout is not a terminal in CI (src/defensive_ai/cli.py:288).
       - name: defensive-ai status
         run: defensive-ai status
 
@@ -42,6 +42,14 @@ jobs:
 
       - name: defensive-ai scan
         run: defensive-ai scan
+
+      - name: scan --json conforms to schemas/findings-v1.json
+        run: |
+          defensive-ai scan --json /tmp/scan.json
+          python3 -c "import json, jsonschema; jsonschema.validate(json.load(open('/tmp/scan.json')), json.load(open('schemas/findings-v1.json'))); print('findings-v1: valid')"
+
+      - name: README numbers and rules table match results/*.json and the ruleset
+        run: make check-results
 
       - name: defensive-ai simulate
         run: defensive-ai simulate
