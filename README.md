@@ -2,58 +2,97 @@
 
 [![CI](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml)
 
-An always-on security box that works with **no internet**. It checks a machine for weak spots, pieces separate alerts
-together into one attack, and explains everything in plain language: **What we found / Why it matters / What we're
-doing to protect you**. It runs on a Raspberry Pi 5 kit costing under $1,000 (see [docs/HARDWARE_BOM.md](docs/HARDWARE_BOM.md)).
+An always-on security check that works with **no internet**. It looks at the services and settings on a Linux
+machine, flags known-vulnerable versions and risky configurations, and explains each one in plain language with a
+suggested fix: **What we found / Why it matters / What to do**. One agent runs YAML playbooks that turn findings and
+alerts into containment steps, previewed by default. It's pure Python plus PyYAML, needs no cloud or accounts, and is
+small enough for a Raspberry Pi 5 ([docs/HARDWARE_BOM.md](docs/HARDWARE_BOM.md)).
 
-- **Free:** pure Python plus PyYAML. No paid APIs, no cloud, no accounts.
-- **Air-gapped:** all knowledge (MITRE ATT&CK-mapped attack patterns, vulnerability rules, playbooks) ships in the package.
-  An internet guard blocks any outbound internet connection while the agent runs.
-- **Safe by default:** every command only previews. Changes happen only with `--apply` (and admin rights). SSH hardening is
-  staged, never auto-reloaded, so you can't lock yourself out.
-- **Threat model:** [THREAT_MODEL.md](THREAT_MODEL.md).
-
-## How it compares
-
-Measured on 2026-11-27 against one deliberately outdated SSH server running in Docker on the same machine.
-**These tools look at different things:** defensive-ai, nmap and nuclei talk to the *running service* over the network;
-Trivy and Grype read the *packages inside the container image*; Lynis audits the *host's own configuration*.
-Finding counts are therefore not a score. Full commands, methodology, and caveats: [COMPARISON.md](COMPARISON.md).
-
-On an 8-core Intel Xeon with 15 GiB RAM, Debian 13, kernel 6.12, `defensive-ai --no-color scan` completed in
-**1.11 s / 1.12 s / 1.12 s** (min / median / max of 3 timed runs) with a peak RSS of **25.6 MiB**.
-
-| tool name | install method | scan time | findings surfaced (count and brief description) | RAM peak |
-|---|---|---|---|---|
-| defensive-ai 0.1.0 | `pip install -e .` in a venv (only dependency: PyYAML) | 1.11 / 1.12 / 1.12 s (min / median / max of 3) | **1** on the target: CRITICAL "OpenSSH 9.7 on port 2222 matches CVE-2024-6387" (version match from the SSH greeting, flagged as "may already be patched by your distro"). Also 3 findings that are **not** the target (pre-existing on this machine): Docker API on 2375 (CRITICAL), no active firewall (ACTION NEEDED), 9 other exposed ports (WARNING). Fully offline. | 25.6 MiB (26,172 KB) |
-| nmap 7.95 `-sV --script vulners` | `apt install nmap` (Debian 7.95+dfsg-3; `vulners.nse` ships with it) | 0.28 / 0.28 / 0.52 s (min / median / max of 3) | Identified the service as "OpenSSH 9.7 (protocol 2.0)" and listed **164** vulners.com entries for CPE `openssh:9.7`: **35** unique CVE IDs (CVE-2024-6387 included, CVSS 8.1) and 129 entries tagged `*EXPLOIT*` (exploit/PoC references). Version-based only; it does not know about distro back-ports. Sends the CPE to vulners.com (needs internet). | 50.1 MiB (51,312 KB) |
-| nuclei v3.11.1 (templates v10.5.3, default template set) | official release binary from GitHub; templates auto-downloaded free | 472.9 s (1 run; 7 min 53 s) | **3**, all severity *info*: `ssh-auth-methods` (publickey, keyboard-interactive), `ssh-server-enumeration` (banner `SSH-2.0-OpenSSH_9.7`), `ssh-sha1-hmac-algo`. No CVE finding: the template set has no CVE-2024-6387 template (checked with `grep -r CVE-2024-6387 ~/nuclei-templates`, no match). Most of the run time is the default set's HTTP templates being tried against a non-HTTP port. | 948.3 MiB (971,028 KB) |
-| Trivy 0.76.2 (image mode, also measured) | official release binary from GitHub; vuln DB downloaded free | 0.11 / 0.14 / 0.17 s (min / median / max of 3, warm cache: image layers had been analysed once before) | **49** unique vulnerability IDs (114 package-level rows across 16 packages): 2 CRITICAL, 14 HIGH, 17 MEDIUM, 16 LOW (unique-ID severity). Includes CVE-2024-6387 on `openssh-server-common 9.7_p1-r3`, fixed in `9.7_p1-r4` (distro-aware). | 129.3 MiB (132,456 KB) |
-| Grype 0.122.1 (image mode, also measured) | official release binary from GitHub; vuln DB downloaded free | 3.52 / 3.92 / 5.34 s (min / median / max of 3) | **102** unique vulnerability IDs (173 matches across 24 packages): 14 Critical, 44 High, 39 Medium, 5 Low (unique-ID severity). Includes CVE-2024-6387 on the openssh packages. Warned: "61 packages from EOL distro alpine 3.20.1". | 225.8 MiB (231,188 KB) |
-| Lynis 3.1.7 `audit system --quick` (host audit, also measured) | `git clone` of CISOfy/lynis, checked out tag 3.1.7, run with sudo | 34.53 s (1 run) | **0 on the target.** Lynis audits the host it runs on, not other services' banners or container images; it reported "Checking running SSH daemon: NOT FOUND". Host results (not the target): 2 warnings (PKGS-7392 vulnerable host packages, LOGG-2138 klogd not running), 37 suggestions, hardening index 63, 239 tests. | 103.6 MiB (106,040 KB) |
-
-Plain-language takeaway: on this target, every tool that understands OpenSSH versions caught CVE-2024-6387.
-defensive-ai reported only that one, in plain language, offline, in about a second with ~26 MiB of RAM.
-nmap+vulners, Trivy and Grype surfaced many more CVEs for the same software (nmap's list is version-based and needs
-internet; Trivy and Grype read the image's packages and know which Alpine build has the fix). nuclei's default
-templates only produced informational SSH facts. defensive-ai's bundled ruleset is small (5 banner rules) and missed
-a second, older target during selection (see [COMPARISON.md](COMPARISON.md)), so it is a plain-language first pass,
-not a replacement for these tools.
-
-## Quick Start
-
-One-command catch demo against a vulnerable local Docker target (needs Linux + Docker):
+## See it catch a real vulnerability (one command)
 
 ```bash
 git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
-bash demo.sh
+./demo.sh          # or: bash demo.sh
 ```
 
-`demo.sh` starts a pinned, loopback-only OpenSSH 9.7 container, runs a read-only `defensive-ai scan`, and removes the
-container when it finishes. If `defensive-ai` is not already installed, it creates a venv and installs this repo.
-Run it with `bash demo.sh` (the file is not marked executable in the repository).
+Needs Linux, Docker and python3. `demo.sh` starts a deliberately outdated OpenSSH 9.7p1 server (pinned by digest,
+loopback-only, nobody can log in), installs defensive-ai into `./.venv` if needed, runs a read-only scan, prints the
+target's finding with the suggested fix, and removes the container on exit, even on error or Ctrl-C. It exits 0 only
+if the CVE-2024-6387 ("regreSSHion") finding was reported.
 
-Install and everyday commands:
+![demo.sh output: CRITICAL OpenSSH 9.7 on port 2222 matches CVE-2024-6387, with plain-language explanation and fix](docs/demo-terminal.png)
+
+<sub>Rendered from a real run on 2026-11-27 (the full scan report in the middle is cut). The "other findings" are
+real services on the test machine, not the demo target.</sub>
+
+The fix text follows the evidence. Here `docker ps` (read-only, local daemon only) shows the port belongs to a
+container, so it says to rebuild the image instead of suggesting `apt-get`. A Debian or Ubuntu tag in the
+service's greeting gets the matching `apt-get` command. With no evidence, the advice stays generic.
+
+## Speed and footprint
+
+`defensive-ai --no-color scan` of the whole machine with the demo target running: **1.38 s / 1.39 s / 1.42 s** (min /
+median / max of 3 timed runs), **27.8 MiB** peak RSS (`/usr/bin/time -v`). Measured 2026-11-27 on an 8-vCPU Intel Xeon
+with 15 GiB RAM, Debian 13, kernel 6.12, as a non-root user. Most of the time is spent waiting up to 0.5 s on silent
+ports while reading service greetings (56 listening TCP sockets on that machine). In a quick check, the same scan
+with `--no-banners` took 0.15-0.19 s.
+
+## How it compares
+
+Same target, same machine. **These tools look at different things**, so finding counts aren't a score. Full commands,
+methodology and caveats: [COMPARISON.md](COMPARISON.md).
+
+| Tool | What it inspects | Internet needed | Scan time | Peak RAM | On the demo target |
+|---|---|---|---|---|---|
+| **defensive-ai** | live services (greetings) + host config | **no** | 1.38-1.42 s* | 27.8 MiB* | 1 CRITICAL: CVE-2024-6387, plain language + fix |
+| nmap 7.95 + vulners | live service | yes (sends the CPE to vulners.com) | 0.28-0.52 s | 50.1 MiB | 35 unique CVEs for OpenSSH 9.7 (incl. CVE-2024-6387), version-based |
+| nuclei 3.11.1 | live service | yes, to download templates | 472.9 s | 948.3 MiB | 3 *info* SSH facts, no CVE template for it |
+| Trivy 0.76.2 | the container **image's packages** | yes, to download its vuln DB | 0.11-0.17 s | 129.3 MiB | 49 unique vuln IDs, distro-aware (knows 9.7_p1-r4 is fixed) |
+| Grype 0.122.1 | the container **image's packages** | yes, to download its vuln DB | 3.52-5.34 s | 225.8 MiB | 102 unique vuln IDs (incl. CVE-2024-6387) |
+| Lynis 3.1.7 | the host's own config | no | 34.53 s | 103.6 MiB | 0 (audits the host, not other services) |
+
+<sub>*defensive-ai re-timed after the 2026-11-27 rule and fix-text update; the earlier benchmark run in COMPARISON.md
+measured 1.11-1.12 s and 25.6 MiB on the same machine when it had fewer listening ports. An interleaved A/B run showed
+the code change itself adds about 0.05 s and 1.5 MiB. The other rows are from that earlier benchmark.</sub>
+
+## Why this is different
+
+- **Fully offline.** All knowledge ships in the package: MITRE ATT&CK-mapped patterns, vulnerability and
+  misconfiguration rules, and playbooks. An internet guard blocks outbound connections while the agent runs.
+- **Tiny footprint.** About a second and under 30 MiB of RAM, with one dependency (PyYAML). It fits a Pi or an
+  old mini PC that stays on all the time.
+- **Plain-language findings with suggested fixes.** Every finding says what was found, why it matters to a
+  non-expert, and what to do, using fix text based on evidence (container vs distro vs unknown).
+- **Playbook-driven response.** One agent picks YAML playbooks, links related alerts into one incident, and
+  plans containment such as firewall blocks, closing ports and staged SSH hardening. Everything is a preview
+  until you pass `--apply`.
+
+**What it doesn't do:** other tools find far more CVEs. nmap+vulners lists every CVE for a version but needs
+internet. Trivy and Grype are distro-aware and thorough, but they scan images and packages, not the services
+actually listening on a machine. defensive-ai's bundled ruleset is small (5 banner rules), and a version match is
+reported as "likely" because distros backport fixes. Use it as an offline first pass that explains itself, alongside
+those tools.
+
+## Before / after examples
+
+[examples/before-after/](examples/before-after/) has three reproducible Docker cases (`./run-all.sh`), each showing
+plain-English output before and after a fix:
+
+| Case | Caught before, gone after |
+|---|---|
+| SSH: `PermitRootLogin yes`, `PasswordAuthentication yes` vs hardened | CRITICAL root login, WARNING password login, WARNING too many tries |
+| Docker API on `tcp://0.0.0.0:2375` vs local socket only | CRITICAL unencrypted Docker API reachable |
+| Redis bound to `0.0.0.0` vs `127.0.0.1` | CRITICAL Redis reachable |
+
+A "missing firewall" case was left out because it can't be shown honestly inside a container (see that README).
+
+## Architecture
+
+![Architecture: CLI, single agent, playbook engine, shared toolbox, offline scanner, VulnHunter connector, correlator and mitigation](architecture.svg)
+
+Every box and arrow is taken from the source and cites its file. Threat model: [THREAT_MODEL.md](THREAT_MODEL.md).
+
+## Install and everyday commands
 
 ```bash
 git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
@@ -64,7 +103,7 @@ defensive-ai scan           # check this machine (read-only)
 defensive-ai simulate       # watch the agent stop a made-up multi-vector attack
 defensive-ai defend --signals examples/signals.json --auth-log /var/log/auth.log
 defensive-ai playbooks --show multi-vector-defense
-pip install pytest && pytest   # 51 tests
+pip install pytest && pytest   # 65 tests
 ```
 
 Add `--report out.md`, `--json out.json` or `--sarif out.sarif` to save a report, and `--fail-on CRITICAL` to use it in scripts.
@@ -106,7 +145,6 @@ Toolbox (`toolbox.py`): `scan_local_system`, `lookup_attack_pattern`, `correlate
 **VulnHunter:** Capital One's VulnHunter (https://github.com/capitalone/VulnHunter) is a source-code scanner that needs
 paid frontier-model access, so the box imports its results (or talks to an on-site bridge) and otherwise falls back to
 the free built-in scanner. See [docs/VULNHUNTER_BRIDGE.md](docs/VULNHUNTER_BRIDGE.md).
-
 ## Layout
 ```
 pyproject.toml            console script: defensive-ai
@@ -116,21 +154,25 @@ src/defensive_ai/
   toolbox.py              shared tools used by playbooks
   playbooks.py            YAML playbook loader/executor
   scanner.py              VulnHunter connector + offline local scanner
+  platform_hints.py       evidence for fix text: docker-proxy / local `docker ps`, banner distro tag, os-release
   correlate.py            multi-vector correlation, auth.log parsing
   mitigate.py             dry-run/apply defensive actions (ufw / nftables / iptables)
   common.py               severity levels, version compare, air-gap guard
   data/attack_kb.json     27 ATT&CK techniques (defensive-only)
   data/local_vulns.json   offline port / banner / sshd / permission / component rules
   playbooks/*.yaml        5 operational playbooks
-tests/                    pytest suite (51 tests)
-examples/                 signals.json, auth.log
+tests/                    pytest suite (65 tests)
+examples/                 signals.json, auth.log, before-after/ (reproducible Docker cases)
 demo.sh                   one-command catch demo (Linux + Docker)
+architecture.svg          architecture diagram, from the source
 COMPARISON.md             measured comparison vs free open-source scanners
 THREAT_MODEL.md           assets, attack surfaces, residual risks
-docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUNTER_BRIDGE.md
+docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUNTER_BRIDGE.md, demo-terminal.png
 ```
 
 ## Scope and limits
-Version-based CVE matches are "likely" because distros backport fixes, so confirm them with your package manager. The scanner
-inspects the machine it runs on. Network-wide sensing (Suricata/Zeek on a mirrored port) feeds `defend` as signals (see
-[docs/ROADMAP.md](docs/ROADMAP.md)). Defensive use only. Licensed Apache-2.0.
+This project is the offline host-defense CLI. Defense against prompt injection and unsafe tool calls in AI agents is a
+separate companion project. Version-based CVE matches are "likely" because distros backport fixes, so confirm them with
+your package manager. The scanner inspects the machine it runs on (or a folder given with `--root`). Network-wide sensing
+(Suricata/Zeek on a mirrored port) feeds `defend` as signals (see [docs/ROADMAP.md](docs/ROADMAP.md)). Defensive use
+only. Licensed Apache-2.0.
