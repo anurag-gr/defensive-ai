@@ -29,7 +29,8 @@ with ~26 MiB of RAM. nmap+vulners, Trivy and Grype surfaced many more CVEs for t
 (nmap's list is version-based and needs internet; Trivy and Grype read the image's packages and know
 which Alpine build has the fix). nuclei's default templates only produced informational SSH facts.
 defensive-ai's bundled ruleset is small (5 banner rules) and missed a second, older target during
-selection (see below), so it is a plain-language first pass, not a replacement for these tools.
+selection (see below; that rule gap was fixed afterwards), so it is a plain-language first pass, not a
+replacement for these tools.
 
 ## The target
 
@@ -118,10 +119,16 @@ rules (OpenSSH CVE-2024-6387 / CVE-2018-15473, vsftpd 2.3.4, ProFTPD 1.3.5, Exim
 `vulhub/openssh:7.7` (from https://github.com/vulhub/vulhub, MIT) was started and **not detected** by
 defensive-ai: its greeting `SSH-2.0-OpenSSH_7.7` falls outside the rule ranges (the CVE-2018-15473 rule
 stops *before* 7.7, while NVD (https://nvd.nist.gov/vuln/detail/CVE-2018-15473) says "OpenSSH through 7.7"), a real gap in the
-ruleset. Public vsftpd 2.3.4 images (e.g. `clintmint/vsftpd-2.3.4`, whose linked GitHub repo no
+ruleset. **Fixed on 2026-11-27 after this benchmark:** the rule now matches every version below 7.8 (NVD's
+CPE data says `versionEndIncluding 7.7`; 7.7p1 is the portable build of 7.7 and 7.8 is the first fixed
+release). Re-tested live: `vulhub/openssh@sha256:74d2d9c6f899aed40d9b3c50e6b0b0887a7275798a51f175d1577fe657cbac60`
+is now reported as `[WARN] WARNING  OpenSSH 7.7 on port 2223 matches CVE-2018-15473`, and the CVE-2024-6387
+catch on this page's target is unchanged (`tests/test_platform_hints.py` covers both). The timings and
+finding counts in the table above were measured before the fix and were not re-run for the other tools.
+Public vsftpd 2.3.4 images (e.g. `clintmint/vsftpd-2.3.4`, whose linked GitHub repo no
 longer resolves) and repackaged Metasploitable2 images were discarded: they run a real backdoor from
 unverifiable third-party publishers. A Docker Hub search for ProFTPD 1.3.5 / Exim 4.89 returned only
 general-purpose images with no identifiable vulnerable version; not pursued further. The linuxserver.io image (open source at
 https://github.com/linuxserver/docker-openssh-server, GPL-3.0, maintained) was locked.
 
-Reproduce the defensive-ai part with one command: `./demo.sh` (needs Linux + Docker).
+Reproduce the defensive-ai part with one command: `./demo.sh` or `bash demo.sh` (needs Linux + Docker).
