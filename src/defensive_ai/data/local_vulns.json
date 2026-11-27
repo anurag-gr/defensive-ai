@@ -213,11 +213,11 @@
       "affected": [
         {
           "min": "8.5p1",
-          "max_exclusive": "9.8p1"
+          "max_exclusive": "9.8"
         },
         {
           "min": "0",
-          "max_exclusive": "4.4p1"
+          "max_exclusive": "4.4"
         }
       ],
       "severity": "CRITICAL",
@@ -226,7 +226,8 @@
       ],
       "plain": "This OpenSSH version is in the range affected by 'regreSSHion', a flaw that can let a remote attacker take over the machine.",
       "fix": "Update OpenSSH to 9.8p1 or later (or your distro's patched build).",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387"
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
+      "range_note": "Qualys advisory (https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt): 8.5p1 <= OpenSSH < 9.8p1, and OpenSSH < 4.4p1 unless backport-patched for CVE-2006-5051 / CVE-2008-4109. Upper bounds are written as 9.8 and 4.4 (not 9.8p1 / 4.4p1) so the fixed releases' non-portable banners 'OpenSSH_9.8' and 'OpenSSH_4.4' are not flagged; every portable version inside the advisory's ranges still matches."
     },
     {
       "id": "CVE-2018-15473",

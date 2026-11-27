@@ -103,7 +103,7 @@ defensive-ai scan           # check this machine (read-only)
 defensive-ai simulate       # watch the agent stop a made-up multi-vector attack
 defensive-ai defend --signals examples/signals.json --auth-log /var/log/auth.log
 defensive-ai playbooks --show multi-vector-defense
-pip install pytest && pytest   # 65 tests
+pip install pytest && pytest   # 66 tests
 ```
 
 Add `--report out.md`, `--json out.json` or `--sarif out.sarif` to save a report, and `--fail-on CRITICAL` to use it in scripts.
@@ -161,7 +161,7 @@ src/defensive_ai/
   data/attack_kb.json     27 ATT&CK techniques (defensive-only)
   data/local_vulns.json   offline port / banner / sshd / permission / component rules
   playbooks/*.yaml        5 operational playbooks
-tests/                    pytest suite (65 tests)
+tests/                    pytest suite (66 tests)
 examples/                 signals.json, auth.log, before-after/ (reproducible Docker cases)
 demo.sh                   one-command catch demo (Linux + Docker)
 architecture.svg          architecture diagram, from the source

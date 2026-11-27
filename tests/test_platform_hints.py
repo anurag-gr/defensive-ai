@@ -146,3 +146,12 @@ def test_component_fix_uses_os_release(tmp_path):
 def test_legacy_action_without_platform_is_generic():
     cmds = commands_for({"type": "update_package", "package": "OpenSSH"}, "iptables")
     assert "apt-get" not in " ".join(cmds[0])
+
+
+def test_cve_2024_6387_bounds_match_qualys():
+    # https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt
+    rng = _rule("CVE-2024-6387")["affected"]
+    for v in ("8.5p1", "8.9p1", "9.6p1", "9.7", "9.7p1", "4.3p2", "3.9p1"):
+        assert version_in_ranges(v, rng), v
+    for v in ("9.8", "9.8p1", "9.9p1", "10.0p2", "8.4p1", "7.7", "7.7p1", "4.4", "4.4p1", "6.6.1p1"):
+        assert not version_in_ranges(v, rng), v
