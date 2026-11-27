@@ -46,10 +46,13 @@ service's greeting gets the matching `apt-get` command. With no evidence, the ad
 | `verified_package` | installed package version read locally (dpkg-query / rpm) and compared against the distro's own security data; can say "vulnerable" or "patched" | not produced yet (no distro security data is bundled) |
 | `banner_only` | only a banner or version string is known. Text says "possible — version match only; your distro may have patched it", and severity never goes above WARNING | OpenSSH/vsftpd/ProFTPD/Exim greetings, `sudo -V`, `pkexec --version` |
 | `config_observed` | a fact read directly: listening socket, environment variable, config file line, file mode | ports, Docker API, Ollama, sshd settings, firewall, permissions |
+| `code_pattern` | a source-code match, not verified at runtime; severity never goes above WARNING | imported VulnHunter findings |
+| `event_observed` | a log, process or network event seen directly | `defend` / `simulate` incidents |
 
 The grade appears in the text report (`Evidence:` line), in `--json` (field `evidence_grade`, schema
-[`schemas/findings-v1.json`](schemas/findings-v1.json), checked in CI) and in `--sarif` (`properties.evidence_grade`).
-Imported VulnHunter source-code findings are left ungraded because none of the three grades describes them.
+[`schemas/findings-v2.json`](schemas/findings-v2.json), checked in CI) and in `--sarif` (`properties.evidence_grade`).
+`data_snapshot_sha256` is the hash of the distro security snapshot a finding used (null when none was used), and
+`rules_sha256` is the hash of the bundled rules file ([schemas/README.md](schemas/README.md)).
 
 ## Speed and footprint
 
@@ -239,7 +242,7 @@ tests/                    pytest suite
 examples/                 signals.json, auth.log, before-after/ (reproducible Docker cases)
 demo.sh                   one-command catch demo (Linux + Docker)
 architecture.svg          architecture diagram, from the source
-schemas/findings-v1.json  JSON Schema for --json output
+schemas/findings-v2.json  JSON Schema for --json output
 results/                  measured results (*.json) + raw files; `make results` renders README numbers
 scripts/                  build_results.py, render_readme.py
 COMPARISON.md             measured comparison vs free open-source scanners

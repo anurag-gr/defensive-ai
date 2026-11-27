@@ -10,7 +10,7 @@ from defensive_ai.common import EVIDENCE_GRADES, Finding
 from defensive_ai.scanner import VulnHunterConnector
 from defensive_ai.toolbox import to_sarif
 
-SCHEMA = json.loads((Path(__file__).resolve().parents[1] / "schemas/findings-v1.json").read_text())
+SCHEMA = json.loads((Path(__file__).resolve().parents[1] / "schemas/findings-v2.json").read_text())
 PHRASE = "possible \u2014 version match only; your distro may have patched it"
 
 
@@ -78,11 +78,36 @@ def test_component_version_is_banner_only():
     assert f.evidence_grade == "banner_only" and f.severity == "WARNING"
 
 
-def test_vulnhunter_findings_are_left_ungraded(fake_root, vh_results):
+def test_vulnhunter_findings_are_code_pattern_capped(fake_root, vh_results):
     r = scanner.scan(root=str(fake_root), grab_banners=False, connector=VulnHunterConnector(results_dir=str(vh_results)))
     vh = [f for f in r.findings if f.source == "vulnhunter"]
-    assert vh and all(f.evidence_grade is None for f in vh)
-    assert all("open question" in f.details["evidence_grade_note"] for f in vh)
+    assert vh and all(f.evidence_grade == "code_pattern" for f in vh)
+    assert all(f.severity in ("OK", "WARNING") for f in vh)
+    assert all("not verified at runtime" in f.why_it_matters for f in vh)
+
+
+def test_code_pattern_cap_has_no_exceptions():
+    f = Finding(id="V1", title="t", severity="CRITICAL", what_we_found="w", why_it_matters="y", what_to_do="d",
+                evidence_grade="code_pattern")
+    assert f.severity == "WARNING" and f.details["rule_severity"] == "CRITICAL"
+
+
+def test_simulated_incidents_are_event_observed(tmp_path, capsys):
+    out = tmp_path / "s.json"
+    main(["--no-color", "simulate", "--json", str(out)])
+    data = json.loads(out.read_text())
+    assert data["incidents"] and all(i["evidence_grade"] == "event_observed" for i in data["incidents"])
+    assert "Evidence:         event_observed" in capsys.readouterr().out
+    jsonschema = pytest.importorskip("jsonschema")
+    jsonschema.validate(data, SCHEMA)
+
+
+def test_rules_hash_and_snapshot_hash_are_separate(fake_root):
+    from defensive_ai.common import ruleset_sha256
+    r = scanner.scan(root=str(fake_root), use_vulnhunter=False, grab_banners=False)
+    for f in r.findings:
+        assert f.data_snapshot_sha256 is None  # no distro snapshot used by these checks
+    assert any(f.rules_sha256 == ruleset_sha256() for f in r.findings)
 
 
 def test_text_json_sarif_show_grade(fake_root, tmp_path, capsys):
@@ -92,13 +117,13 @@ def test_text_json_sarif_show_grade(fake_root, tmp_path, capsys):
     text = capsys.readouterr().out
     assert "Evidence:         config_observed" in text
     data = json.loads(out_json.read_text())
-    assert data["schema"] == "findings-v1"
+    assert data["schema"] == "findings-v2"
     assert all(f["evidence_grade"] in EVIDENCE_GRADES for f in data["findings"])
     sarif = json.loads(out_sarif.read_text())
     assert all(r["properties"]["evidence_grade"] in EVIDENCE_GRADES for r in sarif["runs"][0]["results"])
 
 
-def test_json_output_matches_findings_v1_schema(fake_root, tmp_path):
+def test_json_output_matches_findings_v2_schema(fake_root, tmp_path):
     jsonschema = pytest.importorskip("jsonschema")
     out = tmp_path / "r.json"
     main(["--no-color", "scan", "--root", str(fake_root), "--no-banners", "--no-vulnhunter", "--json", str(out)])
@@ -109,7 +134,7 @@ def test_schema_rejects_banner_only_above_warning():
     jsonschema = pytest.importorskip("jsonschema")
     f = _banner(2222, "SSH-2.0-OpenSSH_9.7")[0].to_dict()
     f["scan_time"] = None
-    jsonschema.validate({"schema": "findings-v1", "findings": [f]}, SCHEMA)
+    jsonschema.validate({"schema": "findings-v2", "findings": [f]}, SCHEMA)
     f["severity"] = "CRITICAL"
     with pytest.raises(jsonschema.ValidationError):
-        jsonschema.validate({"schema": "findings-v1", "findings": [f]}, SCHEMA)
+        jsonschema.validate({"schema": "findings-v2", "findings": [f]}, SCHEMA)

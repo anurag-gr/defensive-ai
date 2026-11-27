@@ -162,7 +162,7 @@ def check_ports(listeners: List[Listener], skip_ports: Optional[set] = None) -> 
             details={"address": lst.address, "port": lst.port, "proto": lst.proto,
                      "observed": f"listening socket {lst.address}:{lst.port}/{lst.proto} in /proc/net"},
             evidence_grade="config_observed", check_id=f"port:{lst.proto}/{lst.port}",
-            reference=rule.get("url"), data_snapshot_sha256=ruleset_sha256()))
+            reference=rule.get("url"), rules_sha256=ruleset_sha256()))
     if unknown:
         findings.append(Finding(
             id="PORT-OTHER", title=f"{len(unknown)} other service(s) are reachable from the network",
@@ -216,7 +216,7 @@ def check_banners(listeners: List[Listener], banner_fn: Callable[[int], str] = g
                              **({"platform_evidence": plan["evidence"]} if plan["evidence"] else {})},
                     reference=rule.get("url"), evidence_grade="banner_only", check_id=f"banner:{rule['id']}",
                     cve=rule["id"] if rule["id"].startswith("CVE-") else None,
-                    data_snapshot_sha256=ruleset_sha256()))
+                    rules_sha256=ruleset_sha256()))
     return findings
 
 
@@ -270,7 +270,7 @@ def check_sshd(root: str = "/") -> List[Finding]:
                 why_it_matters=rule["plain"], what_to_do=rule["fix"], attack=rule["attack"],
                 action={"type": "harden_ssh", "setting": rule["setting"]},
                 details={key: value, "observed": "sshd_config (and sshd_config.d/*.conf)"},
-                evidence_grade="config_observed", check_id=f"sshd:{key}", data_snapshot_sha256=ruleset_sha256()))
+                evidence_grade="config_observed", check_id=f"sshd:{key}", rules_sha256=ruleset_sha256()))
     return findings
 
 
@@ -325,7 +325,7 @@ def check_permissions(root: str = "/") -> List[Finding]:
                 why_it_matters=rule["plain"], what_to_do=f"Run: chmod {rule['max_mode']} {rule['path']}",
                 attack=rule["attack"], action={"type": "fix_permissions", "path": rule["path"], "mode": rule["max_mode"]},
                 evidence_grade="config_observed", check_id=f"perm:{rule['path']}",
-                details={"mode": oct(st.st_mode & 0o777)[2:]}, data_snapshot_sha256=ruleset_sha256()))
+                details={"mode": oct(st.st_mode & 0o777)[2:]}, rules_sha256=ruleset_sha256()))
     for pattern in db["key_globs"]:
         for f in glob.glob(str(_p(root, "/" + pattern))):
             if f.endswith(".pub"):
@@ -387,7 +387,7 @@ def check_components(runner: Callable = subprocess.run, which: Callable = shutil
                 details={"reported_version": m.group(1), "observed": f"output of `{' '.join(rule['command'])}`",
                          "rule_ranges": rule["affected"]},
                 reference=rule.get("url"), evidence_grade="banner_only", check_id=f"component:{rule['id']}",
-                cve=rule["id"] if rule["id"].startswith("CVE-") else None, data_snapshot_sha256=ruleset_sha256()))
+                cve=rule["id"] if rule["id"].startswith("CVE-") else None, rules_sha256=ruleset_sha256()))
     return findings
 
 
@@ -410,10 +410,8 @@ def _vh_finding(item: Dict[str, Any]) -> Finding:
         why_it_matters="VulnHunter only reports flaws it could back with a working proof of concept, so this is real, not a guess.",
         what_to_do=item.get("fix") or "Open the VulnHunter report for the proposed fix and apply it.",
         attack=["T1190"], source="vulnhunter", action={"type": "code_fix", "finding": item.get("id")},
-        details={**{k: v for k, v in item.items() if k in ("cwe", "status", "exploit_test", "location", "poc")},
-                 "evidence_grade_note": "VulnHunter source-code finding: none of verified_package / banner_only / "
-                                        "config_observed describes it, so it is left ungraded (open question)."},
-        evidence_grade=None, check_id=f"vulnhunter:{item.get('id', 'VULN')}")
+        details={k: v for k, v in item.items() if k in ("cwe", "status", "exploit_test", "location", "poc")},
+        evidence_grade="code_pattern", check_id=f"vulnhunter:{item.get('id', 'VULN')}")
 
 
 def parse_vulnhunt_readme(text: str) -> List[Dict[str, Any]]:

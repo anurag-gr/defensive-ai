@@ -36,22 +36,25 @@ def at_least(level: str, floor: str) -> bool:
     return LEVEL_RANK.get(level, 0) >= LEVEL_RANK.get(floor, 0)
 
 
-EVIDENCE_GRADES = ("verified_package", "banner_only", "config_observed")
+EVIDENCE_GRADES = ("verified_package", "banner_only", "config_observed", "code_pattern", "event_observed")
 EVIDENCE_TEXT = {
     "verified_package": "verified - installed package version checked against the distro's security data",
     "banner_only": "possible \u2014 version match only; your distro may have patched it",
     "config_observed": "observed - read directly from this machine's sockets, settings or files",
+    "code_pattern": "source-code match - not verified at runtime",
+    "event_observed": "event seen directly in a log, process or network signal",
 }
 BANNER_ONLY_MAX = "WARNING"  # banner_only can never exceed WARNING; only verified_package may go higher
+# Grades whose severity is capped at WARNING, no exceptions.
+CAPPED_GRADES = {"banner_only": BANNER_ONLY_MAX, "code_pattern": "WARNING"}
 
 
 @dataclass
 class Finding:
     """One finding. ``evidence_grade`` says how we know (see EVIDENCE_GRADES).
 
-    banner_only findings are capped at WARNING with no exceptions; the rule's own severity is kept in
-    ``details["rule_severity"]`` so the cap is visible. ``evidence_grade`` is None only for imported
-    VulnHunter results, which none of the three grades describe (open question).
+    banner_only and code_pattern findings are capped at WARNING with no exceptions; the rule's own severity
+    is kept in ``details["rule_severity"]`` so the cap is visible.
     """
     id: str
     title: str
@@ -70,15 +73,19 @@ class Finding:
     package_name: Optional[str] = None
     installed_version: Optional[str] = None
     fixed_version: Optional[str] = None
-    data_snapshot_sha256: Optional[str] = None
+    data_snapshot_sha256: Optional[str] = None  # distro security snapshot used for THIS finding, else None
+    rules_sha256: Optional[str] = None  # bundled rules file the finding came from, else None
 
     def __post_init__(self) -> None:
         if self.evidence_grade is not None and self.evidence_grade not in EVIDENCE_GRADES:
             raise ValueError(f"unknown evidence grade {self.evidence_grade!r}")
+        cap = CAPPED_GRADES.get(self.evidence_grade or "")
+        if cap and LEVEL_RANK.get(self.severity, 0) > LEVEL_RANK[cap]:
+            self.details.setdefault("rule_severity", self.severity)
+            self.severity = cap
+        if self.evidence_grade == "code_pattern" and "not verified at runtime" not in self.why_it_matters:
+            self.why_it_matters = f"{self.why_it_matters} (Source-code match, not verified at runtime.)".strip()
         if self.evidence_grade == "banner_only":
-            if LEVEL_RANK.get(self.severity, 0) > LEVEL_RANK[BANNER_ONLY_MAX]:
-                self.details.setdefault("rule_severity", self.severity)
-                self.severity = BANNER_ONLY_MAX
             phrase = EVIDENCE_TEXT["banner_only"]
             if phrase.lower() not in self.why_it_matters.lower():
                 self.why_it_matters = f"{self.why_it_matters} Possible \u2014 version match only; your distro may have patched it."

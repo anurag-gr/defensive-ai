@@ -232,7 +232,7 @@ def to_sarif(ctx: Dict[str, Any]) -> Dict[str, Any]:
 def _jsonable(ctx: Dict[str, Any]) -> Dict[str, Any]:
     keep = ("job", "generated_at", "apply", "playbooks_run", "decisions", "scan", "findings", "incidents",
             "mitigations", "airgap", "steps_log")
-    out = {"schema": "findings-v1"}
+    out = {"schema": "findings-v2"}
     out.update({k: ctx[k] for k in keep if k in ctx})
     out["overall"] = _overall(ctx)
     return json.loads(json.dumps(out, default=str))

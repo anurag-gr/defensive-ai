@@ -17,7 +17,10 @@ def test_results_dir_import(vh_results):
     st = VulnHunterConnector(results_dir=str(vh_results)).run()
     assert st.available and st.mode == "results-dir"
     sev = {f.id: f.severity for f in st.findings}
-    assert sev == {"VULN-001": "CRITICAL", "VULN-002": "ACTION NEEDED"}
+    # code_pattern findings are capped at WARNING; VulnHunter's own severity is kept as rule_severity
+    assert sev == {"VULN-001": "WARNING", "VULN-002": "WARNING"}
+    assert {f.id: f.details.get("rule_severity") for f in st.findings} == {"VULN-001": "CRITICAL",
+                                                                            "VULN-002": "ACTION NEEDED"}
     assert all(f.source == "vulnhunter" for f in st.findings)
 
 

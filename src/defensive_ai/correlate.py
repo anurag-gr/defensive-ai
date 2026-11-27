@@ -131,6 +131,7 @@ def correlate(signals: Iterable[Dict[str, Any]], window_minutes: float = 30.0) -
         incidents.append({
             "id": "",
             "severity": _label(score), "score": score,
+            "evidence_grade": "event_observed",
             "multi_vector": len({s["type"] for s in members}) > 1,
             "signal_count": len(members), "signal_types": sorted({s["type"] for s in members}),
             "techniques": sorted(techniques), "tactics": tactics,

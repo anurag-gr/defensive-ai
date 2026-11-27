@@ -68,9 +68,9 @@ def _print_findings(out: Out, findings: List[Dict[str, Any]], limit: int) -> Non
         out.p("What to do:       " + f["what_to_do"], 2)
         grade = f.get("evidence_grade")
         if grade or "evidence_grade" in f:
-            note = EVIDENCE_TEXT.get(grade, "not graded (VulnHunter source-code finding; open question)")
+            note = EVIDENCE_TEXT.get(grade, "not graded")
             capped = (f.get("details") or {}).get("rule_severity")
-            extra = f" [rule severity {capped}, capped at {f['severity']}: banner_only never exceeds WARNING]" if capped else ""
+            extra = f" [rule severity {capped}, capped at {f['severity']}: {grade} never exceeds WARNING]" if capped else ""
             out.p(f"Evidence:         {grade or 'ungraded'} - {note}{extra}", 2)
         if f.get("attack"):
             print(f"  Attack type (MITRE ATT&CK): {', '.join(f['attack'])}")
@@ -82,6 +82,7 @@ def _print_incidents(out: Out, incidents: List[Dict[str, Any]], kb: Dict[str, An
         tag = "multi-vector attack" if inc["multi_vector"] else "single alert"
         print(f"{out.badge(inc['severity'])}  {inc['id']}: {tag}, danger score {inc['score']}/10")
         out.p("What we found:    " + inc["narrative"], 2)
+        out.p("Evidence:         event_observed - " + EVIDENCE_TEXT["event_observed"], 2)
         names = [f"{t} {kb[t]['name']}" for t in inc["techniques"] if t in kb]
         top = max((kb[t] for t in inc["techniques"] if t in kb), key=lambda t: t["severity"], default=None)
         if top:
