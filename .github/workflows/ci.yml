@@ -22,6 +22,16 @@ jobs:
       - name: Install defensive-ai
         run: pip install -e .
 
+      - name: Unit tests (pytest)
+        run: |
+          pip install pytest
+          pytest -q
+
+      - name: Shell scripts parse (demo.sh, before/after examples)
+        run: |
+          for f in demo.sh examples/before-after/*.sh examples/before-after/*/run.sh; do bash -n "$f"; done
+          test -x demo.sh
+
       # Each step fails the job on any nonzero exit (GitHub's default bash shell runs with -e).
       # Color is off automatically because stdout is not a terminal in CI (src/defensive_ai/cli.py:282).
       - name: defensive-ai status
