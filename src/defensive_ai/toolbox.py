@@ -199,6 +199,8 @@ def render_markdown(ctx: Dict[str, Any]) -> str:
         for f in ctx["findings"]:
             lines += [f"### [{f['severity']}] {f['title']}", f"- **What we found:** {f['what_we_found']}",
                       f"- **Why it matters:** {f['why_it_matters']}", f"- **What to do:** {f['what_to_do']}",
+                      f"- **Evidence:** {f.get('evidence_grade') or 'ungraded'}"
+                      + (f" (rule severity {f['details']['rule_severity']}, capped)" if (f.get('details') or {}).get('rule_severity') else ""),
                       f"- **ATT&CK:** {', '.join(f['attack'])}" + (f"  |  Ref: {f['reference']}" if f.get("reference") else ""), ""]
     if ctx.get("mitigations"):
         lines += ["## What we're doing to protect you", "", "| Status | Action | Command(s) |", "|---|---|---|"]
@@ -219,14 +221,19 @@ def to_sarif(ctx: Dict[str, Any]) -> Dict[str, Any]:
                                           "informationUri": "https://github.com/anurag-gr/defensive-ai"}},
                       "results": [{"ruleId": f["id"], "level": level.get(f["severity"], "note"),
                                    "message": {"text": f"{f['title']}: {f['what_we_found']}"},
-                                   "properties": {"attack": f["attack"], "source": f["source"]}}
+                                   "properties": {"attack": f["attack"], "source": f["source"],
+                                                  "evidence_grade": f.get("evidence_grade"),
+                                                  "check_id": f.get("check_id"), "cve": f.get("cve"),
+                                                  **({"rule_severity": f["details"]["rule_severity"]}
+                                                     if (f.get("details") or {}).get("rule_severity") else {})}}
                                   for f in ctx.get("findings", [])]}]}
 
 
 def _jsonable(ctx: Dict[str, Any]) -> Dict[str, Any]:
     keep = ("job", "generated_at", "apply", "playbooks_run", "decisions", "scan", "findings", "incidents",
             "mitigations", "airgap", "steps_log")
-    out = {k: ctx[k] for k in keep if k in ctx}
+    out = {"schema": "findings-v1"}
+    out.update({k: ctx[k] for k in keep if k in ctx})
     out["overall"] = _overall(ctx)
     return json.loads(json.dumps(out, default=str))
 

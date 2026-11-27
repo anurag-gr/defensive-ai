@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/anurag-gr/defensive-ai/schemas/findings-v1.json",
+  "title": "defensive-ai --json report, findings v1",
+  "description": "Output of `defensive-ai scan --json FILE` (also defend/simulate/status). Every finding carries an evidence grade. Fields that are not known are null, never guessed.",
+  "type": "object",
+  "required": ["schema", "findings"],
+  "properties": {
+    "schema": {"const": "findings-v1"},
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}}
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["id", "check_id", "evidence_grade", "severity", "cve", "source_url", "package_name",
+                   "installed_version", "fixed_version", "fix_text", "scan_time", "data_snapshot_sha256"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "check_id": {"type": "string", "minLength": 1},
+        "evidence_grade": {
+          "description": "verified_package: installed package version read locally and matched against distro security data. banner_only: only a banner/version string is known (never above WARNING). config_observed: socket/env/config fact read directly. null: imported VulnHunter result that no grade describes (open question).",
+          "enum": ["verified_package", "banner_only", "config_observed", null]
+        },
+        "severity": {"enum": ["OK", "WARNING", "ACTION NEEDED", "CRITICAL"]},
+        "cve": {"type": ["string", "null"], "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"},
+        "source_url": {"type": ["string", "null"]},
+        "package_name": {"type": ["string", "null"]},
+        "installed_version": {"type": ["string", "null"]},
+        "fixed_version": {"type": ["string", "null"]},
+        "fix_text": {"type": "string"},
+        "scan_time": {"type": ["string", "null"]},
+        "data_snapshot_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+      },
+      "allOf": [
+        {"if": {"properties": {"evidence_grade": {"const": "banner_only"}}},
+         "then": {"properties": {"severity": {"enum": ["OK", "WARNING"]}}}},
+        {"if": {"properties": {"evidence_grade": {"const": "verified_package"}}},
+         "then": {"properties": {"package_name": {"type": "string"}, "installed_version": {"type": "string"}}}}
+      ]
+    }
+  }
+}

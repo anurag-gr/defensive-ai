@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 
 from . import __version__
 from .agent import DefensiveAgent, simulated_signals
-from .common import LEVEL_MEANING, LEVEL_RANK, worst
+from .common import EVIDENCE_TEXT, LEVEL_MEANING, LEVEL_RANK, worst
 from .playbooks import load_playbooks
 from .scanner import VulnHunterConnector
 
@@ -66,6 +66,12 @@ def _print_findings(out: Out, findings: List[Dict[str, Any]], limit: int) -> Non
         out.p("What we found:    " + f["what_we_found"], 2)
         out.p("Why it matters:   " + f["why_it_matters"], 2)
         out.p("What to do:       " + f["what_to_do"], 2)
+        grade = f.get("evidence_grade")
+        if grade or "evidence_grade" in f:
+            note = EVIDENCE_TEXT.get(grade, "not graded (VulnHunter source-code finding; open question)")
+            capped = (f.get("details") or {}).get("rule_severity")
+            extra = f" [rule severity {capped}, capped at {f['severity']}: banner_only never exceeds WARNING]" if capped else ""
+            out.p(f"Evidence:         {grade or 'ungraded'} - {note}{extra}", 2)
         if f.get("attack"):
             print(f"  Attack type (MITRE ATT&CK): {', '.join(f['attack'])}")
 

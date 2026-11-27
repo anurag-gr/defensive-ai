@@ -1,6 +1,6 @@
 {
   "name": "defensive-ai offline vulnerability & misconfiguration ruleset",
-  "version": "2026.11.27",
+  "version": "2026.11.27b",
   "note": "Version-based matches only. Linux distributions often backport security fixes without changing the upstream version string, so every version match is reported as 'likely' and must be confirmed with the distro's package changelog.",
   "port_rules": [
     {
@@ -150,9 +150,10 @@
         "T1190",
         "T1068"
       ],
-      "plain": "The unencrypted Docker API gives full control of the machine to anyone who can reach it.",
-      "fix": "Disable TCP access to Docker or require TLS (port 2376).",
-      "action": "close_port"
+      "plain": "The Docker API without TLS lets anyone who can reach this port control Docker, which amounts to root on this machine. Docker's docs warn: \"If steps aren't taken to secure the connection, it's possible for remote non-root users to gain root access on the host.\"",
+      "fix": "Stop Docker listening on tcp:// (keep the local socket, or reach it over SSH with DOCKER_HOST=ssh://...), or require TLS client certificates on port 2376 as Docker's docs describe.",
+      "action": "close_port",
+      "url": "https://docs.docker.com/engine/daemon/remote-access/"
     },
     {
       "port": 3306,

@@ -36,8 +36,23 @@ def at_least(level: str, floor: str) -> bool:
     return LEVEL_RANK.get(level, 0) >= LEVEL_RANK.get(floor, 0)
 
 
+EVIDENCE_GRADES = ("verified_package", "banner_only", "config_observed")
+EVIDENCE_TEXT = {
+    "verified_package": "verified - installed package version checked against the distro's security data",
+    "banner_only": "possible \u2014 version match only; your distro may have patched it",
+    "config_observed": "observed - read directly from this machine's sockets, settings or files",
+}
+BANNER_ONLY_MAX = "WARNING"  # banner_only can never exceed WARNING; only verified_package may go higher
+
+
 @dataclass
 class Finding:
+    """One finding. ``evidence_grade`` says how we know (see EVIDENCE_GRADES).
+
+    banner_only findings are capped at WARNING with no exceptions; the rule's own severity is kept in
+    ``details["rule_severity"]`` so the cap is visible. ``evidence_grade`` is None only for imported
+    VulnHunter results, which none of the three grades describe (open question).
+    """
     id: str
     title: str
     severity: str
@@ -47,11 +62,47 @@ class Finding:
     attack: List[str] = field(default_factory=list)
     source: str = "local"
     action: Optional[Dict[str, Any]] = None
-    evidence: Dict[str, Any] = field(default_factory=dict)
+    details: Dict[str, Any] = field(default_factory=dict)
     reference: Optional[str] = None
+    evidence_grade: Optional[str] = None
+    check_id: str = ""
+    cve: Optional[str] = None
+    package_name: Optional[str] = None
+    installed_version: Optional[str] = None
+    fixed_version: Optional[str] = None
+    data_snapshot_sha256: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if self.evidence_grade is not None and self.evidence_grade not in EVIDENCE_GRADES:
+            raise ValueError(f"unknown evidence grade {self.evidence_grade!r}")
+        if self.evidence_grade == "banner_only":
+            if LEVEL_RANK.get(self.severity, 0) > LEVEL_RANK[BANNER_ONLY_MAX]:
+                self.details.setdefault("rule_severity", self.severity)
+                self.severity = BANNER_ONLY_MAX
+            phrase = EVIDENCE_TEXT["banner_only"]
+            if phrase.lower() not in self.why_it_matters.lower():
+                self.why_it_matters = f"{self.why_it_matters} Possible \u2014 version match only; your distro may have patched it."
+        if self.evidence_grade == "verified_package" and not (self.package_name and self.installed_version):
+            raise ValueError("verified_package needs package_name and installed_version read from the package database")
+        self.check_id = self.check_id or self.id
 
     def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
+        d = asdict(self)
+        d["source_url"] = self.reference
+        d["fix_text"] = self.what_to_do
+        return d
+
+
+def file_sha256(path) -> str:
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def ruleset_sha256() -> str:
+    """sha256 of the bundled ruleset file every rule-based finding comes from."""
+    if "_ruleset_sha" not in _cache:
+        _cache["_ruleset_sha"] = file_sha256(DATA_DIR / "local_vulns.json")
+    return _cache["_ruleset_sha"]
 
 
 _cache: Dict[str, Any] = {}

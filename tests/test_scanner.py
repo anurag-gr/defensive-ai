@@ -26,7 +26,7 @@ def test_port_rules(fake_root):
     assert by["PORT-TCP-2375"].severity == "CRITICAL"
     assert by["PORT-TCP-22"].severity == "WARNING"
     assert "PORT-TCP-6379" not in by  # loopback-only Redis is fine
-    assert "tcp/8443" in by["PORT-OTHER"].evidence["ports"]
+    assert "tcp/8443" in by["PORT-OTHER"].details["ports"]
     assert by["PORT-TCP-23"].action == {"type": "close_port", "port": 23, "proto": "tcp"}
 
 

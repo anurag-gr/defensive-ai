@@ -28,7 +28,8 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
-from .common import Finding, is_local_address, local_vulns, version_in_ranges, worst
+from .common import Finding, is_local_address, local_vulns, ruleset_sha256, version_in_ranges, worst
+from .ai_infra import check_ollama
 from .platform_hints import distro_from_os_release, fix_plan, published_ports
 
 # --------------------------------------------------------------------------------------
@@ -133,7 +134,7 @@ def _p(root: str, path: str) -> Path:
     return Path(root) / path.lstrip("/")
 
 
-def check_ports(listeners: List[Listener]) -> List[Finding]:
+def check_ports(listeners: List[Listener], skip_ports: Optional[set] = None) -> List[Finding]:
     db = local_vulns()
     rules = {(r["port"], r["proto"]): r for r in db["port_rules"]}
     findings: List[Finding] = []
@@ -144,7 +145,7 @@ def check_ports(listeners: List[Listener]) -> List[Finding]:
         rule = rules.get(key)
         if not lst.exposed:
             continue
-        if key in seen:
+        if key in seen or lst.port in (skip_ports or set()):
             continue
         seen.add(key)
         if rule is None:
@@ -158,7 +159,10 @@ def check_ports(listeners: List[Listener]) -> List[Finding]:
             what_we_found=f"{rule['service']} is listening on port {lst.port}/{lst.proto} on {where}.",
             why_it_matters=rule["plain"], what_to_do=rule["fix"], attack=rule["attack"],
             action={"type": rule["action"], "port": lst.port, "proto": lst.proto},
-            evidence={"address": lst.address, "port": lst.port, "proto": lst.proto}))
+            details={"address": lst.address, "port": lst.port, "proto": lst.proto,
+                     "observed": f"listening socket {lst.address}:{lst.port}/{lst.proto} in /proc/net"},
+            evidence_grade="config_observed", check_id=f"port:{lst.proto}/{lst.port}",
+            reference=rule.get("url"), data_snapshot_sha256=ruleset_sha256()))
     if unknown:
         findings.append(Finding(
             id="PORT-OTHER", title=f"{len(unknown)} other service(s) are reachable from the network",
@@ -166,7 +170,8 @@ def check_ports(listeners: List[Listener]) -> List[Finding]:
             what_we_found="These ports accept connections from other machines: " + ", ".join(unknown[:25]),
             why_it_matters="Every open port is a door. Doors you do not use should be closed.",
             what_to_do="Confirm each one is needed; close or firewall the rest.", attack=["T1046"],
-            action={"type": "review_ports", "ports": unknown}, evidence={"ports": unknown}))
+            action={"type": "review_ports", "ports": unknown}, details={"ports": unknown},
+            evidence_grade="config_observed", check_id="port:other"))
     return findings
 
 
@@ -199,15 +204,19 @@ def check_banners(listeners: List[Listener], banner_fn: Callable[[int], str] = g
                         containers = {}
                 plan = fix_plan(rule["product"], port=port, banner=banner, containers=containers)
                 findings.append(Finding(
-                    id=f"{rule['id']}-{port}", title=f"{rule['product']} {m.group(1)} on port {port} matches {rule['id']}",
+                    id=f"{rule['id']}-{port}",
+                    title=f"{rule['product']} {m.group(1)} on port {port}: possible {rule['id']} (version match only)",
                     severity=rule["severity"],
                     what_we_found=f"The service on port {port} reports itself as '{banner[:80]}'.",
-                    why_it_matters=rule["plain"] + " (Version match only: your distro may have already patched it.)",
+                    why_it_matters=rule["plain"],
                     what_to_do=f"{rule['fix']} {plan['text']}", attack=rule["attack"],
                     action={"type": "update_package", "package": rule["product"], "port": port, "platform": plan},
-                    evidence={"banner": banner[:200], "version": m.group(1),
-                              **({"platform_evidence": plan["evidence"]} if plan["evidence"] else {})},
-                    reference=rule.get("url")))
+                    details={"banner": banner[:200], "reported_version": m.group(1), "port": port,
+                             "rule_ranges": rule["affected"],
+                             **({"platform_evidence": plan["evidence"]} if plan["evidence"] else {})},
+                    reference=rule.get("url"), evidence_grade="banner_only", check_id=f"banner:{rule['id']}",
+                    cve=rule["id"] if rule["id"].startswith("CVE-") else None,
+                    data_snapshot_sha256=ruleset_sha256()))
     return findings
 
 
@@ -259,7 +268,9 @@ def check_sshd(root: str = "/") -> List[Finding]:
                 id=f"SSHD-{key.upper()}", title=f"SSH setting '{key}' is risky",
                 severity=rule["severity"], what_we_found=f"In the SSH server settings, {key} is {shown}.",
                 why_it_matters=rule["plain"], what_to_do=rule["fix"], attack=rule["attack"],
-                action={"type": "harden_ssh", "setting": rule["setting"]}, evidence={key: value}))
+                action={"type": "harden_ssh", "setting": rule["setting"]},
+                details={key: value, "observed": "sshd_config (and sshd_config.d/*.conf)"},
+                evidence_grade="config_observed", check_id=f"sshd:{key}", data_snapshot_sha256=ruleset_sha256()))
     return findings
 
 
@@ -286,7 +297,11 @@ def check_firewall(root: str = "/", runner: Callable = subprocess.run, is_root: 
         what_we_found="We could not find an enabled firewall (ufw or nftables with a 'drop' policy).",
         why_it_matters="Without a firewall, every service on this machine is reachable by anything on the network.",
         what_to_do="Turn on a firewall that blocks incoming connections by default and allows only what you need.",
-        attack=["T1562.004"], action={"type": "enable_firewall"})]
+        attack=["T1562.004"], action={"type": "enable_firewall"}, evidence_grade="config_observed",
+        check_id="firewall:off",
+        details={"observed": "no ufw.conf with ENABLED=yes, no nftables.conf with a drop policy"
+                 + ("; live nft/iptables rules had no drop rule" if (root == "/" and is_root) else
+                    "; live rules not read (needs root on /)")})]
 
 
 def _mode_exceeds(mode: int, max_mode: str) -> bool:
@@ -308,7 +323,9 @@ def check_permissions(root: str = "/") -> List[Finding]:
                 severity=rule["severity"],
                 what_we_found=f"{rule['path']} has permissions {oct(st.st_mode & 0o777)[2:]} (safe maximum is {rule['max_mode']}).",
                 why_it_matters=rule["plain"], what_to_do=f"Run: chmod {rule['max_mode']} {rule['path']}",
-                attack=rule["attack"], action={"type": "fix_permissions", "path": rule["path"], "mode": rule["max_mode"]}))
+                attack=rule["attack"], action={"type": "fix_permissions", "path": rule["path"], "mode": rule["max_mode"]},
+                evidence_grade="config_observed", check_id=f"perm:{rule['path']}",
+                details={"mode": oct(st.st_mode & 0o777)[2:]}, data_snapshot_sha256=ruleset_sha256()))
     for pattern in db["key_globs"]:
         for f in glob.glob(str(_p(root, "/" + pattern))):
             if f.endswith(".pub"):
@@ -324,7 +341,8 @@ def check_permissions(root: str = "/") -> List[Finding]:
                     what_we_found=f"The secret key file {rel} has permissions {oct(mode & 0o777)[2:]}.",
                     why_it_matters="Anyone who can read this key can log in as its owner.",
                     what_to_do=f"Run: chmod 600 {rel} (and replace the key if it may have been copied).",
-                    attack=["T1552.004"], action={"type": "fix_permissions", "path": rel, "mode": "600"}))
+                    attack=["T1552.004"], action={"type": "fix_permissions", "path": rel, "mode": "600"},
+                    evidence_grade="config_observed", check_id="perm:private-key", details={"mode": oct(mode & 0o777)[2:]}))
     for pattern in db["authorized_keys_globs"]:
         for f in glob.glob(str(_p(root, "/" + pattern))):
             try:
@@ -338,7 +356,9 @@ def check_permissions(root: str = "/") -> List[Finding]:
                     what_we_found=f"{rel} has permissions {oct(mode & 0o777)[2:]}.",
                     why_it_matters="Someone could add their own key and get a permanent back door.",
                     what_to_do=f"Run: chmod 600 {rel}", attack=["T1098.004"],
-                    action={"type": "fix_permissions", "path": rel, "mode": "600"}))
+                    action={"type": "fix_permissions", "path": rel, "mode": "600"},
+                    evidence_grade="config_observed", check_id="perm:authorized_keys",
+                    details={"mode": oct(mode & 0o777)[2:]}))
     return findings
 
 
@@ -359,11 +379,15 @@ def check_components(runner: Callable = subprocess.run, which: Callable = shutil
             host_distro = host_distro or distro_from_os_release(root) or {}
             plan = fix_plan(rule["component"], host_distro=host_distro or None)
             findings.append(Finding(
-                id=rule["id"], title=f"{rule['component']} {m.group(1)} matches {rule['id']}", severity=rule["severity"],
+                id=rule["id"], title=f"{rule['component']} {m.group(1)}: possible {rule['id']} (version match only)",
+                severity=rule["severity"],
                 what_we_found=f"Installed {rule['component']} reports version {m.group(1)}.",
                 why_it_matters=rule["plain"], what_to_do=f"{rule['fix']} {plan['text']}", attack=rule["attack"],
                 action={"type": "update_package", "package": rule["component"], "platform": plan},
-                evidence={"version": m.group(1)}, reference=rule.get("url")))
+                details={"reported_version": m.group(1), "observed": f"output of `{' '.join(rule['command'])}`",
+                         "rule_ranges": rule["affected"]},
+                reference=rule.get("url"), evidence_grade="banner_only", check_id=f"component:{rule['id']}",
+                cve=rule["id"] if rule["id"].startswith("CVE-") else None, data_snapshot_sha256=ruleset_sha256()))
     return findings
 
 
@@ -386,7 +410,10 @@ def _vh_finding(item: Dict[str, Any]) -> Finding:
         why_it_matters="VulnHunter only reports flaws it could back with a working proof of concept, so this is real, not a guess.",
         what_to_do=item.get("fix") or "Open the VulnHunter report for the proposed fix and apply it.",
         attack=["T1190"], source="vulnhunter", action={"type": "code_fix", "finding": item.get("id")},
-        evidence={k: v for k, v in item.items() if k in ("cwe", "status", "exploit_test", "location", "poc")})
+        details={**{k: v for k, v in item.items() if k in ("cwe", "status", "exploit_test", "location", "poc")},
+                 "evidence_grade_note": "VulnHunter source-code finding: none of verified_package / banner_only / "
+                                        "config_observed describes it, so it is left ungraded (open question)."},
+        evidence_grade=None, check_id=f"vulnhunter:{item.get('id', 'VULN')}")
 
 
 def parse_vulnhunt_readme(text: str) -> List[Dict[str, Any]]:
@@ -485,6 +512,7 @@ class ScanResult:
     engine_message: str
     findings: List[Finding]
     listeners: List[Listener]
+    scan_time: str = ""
 
     @property
     def overall(self) -> str:
@@ -493,7 +521,8 @@ class ScanResult:
     def to_dict(self) -> Dict[str, Any]:
         return {"engine": self.engine, "engine_message": self.engine_message, "overall": self.overall,
                 "listeners": [l.__dict__ for l in self.listeners],
-                "findings": [f.to_dict() for f in self.findings]}
+                "scan_time": self.scan_time,
+                "findings": [dict(f.to_dict(), scan_time=self.scan_time) for f in self.findings]}
 
 
 def scan(root: str = "/", proc_root: Optional[str] = None, target: str = ".", use_vulnhunter: bool = True,
@@ -507,13 +536,15 @@ def scan(root: str = "/", proc_root: Optional[str] = None, target: str = ".", us
     if not listeners and root == "/" and not Path("/proc/net/tcp").exists():
         listeners = read_netstat_listeners(runner)
     findings: List[Finding] = []
-    findings += check_ports(listeners)
+    ai_findings = check_ollama(listeners, root)
+    findings += check_ports(listeners, skip_ports={f.details.get("port") for f in ai_findings if f.details.get("port")})
     if grab_banners:
         if containers_fn is None and root == "/":
             def containers_fn() -> Dict[int, Dict[str, Any]]:
                 return published_ports(proc_root, runner)
         findings += check_banners([l for l in listeners], banner_fn, containers_fn=containers_fn)
     findings += check_sshd(root)
+    findings += ai_findings
     findings += check_firewall(root, runner)
     findings += check_permissions(root)
     if check_installed if check_installed is not None else root == "/":
@@ -528,4 +559,6 @@ def scan(root: str = "/", proc_root: Optional[str] = None, target: str = ".", us
             findings += status.findings
     order = {"CRITICAL": 0, "ACTION NEEDED": 1, "WARNING": 2, "OK": 3}
     findings.sort(key=lambda f: (order.get(f.severity, 9), f.id))
-    return ScanResult(engine, message, findings, listeners)
+    from datetime import datetime, timezone
+    return ScanResult(engine, message, findings, listeners,
+                      datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"))
