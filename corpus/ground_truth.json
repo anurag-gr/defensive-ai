@@ -517,7 +517,9 @@
       "tracker_status": "bookworm: resolved, fixed_version 1:7.7p1-4 (Debian Security Tracker JSON, sha256 4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820, downloaded 2026-11-27T14:04:37-05:00; the HTML page shows no bookworm row)",
       "label": "not_affected",
       "basis": "installed version compared with the tracker's bookworm fixed_version (JSON)",
-      "label_source": "tracker"
+      "label_source": "tracker",
+      "tracker_json_sha256": "4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820",
+      "tracker_json_field": "[\"openssh\"][\"CVE-2018-15473\"][\"releases\"][\"bookworm\"][\"fixed_version\"]"
     },
     {
       "image": "debian-12-current",
@@ -541,7 +543,9 @@
       "tracker_status": "bookworm: resolved, fixed_version 1:8.7p1-1 (Debian Security Tracker JSON, sha256 4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820, downloaded 2026-11-27T14:04:37-05:00; the HTML page shows no bookworm row)",
       "label": "not_affected",
       "basis": "installed version compared with the tracker's bookworm fixed_version (JSON)",
-      "label_source": "tracker"
+      "label_source": "tracker",
+      "tracker_json_sha256": "4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820",
+      "tracker_json_field": "[\"openssh\"][\"CVE-2021-41617\"][\"releases\"][\"bookworm\"][\"fixed_version\"]"
     },
     {
       "image": "debian-12-current",
@@ -577,7 +581,9 @@
       "tracker_status": "bookworm: resolved, fixed_version 1:7.7p1-4 (Debian Security Tracker JSON, sha256 4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820, downloaded 2026-11-27T14:04:37-05:00; the HTML page shows no bookworm row)",
       "label": "not_affected",
       "basis": "installed version compared with the tracker's bookworm fixed_version (JSON)",
-      "label_source": "tracker"
+      "label_source": "tracker",
+      "tracker_json_sha256": "4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820",
+      "tracker_json_field": "[\"openssh\"][\"CVE-2018-15473\"][\"releases\"][\"bookworm\"][\"fixed_version\"]"
     },
     {
       "image": "debian-12-vulnerable",
@@ -601,7 +607,9 @@
       "tracker_status": "bookworm: resolved, fixed_version 1:8.7p1-1 (Debian Security Tracker JSON, sha256 4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820, downloaded 2026-11-27T14:04:37-05:00; the HTML page shows no bookworm row)",
       "label": "not_affected",
       "basis": "installed version compared with the tracker's bookworm fixed_version (JSON)",
-      "label_source": "tracker"
+      "label_source": "tracker",
+      "tracker_json_sha256": "4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820",
+      "tracker_json_field": "[\"openssh\"][\"CVE-2021-41617\"][\"releases\"][\"bookworm\"][\"fixed_version\"]"
     },
     {
       "image": "debian-12-vulnerable",
