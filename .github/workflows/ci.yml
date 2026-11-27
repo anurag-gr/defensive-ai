@@ -43,10 +43,13 @@ jobs:
       - name: defensive-ai scan
         run: defensive-ai scan
 
-      - name: scan --json conforms to schemas/findings-v1.json
+      - name: scan --json and simulate --json conform to schemas/findings-v2.json
         run: |
           defensive-ai scan --json /tmp/scan.json
-          python3 -c "import json, jsonschema; jsonschema.validate(json.load(open('/tmp/scan.json')), json.load(open('schemas/findings-v1.json'))); print('findings-v1: valid')"
+          defensive-ai simulate --json /tmp/simulate.json
+          for f in /tmp/scan.json /tmp/simulate.json; do
+            python3 -c "import json, sys, jsonschema; jsonschema.validate(json.load(open(sys.argv[1])), json.load(open('schemas/findings-v2.json'))); print(sys.argv[1], 'findings-v2: valid')" "$f"
+          done
 
       - name: README numbers and rules table match results/*.json and the ruleset
         run: make check-results
