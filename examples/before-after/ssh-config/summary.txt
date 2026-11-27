@@ -1,0 +1,13 @@
+Caught in BEFORE, gone in AFTER:
+  [CRITICAL] SSH setting 'permitrootlogin' is risky
+      why: The administrator (root) account can log in directly over the network.
+      fix: Set 'PermitRootLogin no' and log in as a normal user.
+  [WARNING] SSH setting 'maxauthtries' is risky
+      why: Each connection may try many passwords before being cut off.
+      fix: Set 'MaxAuthTries 3'.
+  [WARNING] SSH setting 'passwordauthentication' is risky
+      why: Password logins are allowed, so attackers can try to guess passwords.
+      fix: Use SSH keys and set 'PasswordAuthentication no'.
+Unchanged (present in both, not part of this example):
+  [ACTION NEEDED] No active firewall was detected
+  [WARNING] SSH is reachable from the network

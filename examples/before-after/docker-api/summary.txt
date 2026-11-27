@@ -1,0 +1,6 @@
+Caught in BEFORE, gone in AFTER:
+  [CRITICAL] Docker API (unencrypted) is reachable from the network
+      why: The unencrypted Docker API gives full control of the machine to anyone who can reach it.
+      fix: Disable TCP access to Docker or require TLS (port 2376).
+Unchanged (present in both, not part of this example):
+  [ACTION NEEDED] No active firewall was detected

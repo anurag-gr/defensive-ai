@@ -1,0 +1,61 @@
+
+defensive-ai 0.1.0 - security check of this machine
+===================================================
+Mode: SAFE PREVIEW (nothing was changed)   |   Internet: not used (air-gap guard on)
+Playbook chosen: local-vuln-triage  (it handles every 'scan' job)
+Playbook chosen: port-and-service-lockdown  (techniques seen: T1133, T1562.004)
+Scanner used: local - Built-in offline scanner.
+Open network services: 2 reachable from other machines, 0 local-only
+
+What we found
+=============
+
+[CRIT] CRITICAL  SSH setting 'permitrootlogin' is risky
+  What we found:    In the SSH server settings, permitrootlogin is yes.
+  Why it matters:   The administrator (root) account can log in directly over the network.
+  What to do:       Set 'PermitRootLogin no' and log in as a normal user.
+  Attack type (MITRE ATT&CK): T1110, T1078
+
+[ACT!] ACTION NEEDED  No active firewall was detected
+  What we found:    We could not find an enabled firewall (ufw or nftables with a 'drop'
+    policy).
+  Why it matters:   Without a firewall, every service on this machine is reachable by anything
+    on the network.
+  What to do:       Turn on a firewall that blocks incoming connections by default and allows
+    only what you need.
+  Attack type (MITRE ATT&CK): T1562.004
+
+[WARN] WARNING  SSH is reachable from the network
+  What we found:    SSH is listening on port 22/tcp on every network connection on this machine.
+  Why it matters:   SSH remote login is available.
+  What to do:       Keep SSH limited to your local network and use keys instead of passwords.
+  Attack type (MITRE ATT&CK): T1133, T1021.004
+
+[WARN] WARNING  SSH setting 'maxauthtries' is risky
+  What we found:    In the SSH server settings, maxauthtries is not set (the default allows it).
+  Why it matters:   Each connection may try many passwords before being cut off.
+  What to do:       Set 'MaxAuthTries 3'.
+  Attack type (MITRE ATT&CK): T1110
+
+[WARN] WARNING  SSH setting 'passwordauthentication' is risky
+  What we found:    In the SSH server settings, passwordauthentication is yes.
+  Why it matters:   Password logins are allowed, so attackers can try to guess passwords.
+  What to do:       Use SSH keys and set 'PasswordAuthentication no'.
+  Attack type (MITRE ATT&CK): T1110
+
+What we're doing to protect you
+===============================
+- Turn on the firewall: block incoming connections by default, keep SSH open.
+    Status: READY (run again with --apply to do it)
+    $ iptables -A INPUT -i lo -j ACCEPT
+    $ iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+    $ iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+    $ iptables -P INPUT DROP
+- Tighten SSH login settings: MaxAuthTries 3, PasswordAuthentication no, PermitRootLogin no.
+    Status: READY (run again with --apply to do it)
+    $ write-file /etc/ssh/sshd_config.d/90-defensive-ai.conf
+    $ sshd -t
+
+Bottom line
+===========
+[CRIT] CRITICAL  Fix now; this is actively dangerous.

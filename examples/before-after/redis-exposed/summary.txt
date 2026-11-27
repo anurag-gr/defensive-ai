@@ -1,0 +1,6 @@
+Caught in BEFORE, gone in AFTER:
+  [CRITICAL] Redis database is reachable from the network
+      why: Redis has no password by default; anyone who can reach it can read or change data and sometimes run commands.
+      fix: Bind Redis to 127.0.0.1 and set a password.
+Unchanged (present in both, not part of this example):
+  [ACTION NEEDED] No active firewall was detected

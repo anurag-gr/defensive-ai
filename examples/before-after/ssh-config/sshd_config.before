@@ -1,0 +1,5 @@
+# BEFORE: risky SSH server settings (only used inside an isolated --network none container)
+Port 22
+PermitRootLogin yes
+PasswordAuthentication yes
+# MaxAuthTries not set: OpenSSH allows 6 tries per connection by default
