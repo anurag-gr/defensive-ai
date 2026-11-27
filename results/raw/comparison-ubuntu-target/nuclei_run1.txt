@@ -1,0 +1,4 @@
+[CVE-2023-48795] [javascript] [medium] 127.0.0.1:2222 ["Vulnerable to Terrapin"]
+[ssh-auth-methods] [javascript] [info] 127.0.0.1:2222 ["["publickey"]"]
+[ssh-server-enumeration] [javascript] [info] 127.0.0.1:2222 ["SSH-2.0-OpenSSH_8.9p1 Ubuntu-3"]
+[ssh-sha1-hmac-algo] [javascript] [info] 127.0.0.1:2222

@@ -1,0 +1,15 @@
+verified_at: 2026-11-27T14:28:59-05:00
+HEAD: 6fadeac8380916cf524e06df5983b4bc15e18086
+descends_from_prereg_7a021f3: yes
+method_code_diff_since_prereg: none
+rules_sha256: 9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9
+ubuntu_snapshot_sha256: cb31b8d9ed81156b038905ddc42be64285cb2be38debd7d1617a1c30fdff6ab5
+debian_locked_copy_sha256: 1d73ae4e7c3b944e226deed6b80ae95ce22456d319e68be70bfbbd4074cbdf2a
+debian_raw_tracker_sha256: 4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820
+debian_snapshot_in_use_sha256: 1d73ae4e7c3b944e226deed6b80ae95ce22456d319e68be70bfbbd4074cbdf2a
+user_data_dir_file: debian-tracker.json
+ground_truth_sha256_now: ed7986ee9b138c080816c4deee56743d513ed79560470009e018cbda640d2e9c (prereg pinned 979add49...; only tracker_json_* fields added, see next line)
+ground_truth_labels_identical_to_prereg_version: yes
+versions_json_sha256: dd8ef0fa8059cb5211c6a3771c6da18b8acc4f77a9f41d8d77bb2a00b7751b75
+trivy: Version: 0.76.2
+docker_server: 29.1.4

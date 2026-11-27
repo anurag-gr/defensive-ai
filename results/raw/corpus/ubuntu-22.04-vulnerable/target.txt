@@ -1,0 +1,6 @@
+image: dai-corpus:ubuntu-22.04-vulnerable
+image_id: sha256:235648a9227d179568a2ff537598971281acb890094663a0d4ac75bc7db9f67b
+port: 2308
+greeting: SSH-2.0-OpenSSH_8.9p1 Ubuntu-3
+installed: openssh-client=1:8.9p1-3 openssh-server=1:8.9p1-3 
+started_at: 2026-11-27T14:30:28-05:00

@@ -1,9 +1,38 @@
 # defensive-ai vs. other free, open-source scanners
 
+## Current comparison: Ubuntu 22.04 demo target (2026-11-27)
+
+All six tools were run against the demo target (`corpus/ubuntu-22.04-vulnerable`: Ubuntu 22.04 with Ubuntu's
+`openssh-server 1:8.9p1-3`, published on 127.0.0.1:2222 only) in one time window on the same machine, with
+[`scripts/compare_tools.sh`](scripts/compare_tools.sh). Every number is in the README table, rendered from
+[`results/comparison.json`](results/comparison.json); raw outputs, `/usr/bin/time -v` files and the exact data versions
+(`data_versions.txt`: Trivy DB, Grype DB, nuclei-templates, nmap) are in `results/raw/comparison-ubuntu-target/`.
+All tools are free and local; nmap's vulners script sends the detected CPE to vulners.com (no account). Snyk: not run
+(no account). Nothing was paid for.
+
+Commands (each wrapped in `/usr/bin/time -v -o <file>`):
+
+```bash
+.venv/bin/defensive-ai --no-color scan --json defensive-ai_runN.json            # x3
+nmap -sV --script vulners -p 2222 127.0.0.1                                      # x3
+trivy image --skip-db-update --scanners vuln -q --format json -o trivy.json dai-demo-target:ubuntu-22.04-openssh-8.9p1-3   # x3
+grype docker:dai-demo-target:ubuntu-22.04-openssh-8.9p1-3 -o json --file grype.json    # x3
+sudo ./lynis audit system --quick --no-colors                                    # x1 (host audit)
+nuclei -u 127.0.0.1:2222 -no-color -silent -disable-update-check                 # x1
+```
+
+Caveats: one target image; Trivy's and Grype's caches were warm (the same image had been analysed in the corpus run
+earlier that afternoon), so their times are warm-cache times; Lynis audits the host, not the target; nuclei's default
+template set spends most of its time on HTTP templates against a non-HTTP port.
+
+---
+
+## Archive: original comparison on the Alpine target (before `verified_package`)
+
 > **Note (2026-11-27):** this page records the original comparison run. Since then the defensive-ai finding on the
 > target is reported as **WARNING** with evidence grade `banner_only` (rule severity CRITICAL, capped because only the
-> greeting version is known), and it was re-timed with the current code. Current numbers, built from raw files:
-> [results/](results/) and the README. Raw files for this page: `results/raw/comparison/`.
+> greeting version is known), and it was re-timed with the current code. Numbers built from this run's raw files:
+> [results/comparison_alpine_archive.json](results/comparison_alpine_archive.json). Raw files: `results/raw/comparison/`.
 
 Measured on 2026-11-27 against one deliberately outdated SSH server running in Docker on the same
 machine. Every number below comes from a real run; raw outputs were kept alongside the run.

@@ -1,0 +1,82 @@
+
+defensive-ai 0.1.0 - security check of this machine
+===================================================
+Mode: SAFE PREVIEW (nothing was changed)   |   Internet: not used (air-gap guard on)
+Playbook chosen: local-vuln-triage  (it handles every 'scan' job)
+Playbook chosen: port-and-service-lockdown  (techniques seen: T1133, T1190, T1562.004)
+Scanner used: local - Built-in offline scanner.
+Open network services: 3 reachable from other machines, 0 local-only
+
+What we found
+=============
+
+[ACT!] ACTION NEEDED  No active firewall was detected
+  What we found:    We could not find an enabled firewall (ufw or nftables with a 'drop'
+    policy).
+  Why it matters:   Without a firewall, every service on this machine is reachable by anything
+    on the network.
+  What to do:       Turn on a firewall that blocks incoming connections by default and allows
+    only what you need.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1562.004
+
+[ACT!] ACTION NEEDED  Ollama API port 11434 is reachable from the network
+  What we found:    Something is listening on port 11434/tcp (Ollama's default port) on every
+    network connection on this machine. OLLAMA_HOST is set to '0.0.0.0:11434' in environment of
+    running process 7 (ollama).
+  Why it matters:   Ollama's docs say its local API "does not require authentication"
+    (https://docs.ollama.com/api/authentication). Anyone who can reach this port can run your
+    models, use your CPU/GPU, and pull or delete models.
+  What to do:       Bind Ollama to this machine only: set OLLAMA_HOST=127.0.0.1:11434 (or remove
+    the setting; 127.0.0.1:11434 is the default per https://docs.ollama.com/faq#how-can-i-
+    expose-ollama-on-my-network) and restart Ollama. If other machines really need it, put it
+    behind a reverse proxy that requires a login, or firewall the port to trusted addresses.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1190, T1133
+
+[WARN] WARNING  SSH is reachable from the network
+  What we found:    SSH is listening on port 22/tcp on every network connection on this machine.
+  Why it matters:   SSH remote login is available.
+  What to do:       Keep SSH limited to your local network and use keys instead of passwords.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1133, T1021.004
+
+[WARN] WARNING  SSH setting 'maxauthtries' is risky
+  What we found:    In the SSH server settings, maxauthtries is not set (the default allows it).
+  Why it matters:   Each connection may try many passwords before being cut off.
+  What to do:       Set 'MaxAuthTries 3'.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1110
+
+[WARN] WARNING  SSH setting 'x11forwarding' is risky
+  What we found:    In the SSH server settings, x11forwarding is yes.
+  Why it matters:   Remote graphical forwarding is enabled, which widens what an intruder can
+    reach.
+  What to do:       Set 'X11Forwarding no' unless you need it.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1021.004
+
+What we're doing to protect you
+===============================
+- Turn on the firewall: block incoming connections by default, keep SSH open.
+    Status: READY (run again with --apply to do it)
+    $ iptables -A INPUT -i lo -j ACCEPT
+    $ iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+    $ iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+    $ iptables -P INPUT DROP
+- Close port 11434/tcp to other machines.
+    Status: READY (run again with --apply to do it)
+    $ iptables -I INPUT -p tcp --dport 11434 -j DROP
+- Tighten SSH login settings: MaxAuthTries 3, X11Forwarding no.
+    Status: READY (run again with --apply to do it)
+    $ write-file /etc/ssh/sshd_config.d/90-defensive-ai.conf
+    $ sshd -t
+
+Bottom line
+===========
+[ACT!] ACTION NEEDED  Please fix this; it makes an attack noticeably easier.

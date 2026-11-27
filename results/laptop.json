@@ -1,0 +1,49 @@
+{
+  "what": "laptop-like setup: Ubuntu 22.04 with security-updated openssh-server plus stock Ollama (no model) on OLLAMA_HOST=0.0.0.0, in one --network none namespace; scanned from a snapshot with defensive-ai scan --root <snapshot> --no-banners",
+  "setup_summary": "Ubuntu 22.04, openssh-server 1:8.9p1-3ubuntu0.18, Ollama `sha256:1cabd20e1762...` with 0 models, network `none` and 0 published ports (not reachable from anywhere); the firewall finding reflects the container, which has none",
+  "scanned_at": "2026-11-27T14:41:24-05:00",
+  "setup": {
+    "ssh_image": "dai-corpus:ubuntu-22.04-current (sha256:f148f7cc71f6705de805d74c98259cbfcf95d492d5e26c3a62644df832453bd7)",
+    "ollama_image": "ollama/ollama@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec",
+    "ollama_models": "0",
+    "network": "none (ollama shares it: container:b67d1050f8e0f2740d4a6b4bfb4ec71afe72b2515cd0a5329fd6b71c004fdc22)",
+    "published_ports": "0",
+    "openssh_server": "1:8.9p1-3ubuntu0.18",
+    "listening_tcp": "00000000:0016 00000000000000000000000000000000:2CAA 00000000000000000000000000000000:0016 ",
+    "scanned_at": "2026-11-27T14:41:24-05:00"
+  },
+  "findings": [
+    {
+      "id": "FIREWALL-OFF",
+      "severity": "ACTION NEEDED",
+      "title": "No active firewall was detected",
+      "evidence_grade": "config_observed"
+    },
+    {
+      "id": "OLLAMA-EXPOSED-11434",
+      "severity": "ACTION NEEDED",
+      "title": "Ollama API port 11434 is reachable from the network",
+      "evidence_grade": "config_observed"
+    },
+    {
+      "id": "PORT-TCP-22",
+      "severity": "WARNING",
+      "title": "SSH is reachable from the network",
+      "evidence_grade": "config_observed"
+    },
+    {
+      "id": "SSHD-MAXAUTHTRIES",
+      "severity": "WARNING",
+      "title": "SSH setting 'maxauthtries' is risky",
+      "evidence_grade": "config_observed"
+    },
+    {
+      "id": "SSHD-X11FORWARDING",
+      "severity": "WARNING",
+      "title": "SSH setting 'x11forwarding' is risky",
+      "evidence_grade": "config_observed"
+    }
+  ],
+  "ollama_finding_severity": "ACTION NEEDED",
+  "raw_dir": "results/raw/laptop"
+}

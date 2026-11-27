@@ -1,0 +1,6 @@
+image: dai-corpus:debian-12-vulnerable
+image_id: sha256:895fedd22a80054dbdbc41466005bcab299ca6a5eebd27211be06b174f759fb1
+port: 2304
+greeting: SSH-2.0-OpenSSH_9.2p1 Debian-2
+installed: openssh-client=1:9.2p1-2 openssh-server=1:9.2p1-2 
+started_at: 2026-11-27T14:30:08-05:00

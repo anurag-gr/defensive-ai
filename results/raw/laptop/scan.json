@@ -1,0 +1,526 @@
+{
+  "schema": "findings-v2",
+  "job": "scan",
+  "generated_at": "2026-11-27T14:41:25-05:00",
+  "apply": false,
+  "playbooks_run": [
+    "local-vuln-triage",
+    "port-and-service-lockdown"
+  ],
+  "decisions": [
+    {
+      "playbook": "local-vuln-triage",
+      "why": "it handles every 'scan' job"
+    },
+    {
+      "playbook": "port-and-service-lockdown",
+      "why": "techniques seen: T1133, T1190, T1562.004"
+    }
+  ],
+  "scan": {
+    "engine": "local",
+    "engine_message": "Built-in offline scanner.",
+    "overall": "ACTION NEEDED",
+    "listeners": [
+      {
+        "proto": "tcp",
+        "address": "0.0.0.0",
+        "port": 22
+      },
+      {
+        "proto": "tcp",
+        "address": "::",
+        "port": 22
+      },
+      {
+        "proto": "tcp",
+        "address": "::",
+        "port": 11434
+      }
+    ],
+    "scan_time": "2026-11-27T14:41:25-05:00",
+    "findings": [
+      {
+        "id": "FIREWALL-OFF",
+        "title": "No active firewall was detected",
+        "severity": "ACTION NEEDED",
+        "what_we_found": "We could not find an enabled firewall (ufw or nftables with a 'drop' policy).",
+        "why_it_matters": "Without a firewall, every service on this machine is reachable by anything on the network.",
+        "what_to_do": "Turn on a firewall that blocks incoming connections by default and allows only what you need.",
+        "attack": [
+          "T1562.004"
+        ],
+        "source": "local",
+        "action": {
+          "type": "enable_firewall"
+        },
+        "details": {
+          "observed": "no ufw.conf with ENABLED=yes, no nftables.conf with a drop policy; live rules not read (needs root on /)"
+        },
+        "reference": null,
+        "evidence_grade": "config_observed",
+        "check_id": "firewall:off",
+        "cve": null,
+        "package_name": null,
+        "installed_version": null,
+        "fixed_version": null,
+        "data_snapshot_sha256": null,
+        "rules_sha256": null,
+        "source_url": null,
+        "fix_text": "Turn on a firewall that blocks incoming connections by default and allows only what you need.",
+        "scan_time": "2026-11-27T14:41:25-05:00"
+      },
+      {
+        "id": "OLLAMA-EXPOSED-11434",
+        "title": "Ollama API port 11434 is reachable from the network",
+        "severity": "ACTION NEEDED",
+        "what_we_found": "Something is listening on port 11434/tcp (Ollama's default port) on every network connection on this machine. OLLAMA_HOST is set to '0.0.0.0:11434' in environment of running process 7 (ollama).",
+        "why_it_matters": "Ollama's docs say its local API \"does not require authentication\" (https://docs.ollama.com/api/authentication). Anyone who can reach this port can run your models, use your CPU/GPU, and pull or delete models.",
+        "what_to_do": "Bind Ollama to this machine only: set OLLAMA_HOST=127.0.0.1:11434 (or remove the setting; 127.0.0.1:11434 is the default per https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network) and restart Ollama. If other machines really need it, put it behind a reverse proxy that requires a login, or firewall the port to trusted addresses.",
+        "attack": [
+          "T1190",
+          "T1133"
+        ],
+        "source": "local",
+        "action": {
+          "type": "close_port",
+          "port": 11434,
+          "proto": "tcp"
+        },
+        "details": {
+          "address": "::",
+          "port": 11434,
+          "ollama_host_settings": [
+            {
+              "value": "0.0.0.0:11434",
+              "where": "environment of running process 7 (ollama)"
+            }
+          ],
+          "observed": "listening socket :::11434/tcp in /proc/net"
+        },
+        "reference": "https://docs.ollama.com/api/authentication",
+        "evidence_grade": "config_observed",
+        "check_id": "ai:ollama-exposed",
+        "cve": null,
+        "package_name": null,
+        "installed_version": null,
+        "fixed_version": null,
+        "data_snapshot_sha256": null,
+        "rules_sha256": null,
+        "source_url": "https://docs.ollama.com/api/authentication",
+        "fix_text": "Bind Ollama to this machine only: set OLLAMA_HOST=127.0.0.1:11434 (or remove the setting; 127.0.0.1:11434 is the default per https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network) and restart Ollama. If other machines really need it, put it behind a reverse proxy that requires a login, or firewall the port to trusted addresses.",
+        "scan_time": "2026-11-27T14:41:25-05:00"
+      },
+      {
+        "id": "PORT-TCP-22",
+        "title": "SSH is reachable from the network",
+        "severity": "WARNING",
+        "what_we_found": "SSH is listening on port 22/tcp on every network connection on this machine.",
+        "why_it_matters": "SSH remote login is available.",
+        "what_to_do": "Keep SSH limited to your local network and use keys instead of passwords.",
+        "attack": [
+          "T1133",
+          "T1021.004"
+        ],
+        "source": "local",
+        "action": {
+          "type": "harden_ssh",
+          "port": 22,
+          "proto": "tcp"
+        },
+        "details": {
+          "address": "0.0.0.0",
+          "port": 22,
+          "proto": "tcp",
+          "observed": "listening socket 0.0.0.0:22/tcp in /proc/net"
+        },
+        "reference": null,
+        "evidence_grade": "config_observed",
+        "check_id": "port:tcp/22",
+        "cve": null,
+        "package_name": null,
+        "installed_version": null,
+        "fixed_version": null,
+        "data_snapshot_sha256": null,
+        "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+        "source_url": null,
+        "fix_text": "Keep SSH limited to your local network and use keys instead of passwords.",
+        "scan_time": "2026-11-27T14:41:25-05:00"
+      },
+      {
+        "id": "SSHD-MAXAUTHTRIES",
+        "title": "SSH setting 'maxauthtries' is risky",
+        "severity": "WARNING",
+        "what_we_found": "In the SSH server settings, maxauthtries is not set (the default allows it).",
+        "why_it_matters": "Each connection may try many passwords before being cut off.",
+        "what_to_do": "Set 'MaxAuthTries 3'.",
+        "attack": [
+          "T1110"
+        ],
+        "source": "local",
+        "action": {
+          "type": "harden_ssh",
+          "setting": "MaxAuthTries 3"
+        },
+        "details": {
+          "maxauthtries": null,
+          "observed": "sshd_config (and sshd_config.d/*.conf)"
+        },
+        "reference": null,
+        "evidence_grade": "config_observed",
+        "check_id": "sshd:maxauthtries",
+        "cve": null,
+        "package_name": null,
+        "installed_version": null,
+        "fixed_version": null,
+        "data_snapshot_sha256": null,
+        "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+        "source_url": null,
+        "fix_text": "Set 'MaxAuthTries 3'.",
+        "scan_time": "2026-11-27T14:41:25-05:00"
+      },
+      {
+        "id": "SSHD-X11FORWARDING",
+        "title": "SSH setting 'x11forwarding' is risky",
+        "severity": "WARNING",
+        "what_we_found": "In the SSH server settings, x11forwarding is yes.",
+        "why_it_matters": "Remote graphical forwarding is enabled, which widens what an intruder can reach.",
+        "what_to_do": "Set 'X11Forwarding no' unless you need it.",
+        "attack": [
+          "T1021.004"
+        ],
+        "source": "local",
+        "action": {
+          "type": "harden_ssh",
+          "setting": "X11Forwarding no"
+        },
+        "details": {
+          "x11forwarding": "yes",
+          "observed": "sshd_config (and sshd_config.d/*.conf)"
+        },
+        "reference": null,
+        "evidence_grade": "config_observed",
+        "check_id": "sshd:x11forwarding",
+        "cve": null,
+        "package_name": null,
+        "installed_version": null,
+        "fixed_version": null,
+        "data_snapshot_sha256": null,
+        "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+        "source_url": null,
+        "fix_text": "Set 'X11Forwarding no' unless you need it.",
+        "scan_time": "2026-11-27T14:41:25-05:00"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "FIREWALL-OFF",
+      "title": "No active firewall was detected",
+      "severity": "ACTION NEEDED",
+      "what_we_found": "We could not find an enabled firewall (ufw or nftables with a 'drop' policy).",
+      "why_it_matters": "Without a firewall, every service on this machine is reachable by anything on the network.",
+      "what_to_do": "Turn on a firewall that blocks incoming connections by default and allows only what you need.",
+      "attack": [
+        "T1562.004"
+      ],
+      "source": "local",
+      "action": {
+        "type": "enable_firewall"
+      },
+      "details": {
+        "observed": "no ufw.conf with ENABLED=yes, no nftables.conf with a drop policy; live rules not read (needs root on /)"
+      },
+      "reference": null,
+      "evidence_grade": "config_observed",
+      "check_id": "firewall:off",
+      "cve": null,
+      "package_name": null,
+      "installed_version": null,
+      "fixed_version": null,
+      "data_snapshot_sha256": null,
+      "rules_sha256": null,
+      "source_url": null,
+      "fix_text": "Turn on a firewall that blocks incoming connections by default and allows only what you need.",
+      "scan_time": "2026-11-27T14:41:25-05:00"
+    },
+    {
+      "id": "OLLAMA-EXPOSED-11434",
+      "title": "Ollama API port 11434 is reachable from the network",
+      "severity": "ACTION NEEDED",
+      "what_we_found": "Something is listening on port 11434/tcp (Ollama's default port) on every network connection on this machine. OLLAMA_HOST is set to '0.0.0.0:11434' in environment of running process 7 (ollama).",
+      "why_it_matters": "Ollama's docs say its local API \"does not require authentication\" (https://docs.ollama.com/api/authentication). Anyone who can reach this port can run your models, use your CPU/GPU, and pull or delete models.",
+      "what_to_do": "Bind Ollama to this machine only: set OLLAMA_HOST=127.0.0.1:11434 (or remove the setting; 127.0.0.1:11434 is the default per https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network) and restart Ollama. If other machines really need it, put it behind a reverse proxy that requires a login, or firewall the port to trusted addresses.",
+      "attack": [
+        "T1190",
+        "T1133"
+      ],
+      "source": "local",
+      "action": {
+        "type": "close_port",
+        "port": 11434,
+        "proto": "tcp"
+      },
+      "details": {
+        "address": "::",
+        "port": 11434,
+        "ollama_host_settings": [
+          {
+            "value": "0.0.0.0:11434",
+            "where": "environment of running process 7 (ollama)"
+          }
+        ],
+        "observed": "listening socket :::11434/tcp in /proc/net"
+      },
+      "reference": "https://docs.ollama.com/api/authentication",
+      "evidence_grade": "config_observed",
+      "check_id": "ai:ollama-exposed",
+      "cve": null,
+      "package_name": null,
+      "installed_version": null,
+      "fixed_version": null,
+      "data_snapshot_sha256": null,
+      "rules_sha256": null,
+      "source_url": "https://docs.ollama.com/api/authentication",
+      "fix_text": "Bind Ollama to this machine only: set OLLAMA_HOST=127.0.0.1:11434 (or remove the setting; 127.0.0.1:11434 is the default per https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network) and restart Ollama. If other machines really need it, put it behind a reverse proxy that requires a login, or firewall the port to trusted addresses.",
+      "scan_time": "2026-11-27T14:41:25-05:00"
+    },
+    {
+      "id": "PORT-TCP-22",
+      "title": "SSH is reachable from the network",
+      "severity": "WARNING",
+      "what_we_found": "SSH is listening on port 22/tcp on every network connection on this machine.",
+      "why_it_matters": "SSH remote login is available.",
+      "what_to_do": "Keep SSH limited to your local network and use keys instead of passwords.",
+      "attack": [
+        "T1133",
+        "T1021.004"
+      ],
+      "source": "local",
+      "action": {
+        "type": "harden_ssh",
+        "port": 22,
+        "proto": "tcp"
+      },
+      "details": {
+        "address": "0.0.0.0",
+        "port": 22,
+        "proto": "tcp",
+        "observed": "listening socket 0.0.0.0:22/tcp in /proc/net"
+      },
+      "reference": null,
+      "evidence_grade": "config_observed",
+      "check_id": "port:tcp/22",
+      "cve": null,
+      "package_name": null,
+      "installed_version": null,
+      "fixed_version": null,
+      "data_snapshot_sha256": null,
+      "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+      "source_url": null,
+      "fix_text": "Keep SSH limited to your local network and use keys instead of passwords.",
+      "scan_time": "2026-11-27T14:41:25-05:00"
+    },
+    {
+      "id": "SSHD-MAXAUTHTRIES",
+      "title": "SSH setting 'maxauthtries' is risky",
+      "severity": "WARNING",
+      "what_we_found": "In the SSH server settings, maxauthtries is not set (the default allows it).",
+      "why_it_matters": "Each connection may try many passwords before being cut off.",
+      "what_to_do": "Set 'MaxAuthTries 3'.",
+      "attack": [
+        "T1110"
+      ],
+      "source": "local",
+      "action": {
+        "type": "harden_ssh",
+        "setting": "MaxAuthTries 3"
+      },
+      "details": {
+        "maxauthtries": null,
+        "observed": "sshd_config (and sshd_config.d/*.conf)"
+      },
+      "reference": null,
+      "evidence_grade": "config_observed",
+      "check_id": "sshd:maxauthtries",
+      "cve": null,
+      "package_name": null,
+      "installed_version": null,
+      "fixed_version": null,
+      "data_snapshot_sha256": null,
+      "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+      "source_url": null,
+      "fix_text": "Set 'MaxAuthTries 3'.",
+      "scan_time": "2026-11-27T14:41:25-05:00"
+    },
+    {
+      "id": "SSHD-X11FORWARDING",
+      "title": "SSH setting 'x11forwarding' is risky",
+      "severity": "WARNING",
+      "what_we_found": "In the SSH server settings, x11forwarding is yes.",
+      "why_it_matters": "Remote graphical forwarding is enabled, which widens what an intruder can reach.",
+      "what_to_do": "Set 'X11Forwarding no' unless you need it.",
+      "attack": [
+        "T1021.004"
+      ],
+      "source": "local",
+      "action": {
+        "type": "harden_ssh",
+        "setting": "X11Forwarding no"
+      },
+      "details": {
+        "x11forwarding": "yes",
+        "observed": "sshd_config (and sshd_config.d/*.conf)"
+      },
+      "reference": null,
+      "evidence_grade": "config_observed",
+      "check_id": "sshd:x11forwarding",
+      "cve": null,
+      "package_name": null,
+      "installed_version": null,
+      "fixed_version": null,
+      "data_snapshot_sha256": null,
+      "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+      "source_url": null,
+      "fix_text": "Set 'X11Forwarding no' unless you need it.",
+      "scan_time": "2026-11-27T14:41:25-05:00"
+    }
+  ],
+  "incidents": [],
+  "mitigations": [
+    {
+      "action": {
+        "type": "enable_firewall",
+        "reason": "No active firewall was detected",
+        "severity": "ACTION NEEDED"
+      },
+      "explain": "Turn on the firewall: block incoming connections by default, keep SSH open.",
+      "commands": [
+        "iptables -A INPUT -i lo -j ACCEPT",
+        "iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT",
+        "iptables -A INPUT -p tcp --dport 22 -j ACCEPT",
+        "iptables -P INPUT DROP"
+      ],
+      "backend": "iptables",
+      "status": "planned"
+    },
+    {
+      "action": {
+        "type": "close_port",
+        "port": 11434,
+        "proto": "tcp",
+        "reason": "Ollama API port 11434 is reachable from the network",
+        "severity": "ACTION NEEDED"
+      },
+      "explain": "Close port 11434/tcp to other machines.",
+      "commands": [
+        "iptables -I INPUT -p tcp --dport 11434 -j DROP"
+      ],
+      "backend": "iptables",
+      "status": "planned"
+    },
+    {
+      "action": {
+        "type": "harden_ssh",
+        "settings": [
+          "MaxAuthTries 3",
+          "X11Forwarding no"
+        ],
+        "reason": "Risky SSH settings",
+        "severity": "WARNING"
+      },
+      "explain": "Tighten SSH login settings: MaxAuthTries 3, X11Forwarding no.",
+      "commands": [
+        "write-file /etc/ssh/sshd_config.d/90-defensive-ai.conf",
+        "sshd -t"
+      ],
+      "backend": "iptables",
+      "status": "planned"
+    }
+  ],
+  "steps_log": [
+    {
+      "playbook": "local-vuln-triage",
+      "step": "scan",
+      "tool": "scan_local_system",
+      "explain": "Check open ports, service versions, SSH settings, firewall and file permissions (read-only).",
+      "result": {
+        "engine": "local",
+        "engine_message": "Built-in offline scanner.",
+        "count": 5,
+        "overall": "ACTION NEEDED"
+      },
+      "status": "done"
+    },
+    {
+      "playbook": "local-vuln-triage",
+      "step": "map",
+      "tool": "lookup_attack_pattern",
+      "explain": "Look up which known attack techniques each weak spot enables.",
+      "result": {
+        "count": 5,
+        "ids": [
+          "T1110",
+          "T1021.004",
+          "T1133",
+          "T1190",
+          "T1562.004"
+        ]
+      },
+      "status": "done"
+    },
+    {
+      "playbook": "local-vuln-triage",
+      "step": "plan",
+      "tool": "run_mitigation",
+      "explain": "Turn each weak spot into a concrete fix (dry-run unless --apply).",
+      "result": {
+        "actions": 3,
+        "by_status": {
+          "planned": 3
+        }
+      },
+      "status": "done"
+    },
+    {
+      "playbook": "local-vuln-triage",
+      "step": "report",
+      "tool": "write_report",
+      "explain": "Write the plain-language report.",
+      "result": {
+        "written": []
+      },
+      "status": "done"
+    },
+    {
+      "playbook": "port-and-service-lockdown",
+      "step": "scan-ports",
+      "tool": "scan_local_system",
+      "explain": "List services listening on the network (skipped if a scan already ran in this job).",
+      "status": "skipped",
+      "why": "condition not met: not scan"
+    },
+    {
+      "playbook": "port-and-service-lockdown",
+      "step": "lockdown",
+      "tool": "run_mitigation",
+      "explain": "Generate firewall rules that close risky ports and turn the firewall on.",
+      "result": {
+        "actions": 0,
+        "by_status": {}
+      },
+      "status": "done"
+    },
+    {
+      "playbook": "port-and-service-lockdown",
+      "step": "report",
+      "tool": "write_report",
+      "explain": "",
+      "result": {
+        "written": []
+      },
+      "status": "done"
+    }
+  ],
+  "overall": "ACTION NEEDED"
+}

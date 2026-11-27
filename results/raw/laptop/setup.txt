@@ -1,0 +1,8 @@
+ssh_image: dai-corpus:ubuntu-22.04-current (sha256:f148f7cc71f6705de805d74c98259cbfcf95d492d5e26c3a62644df832453bd7)
+ollama_image: ollama/ollama@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec
+ollama_models: 0
+network: none (ollama shares it: container:b67d1050f8e0f2740d4a6b4bfb4ec71afe72b2515cd0a5329fd6b71c004fdc22)
+published_ports: 0
+openssh_server: 1:8.9p1-3ubuntu0.18
+listening_tcp: 00000000:0016 00000000000000000000000000000000:2CAA 00000000000000000000000000000000:0016 
+scanned_at: 2026-11-27T14:41:24-05:00

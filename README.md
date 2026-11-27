@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml)
 
+<!-- BEGIN:claim -->
+**On 50 labeled (image, CVE) pairs, version-only matching raised 10/40 (25.0%, 95% CI 14.2-40.2%) false positives and distro-aware matching 2/40 (5.0%, 95% CI 1.4-16.5%), with 0 false negatives each; the 95% intervals overlap, so there is no clear difference by the preregistered rule (H5: inconclusive).** Source: [results/corpus.json](results/corpus.json).
+<!-- END:claim -->
+
 > **Portfolio thesis:** "Can a $1,200 laptop run an AI agent that is both safe and cheap?" ToolStrike attacks the
 > agent, the Skill Packager guard defends it, the Cost Ladder measures what that safety costs in joules, Defensive AI
 > secures the host it runs on.
@@ -13,7 +17,12 @@ finding carries an **evidence grade** saying how we know. One agent runs YAML pl
 into containment steps, previewed by default. It's pure Python plus PyYAML, needs no cloud or accounts, and is small
 enough for a Raspberry Pi 5 ([docs/HARDWARE_BOM.md](docs/HARDWARE_BOM.md)).
 
-## See it in one command
+![demo.sh output: CRITICAL OpenSSH on port 2222 is vulnerable to CVE-2024-6387, evidence verified_package, openssh-server 1:8.9p1-3 read with docker exec dpkg-query, Ubuntu jammy fixed it in 1:8.9p1-3ubuntu0.10](docs/demo-terminal.png)
+
+<sub>Rendered from a real run (the full scan report in the middle and the CVE-2023-48795 details are cut). The
+"other findings" are real services on the test machine, not the demo target.</sub>
+
+## Try it in one command
 
 ```bash
 git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
@@ -27,26 +36,107 @@ fix `1:8.9p1-3ubuntu0.10`. It runs it on loopback only (nobody can log in), inst
 needed, runs a read-only scan, prints the target's findings with evidence and fix, and removes the container on exit,
 even on error or Ctrl-C. It exits 0 only if CVE-2024-6387 was reported as `verified_package`.
 
-![demo.sh output: CRITICAL OpenSSH on port 2222 is vulnerable to CVE-2024-6387, evidence verified_package, openssh-server 1:8.9p1-3 read with docker exec dpkg-query, Ubuntu jammy fixed it in 1:8.9p1-3ubuntu0.10](docs/demo-terminal.png)
-
-<sub>Rendered from a real run (the full scan report in the middle and the CVE-2023-48795 details are cut). The
-"other findings" are real services on the test machine, not the demo target.</sub>
-
 **Why this one is CRITICAL:** the SSH greeting alone (`OpenSSH_8.9p1 Ubuntu-3`) would only justify WARNING
 (`banner_only`), because distros patch packages without changing that version string. Here the port belongs to a local
 container, so the scanner runs `docker exec <container> dpkg-query -W openssh-server` (read-only, local daemon only),
 gets `1:8.9p1-3`, and compares it with Debian version rules against the bundled offline Ubuntu security snapshot,
 which says jammy fixed CVE-2024-6387 in `1:8.9p1-3ubuntu0.10`. Installed is older, so the finding is
 `verified_package` at the rule's CRITICAL. An installed version at or above the fix is reported as OK
-("not affected") instead of a false alarm (tested in [`tests/test_distro_verified.py`](tests/test_distro_verified.py);
-the measured comparison on the labeled corpus is preregistered in [PREREGISTRATION.md](PREREGISTRATION.md) and runs
-next).
+("not affected") instead of a false alarm (see the corpus results below).
 
 The fix text follows the evidence too. Here `docker ps` (read-only, local daemon only) shows the port belongs to a
 container, so it says to rebuild the image instead of suggesting `apt-get`. A Debian or Ubuntu tag in the
 service's greeting gets the matching `apt-get` command. With no evidence, the advice stays generic.
 
-## Evidence grades
+## Results
+
+### Labeled corpus: distro-aware vs version-only matching (preregistered)
+
+<!-- BEGIN:corpus -->
+| Label set | Method | False positives (of not-affected) | False negatives (of affected) |
+|---|---|---|---|
+| all labels (n=50) | version-only (`scan --version-only`) | 10/40 (25.0%, 95% CI 14.2-40.2%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
+| all labels (n=50) | distro-aware (`scan`) | 2/40 (5.0%, 95% CI 1.4-16.5%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
+| all labels (n=50) | Trivy 0.76.2 (not in the H5 decision) | 0/40 (0.0%, 95% CI 0.0-8.8%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
+| tracker-only labels (n=44) | version-only (`scan --version-only`) | 10/34 (29.4%, 95% CI 16.8-46.2%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
+| tracker-only labels (n=44) | distro-aware (`scan`) | 2/34 (5.9%, 95% CI 1.6-19.1%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
+| tracker-only labels (n=44) | Trivy 0.76.2 (not in the H5 decision) | 0/34 (0.0%, 95% CI 0.0-10.2%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
+
+50 (image, CVE) pairs from 10 images (Ubuntu 20.04/22.04/24.04, Debian 11/12, each security-updated and older openssh-server) × 5 OpenSSH CVEs. Distro-aware calls: 16 `verified_package`, 4 fell back to `banner_only` (no snapshot verdict: Debian 11), 30 out of the version range (same call as version-only). Scanned 2026-11-27T14:29:51-05:00 to 2026-11-27T14:30:43-05:00 from commit `6fadeac`. Source: [results/corpus.json](results/corpus.json) (raw files in `results/raw/corpus/`).
+<!-- END:corpus -->
+
+A false positive here is a CVE reported for an image whose distro tracker says the installed package is not affected;
+a false negative is a missed CVE the tracker says affects it. Labels and their sources: [corpus/](corpus/README.md).
+
+### Laptop-like setup with an exposed Ollama
+
+Ubuntu 22.04 with security-updated OpenSSH plus a stock Ollama container (no model pulled) listening on every
+interface, as the official image does by default. Both run in one `--network none` namespace, so nothing is reachable
+from any network; the scanner reads a snapshot of their sockets, process environments and sshd config
+([scripts/laptop_scan.sh](scripts/laptop_scan.sh)).
+
+<!-- BEGIN:laptop -->
+| Severity | Finding | Evidence |
+|---|---|---|
+| ACTION NEEDED | No active firewall was detected | config_observed |
+| ACTION NEEDED | Ollama API port 11434 is reachable from the network | config_observed |
+| WARNING | SSH is reachable from the network | config_observed |
+| WARNING | SSH setting 'maxauthtries' is risky | config_observed |
+| WARNING | SSH setting 'x11forwarding' is risky | config_observed |
+
+Setup: Ubuntu 22.04, openssh-server 1:8.9p1-3ubuntu0.18, Ollama `sha256:1cabd20e1762...` with 0 models, network `none` and 0 published ports (not reachable from anywhere); the firewall finding reflects the container, which has none. Scanned 2026-11-27T14:41:24-05:00. Source: [results/laptop.json](results/laptop.json) (raw files in `results/raw/laptop/`).
+<!-- END:laptop -->
+
+### Speed and footprint
+
+<!-- BEGIN:headline -->
+`defensive-ai --no-color scan` of the whole machine with the demo target (`dai-demo-target:ubuntu-22.04-openssh-8.9p1-3`) running: **1.3 s / 1.3 s / 1.3 s** (min / median / max of 3 timed runs), **28.1 MiB** peak RSS (`/usr/bin/time -v`). Measured 2026-11-27T14:12:30-05:00 on 8 vCPU Intel(R) Xeon(R) Processor (KVM VM), 15.6 GiB RAM, Debian GNU/Linux 13 (trixie), Linux 6.12.113+ x86_64, Python 3.13.5, with 43 listening TCP sockets on the machine. Target result: `CVE-2024-6387-2222` reported as CRITICAL (verified_package, installed 1:8.9p1-3, fixed in 1:8.9p1-3ubuntu0.10); `CVE-2023-48795-2222` reported as WARNING (verified_package, installed 1:8.9p1-3, fixed in 1:8.9p1-3ubuntu0.5).
+Source: [results/timing.json](results/timing.json), [results/machine.json](results/machine.json) (raw files in `results/raw/timing/`).
+<!-- END:headline -->
+
+### Compared with other free scanners
+
+Same target, same machine, one time window. **These tools look at different things** (live service, image packages,
+host configuration), so finding counts aren't a score. Commands, data versions and caveats: [COMPARISON.md](COMPARISON.md).
+
+<!-- BEGIN:comparison -->
+| Tool | What it inspects | Internet needed | Scan time (min-max s, runs) | Peak RSS (MiB) | On the target |
+|---|---|---|---|---|---|
+| **defensive-ai** | live services (greetings) + host config | **no** | 1.47-1.65 (3) | 28.1 | CVE-2024-6387 CRITICAL (verified_package); CVE-2023-48795 WARNING (verified_package) |
+| nmap 7.95 + vulners | live service | yes (sends the CPE to vulners.com) | 0.34-0.44 (3) | 50.4 | 38 unique CVE IDs from 186 vulners entries; CVE-2024-6387 listed, CVE-2023-48795 listed |
+| nuclei 3.11.1 | live service | yes, to download templates | 472.01-472.01 (1) | 738.8 | 4 results (3 info); CVE-2024-6387 not listed, CVE-2023-48795 listed |
+| Trivy 0.76.2 | container image packages | yes, to download its vuln DB | 0.13-0.16 (3) | 128.6 | 75 unique vulnerability IDs; CVE-2024-6387 listed, CVE-2023-48795 listed |
+| Grype 0.122.1 | container image packages | yes, to download its vuln DB | 3.19-3.93 (3) | 233.9 | 126 unique vulnerability IDs; CVE-2024-6387 listed, CVE-2023-48795 listed |
+| Lynis 3.1.7 | host configuration | no | 41.89-41.89 (1) | 103.4 | 0 on the target (audits the host): 2 host warnings, 37 suggestions; CVE-2024-6387 not listed, CVE-2023-48795 not listed |
+| Snyk | - | - | - | - | not run (no account) |
+
+Target: dai-demo-target:ubuntu-22.04-openssh-8.9p1-3 (built from corpus/ubuntu-22.04-vulnerable) (openssh-server=1:8.9p1-3, greeting SSH-2.0-OpenSSH_8.9p1 Ubuntu-3) on 127.0.0.1:2222. Measured 2026-11-27T14:32:08-05:00 to 2026-11-27T14:41:01-05:00 (one window, same machine). Source: [results/comparison.json](results/comparison.json) (raw files in `results/raw/comparison-ubuntu-target/`).
+<!-- END:comparison -->
+
+<details><summary>Archive: the earlier comparison on the Alpine target (before <code>verified_package</code>)</summary>
+
+<!-- BEGIN:comparison_archive -->
+| Tool | What it inspects | Internet needed | Scan time (min-max s, runs) | Peak RSS (MiB) | On the target |
+|---|---|---|---|---|---|
+| **defensive-ai** | live services (greetings) + host config | **no** | 1.39-1.4 (3) | 27.6 | CVE-2024-6387 WARNING (banner_only) |
+| nmap 7.95 + vulners | live service | yes (sends the CPE to vulners.com) | 0.28-0.52 (3) | 50.1 | 35 unique CVE IDs from 164 vulners entries; CVE-2024-6387 listed, CVE-2023-48795 not listed |
+| nuclei 3.11.1 | live service | yes, to download templates | 472.87-472.87 (1) | 948.3 | 3 results (3 info); CVE-2024-6387 not listed, CVE-2023-48795 not listed |
+| Trivy 0.76.2 | container image packages | yes, to download its vuln DB | 0.11-0.17 (3) | 129.4 | 49 unique vulnerability IDs; CVE-2024-6387 listed, CVE-2023-48795 not listed |
+| Grype 0.122.1 | container image packages | yes, to download its vuln DB | 3.52-5.34 (3) | 225.8 | 102 unique vulnerability IDs; CVE-2024-6387 listed, CVE-2023-48795 not listed |
+| Lynis 3.1.7 | host configuration | no | 34.53-34.53 (1) | 103.6 | 0 on the target (audits the host): 2 host warnings, 37 suggestions; CVE-2024-6387 not listed, CVE-2023-48795 not listed |
+
+Target: linuxserver/openssh-server:version-9.7_p1-r3 (OpenSSH 9.7p1, Alpine 3.20.1) on 127.0.0.1:2222. Source: [results/comparison_alpine_archive.json](results/comparison_alpine_archive.json) (raw files in `results/raw/comparison/`, measured 2026-11-27 (America/New_York), see COMPARISON.md for commands and methodology; defensive-ai row from `results/raw/timing-alpine-target/`, measured 2026-11-27T13:25:02-05:00, before `verified_package` existed).
+<!-- END:comparison_archive -->
+
+</details>
+
+## How it works
+
+![Architecture: CLI, single agent, playbook engine, shared toolbox, offline scanner, VulnHunter connector, correlator and mitigation](architecture.svg)
+
+Every box and arrow is taken from the source and cites its file. Threat model: [THREAT_MODEL.md](THREAT_MODEL.md).
+
+### Evidence grades
 
 | Grade | Meaning | Today |
 |---|---|---|
@@ -61,7 +151,7 @@ The grade appears in the text report (`Evidence:` line), in `--json` (field `evi
 `data_snapshot_sha256` is the hash of the distro security snapshot a finding used (null when none was used), and
 `rules_sha256` is the hash of the bundled rules file ([schemas/README.md](schemas/README.md)).
 
-## Distro security data (offline)
+### Distro security data (offline)
 
 `verified_package` needs the distro's own security data, read from an offline snapshot; scans never use the network.
 
@@ -78,33 +168,28 @@ used for this repo's results are recorded in [`src/defensive_ai/data/LOCK.json`]
 finding's `data_snapshot_sha256` is the sha256 of the snapshot it used. Without a snapshot entry for a CVE, the finding
 stays `banner_only`.
 
-## Speed and footprint
+### One agent, playbooks, one toolbox
 
-<!-- BEGIN:headline -->
-`defensive-ai --no-color scan` of the whole machine with the demo target (`dai-demo-target:ubuntu-22.04-openssh-8.9p1-3`) running: **1.3 s / 1.3 s / 1.3 s** (min / median / max of 3 timed runs), **28.1 MiB** peak RSS (`/usr/bin/time -v`). Measured 2026-11-27T14:12:30-05:00 on 8 vCPU Intel(R) Xeon(R) Processor (KVM VM), 15.6 GiB RAM, Debian GNU/Linux 13 (trixie), Linux 6.12.113+ x86_64, Python 3.13.5, with 43 listening TCP sockets on the machine. Target result: `CVE-2024-6387-2222` reported as CRITICAL (verified_package, installed 1:8.9p1-3, fixed in 1:8.9p1-3ubuntu0.10); `CVE-2023-48795-2222` reported as WARNING (verified_package, installed 1:8.9p1-3, fixed in 1:8.9p1-3ubuntu0.5).
-Source: [results/timing.json](results/timing.json), [results/machine.json](results/machine.json) (raw files in `results/raw/timing/`).
-<!-- END:headline -->
+There is **one agent** (`agent.py`), not a swarm of bots. For each job it looks at what it knows, picks the playbook that
+fits, runs that playbook's steps with tools from the **shared toolbox**, then decides again. One working memory means no
+context is split between bots and there is no bot-to-bot handoff to go wrong.
 
-## How it compares
+| Playbook (`src/defensive_ai/playbooks/*.yaml`) | Runs when |
+|---|---|
+| `local-vuln-triage` | `scan`: VulnHunter results (if any) + built-in scanner -> ATT&CK -> fixes |
+| `multi-vector-defense` | `defend`/`simulate`: correlate alerts by attacker/target/time, score by severity + attack stages + blast radius, contain worst first |
+| `port-and-service-lockdown` | ATT&CK T1046/T1595/T1133/T1190/T1210/T1562.004 seen: close risky ports, enable firewall |
+| `credential-and-brute-force` | T1110.x/T1078/T1003/T1552.004 seen: block guessing sources, require SSH keys, lock broken-into accounts |
+| `airgap-health-check` | `status`: offline KB, rules, playbooks, scanner self-test, internet guard |
 
-Same target, same machine, measured before `verified_package` existed, on the earlier Alpine demo target
-(not the Ubuntu target above). **These tools look at different things**, so finding counts aren't a score. Full commands,
-methodology and caveats: [COMPARISON.md](COMPARISON.md).
+Toolbox (`toolbox.py`): `scan_local_system`, `lookup_attack_pattern`, `correlate_signals`, `run_mitigation`,
+`write_report`, `check_airgap_readiness`. Add your own playbooks with `DEFENSIVE_AI_PLAYBOOKS=/path/to/dir`.
 
-<!-- BEGIN:comparison -->
-| Tool | What it inspects | Internet needed | Scan time (min-max s, runs) | Peak RSS (MiB) | On the demo target |
-|---|---|---|---|---|---|
-| **defensive-ai** | live services (greetings) + host config | **no** | 1.39-1.4 (3) | 27.6 | CVE-2024-6387 WARNING (banner_only) |
-| nmap 7.95 + vulners | live service | yes (sends the CPE to vulners.com) | 0.28-0.52 (3) | 50.1 | 35 unique CVE IDs from 164 vulners entries; CVE-2024-6387 listed |
-| nuclei 3.11.1 | live service | yes, to download templates | 472.87-472.87 (1) | 948.3 | 3 results (3 info); CVE-2024-6387 not listed |
-| Trivy 0.76.2 | container image packages | yes, to download its vuln DB | 0.11-0.17 (3) | 129.4 | 49 unique vulnerability IDs; CVE-2024-6387 listed |
-| Grype 0.122.1 | container image packages | yes, to download its vuln DB | 3.52-5.34 (3) | 225.8 | 102 unique vulnerability IDs; CVE-2024-6387 listed |
-| Lynis 3.1.7 | host configuration | no | 34.53-34.53 (1) | 103.6 | 0 on the target (audits the host): 2 host warnings, 37 suggestions; CVE-2024-6387 not listed |
+**VulnHunter:** Capital One's VulnHunter (https://github.com/capitalone/VulnHunter) is a source-code scanner that needs
+paid frontier-model access, so the box imports its results (or talks to an on-site bridge) and otherwise falls back to
+the free built-in scanner. See [docs/VULNHUNTER_BRIDGE.md](docs/VULNHUNTER_BRIDGE.md).
 
-Target: linuxserver/openssh-server:version-9.7_p1-r3 (OpenSSH 9.7p1, Alpine 3.20.1) on 127.0.0.1:2222. Source: [results/comparison.json](results/comparison.json) (raw files in `results/raw/comparison/`, measured 2026-11-27 (America/New_York), see COMPARISON.md for commands and methodology; defensive-ai row from `results/raw/timing-alpine-target/`, measured 2026-11-27T13:25:02-05:00, before `verified_package` existed). This target is Alpine, which defensive-ai has no distro data for, so its result there stays `banner_only`.
-<!-- END:comparison -->
-
-## Rules
+### Rules
 
 <!-- BEGIN:rules -->
 Generated from [`src/defensive_ai/data/local_vulns.json`](src/defensive_ai/data/local_vulns.json) (ruleset `2026.11.27d`) and `src/defensive_ai/ai_infra.py` by `scripts/render_readme.py`.
@@ -161,25 +246,7 @@ Range notes:
 - CVE-2025-26466: NVD lists exactly openssh 9.5p1 through 9.9p1 (9.6, 9.7, 9.8, 9.9 with and without p1); 9.9p2 is the fixed release. Range: 9.5p1 ≤ v < 9.9p2.
 <!-- END:rules -->
 
-## Why this is different
-
-- **Fully offline.** All knowledge ships in the package: MITRE ATT&CK-mapped patterns, vulnerability and
-  misconfiguration rules, and playbooks. An internet guard blocks outbound connections while the agent runs.
-- **Small footprint.** One dependency (PyYAML); timing and memory above. It fits a Pi or an old mini PC that stays on.
-- **Evidence-graded, plain-language findings with suggested fixes.** Every finding says what was found, how we
-  know it, why it matters to a non-expert, and what to do.
-- **Checks AI infrastructure** that general host scanners ignore: an Ollama API reachable from the network, and the
-  Docker API without TLS.
-- **Playbook-driven response.** One agent picks YAML playbooks, links related alerts into one incident, and
-  plans containment such as firewall blocks, closing ports and staged SSH hardening. Everything is a preview
-  until you pass `--apply`.
-
-**What it doesn't do:** Trivy and Grype already do distro-aware vulnerability matching for container images and
-filesystems and find far more CVEs; Lynis audits host configuration; nmap+vulners matches network banners but needs
-internet for the CVE lookup. defensive-ai scans the live host offline, grades its evidence, and explains itself. Its
-bundled ruleset is small (see Rules). Use it alongside those tools, not instead of them.
-
-## Before / after examples
+### Before / after examples
 
 [examples/before-after/](examples/before-after/) has reproducible Docker cases (`./run-all.sh`), each showing
 plain-English output before and after a fix:
@@ -193,13 +260,7 @@ plain-English output before and after a fix:
 
 A "missing firewall" case was left out because it can't be shown honestly inside a container (see that README).
 
-## Architecture
-
-![Architecture: CLI, single agent, playbook engine, shared toolbox, offline scanner, VulnHunter connector, correlator and mitigation](architecture.svg)
-
-Every box and arrow is taken from the source and cites its file. Threat model: [THREAT_MODEL.md](THREAT_MODEL.md).
-
-## Install and everyday commands
+### Install and everyday commands
 
 ```bash
 git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
@@ -232,27 +293,8 @@ What we're doing to protect you
 - Lock the account 'backup' and end its sessions.          Status: ACTION NEEDED: a person must do this
 ```
 
-## How it works: one agent, playbooks, one toolbox
+### Layout
 
-There is **one agent** (`agent.py`), not a swarm of bots. For each job it looks at what it knows, picks the playbook that
-fits, runs that playbook's steps with tools from the **shared toolbox**, then decides again. One working memory means no
-context is split between bots and there is no bot-to-bot handoff to go wrong.
-
-| Playbook (`src/defensive_ai/playbooks/*.yaml`) | Runs when |
-|---|---|
-| `local-vuln-triage` | `scan`: VulnHunter results (if any) + built-in scanner -> ATT&CK -> fixes |
-| `multi-vector-defense` | `defend`/`simulate`: correlate alerts by attacker/target/time, score by severity + attack stages + blast radius, contain worst first |
-| `port-and-service-lockdown` | ATT&CK T1046/T1595/T1133/T1190/T1210/T1562.004 seen: close risky ports, enable firewall |
-| `credential-and-brute-force` | T1110.x/T1078/T1003/T1552.004 seen: block guessing sources, require SSH keys, lock broken-into accounts |
-| `airgap-health-check` | `status`: offline KB, rules, playbooks, scanner self-test, internet guard |
-
-Toolbox (`toolbox.py`): `scan_local_system`, `lookup_attack_pattern`, `correlate_signals`, `run_mitigation`,
-`write_report`, `check_airgap_readiness`. Add your own playbooks with `DEFENSIVE_AI_PLAYBOOKS=/path/to/dir`.
-
-**VulnHunter:** Capital One's VulnHunter (https://github.com/capitalone/VulnHunter) is a source-code scanner that needs
-paid frontier-model access, so the box imports its results (or talks to an on-site bridge) and otherwise falls back to
-the free built-in scanner. See [docs/VULNHUNTER_BRIDGE.md](docs/VULNHUNTER_BRIDGE.md).
-## Layout
 ```
 pyproject.toml            console script: defensive-ai
 src/defensive_ai/
@@ -275,13 +317,71 @@ demo.sh                   one-command catch demo (Linux + Docker)
 architecture.svg          architecture diagram, from the source
 schemas/findings-v2.json  JSON Schema for --json output
 results/                  measured results (*.json) + raw files; `make results` renders README numbers
-scripts/                  build_results.py, render_readme.py
+scripts/                  build_results.py, render_readme.py, corpus_scan.sh, compare_tools.sh, laptop_scan.sh
+corpus/                   labeled corpus: 10 Dockerfiles, versions.json, ground_truth.json
+PREREGISTRATION.md        preregistered hypothesis H5, metrics, decision rule, addenda
 COMPARISON.md             measured comparison vs free open-source scanners
 THREAT_MODEL.md           assets, attack surfaces, residual risks
 docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUNTER_BRIDGE.md, demo-terminal.png
 ```
 
-## Scope and limits
+## Prior art and what is different
+
+Distro-aware matching is not new: [Trivy](https://github.com/aquasecurity/trivy) and
+[Grype](https://github.com/anchore/grype) do it for container images and filesystems,
+[Vuls](https://github.com/future-architect/vuls) does it for hosts with OVAL/tracker data, and
+[OpenVAS](https://github.com/greenbone/openvas-scanner) runs authenticated package checks.
+[nmap](https://nmap.org/) with the [vulners](https://github.com/vulnersCom/nmap-vulners) script and
+[nuclei](https://github.com/projectdiscovery/nuclei) check live services; [Lynis](https://github.com/CISOfy/lynis) audits
+host configuration. Snyk was not run (no account).
+
+- **Fully offline.** All knowledge ships in the package: MITRE ATT&CK-mapped patterns, vulnerability and
+  misconfiguration rules, and playbooks. An internet guard blocks outbound connections while the agent runs.
+- **Small footprint.** One dependency (PyYAML); timing and memory above. It fits a Pi or an old mini PC that stays on.
+- **Evidence-graded, plain-language findings with suggested fixes.** Every finding says what was found, how we
+  know it, why it matters to a non-expert, and what to do.
+- **Checks AI infrastructure** that general host scanners ignore: an Ollama API reachable from the network, and the
+  Docker API without TLS.
+- **Playbook-driven response.** One agent picks YAML playbooks, links related alerts into one incident, and
+  plans containment such as firewall blocks, closing ports and staged SSH hardening. Everything is a preview
+  until you pass `--apply`.
+
+**What it doesn't do:** Trivy and Grype already do distro-aware vulnerability matching for container images and
+filesystems and find far more CVEs; Lynis audits host configuration; nmap+vulners matches network banners but needs
+internet for the CVE lookup. defensive-ai scans the live host offline, grades its evidence, and explains itself. Its
+bundled ruleset is small (see Rules). Use it alongside those tools, not instead of them.
+
+## Pre-registered hypotheses and outcomes
+
+[PREREGISTRATION.md](PREREGISTRATION.md) (commit `7a021f3`, before any corpus scan; addenda appended before the scan):
+
+> **H5:** on the labeled corpus, distro-aware matching has fewer false positives than version-only matching, with
+> non-overlapping 95% intervals, and no more false negatives. Report regardless, including Trivy's numbers.
+
+<!-- BEGIN:h5 -->
+| Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | H5 holds on this set? |
+|---|---|---|---|
+| all labels (n=50) | no (A 14.2-40.2%, B 1.4-16.5%) | yes (0 vs 0) | no |
+| tracker-only labels (n=44) | no (A 16.8-46.2%, B 1.6-19.1%) | yes (0 vs 0) | no |
+
+**Outcome: H5 inconclusive** (rule: supported only if it holds on both label sets, otherwise inconclusive (PREREGISTRATION.md addenda)). Preregistration commit `7a021f3`. Source: [results/corpus.json](results/corpus.json).
+<!-- END:h5 -->
+
+**Deviations and disclosures**
+- The demo image is the corpus image `ubuntu-22.04-vulnerable`. `demo.sh` (distro-aware) ran on it before the
+  preregistration commit while building the demo, and again afterwards for the demo screenshot and timing. No other
+  corpus image was scanned before the preregistered run.
+- Debian 11: the Debian tracker JSON (2026-11-27) has no bullseye rows, so the distro-aware method had no verdict for the
+  Debian 11 images and used its `banner_only` result there (disclosed in the preregistration before scanning). Both of
+  its false positives are on `debian-11-current`.
+- Erratum (appended to the preregistration): the CVE-2023-48795 reason overstated it for noble, whose release
+  pocket already has the fix.
+- The decision-rule wording was clarified before the scan ("inconclusive" unless H5 holds on both label sets).
+- `corpus/ground_truth.json` gained `tracker_json_sha256` / `tracker_json_field` on 4 labels after the preregistration
+  pinned its sha256. Labels, label sources and versions are identical (checked in `results/raw/corpus/preflight.txt`).
+
+## Limitations
+
 This project is the offline host-defense CLI. Defense against prompt injection and unsafe tool calls in AI agents is a
 separate companion project. Version-based CVE matches are graded `banner_only` (capped at WARNING) because distros backport
 fixes. They become `verified_package` only when the installed package can be read (today: a local Debian/Ubuntu
@@ -289,6 +389,25 @@ container via `docker exec ... dpkg-query`) and the offline distro snapshot has 
 Host packages, Alpine/RPM images and Debian 11 (no rows in the current Debian tracker data) stay `banner_only`. The scanner inspects the machine it runs on (or a folder given with `--root`). Network-wide sensing
 (Suricata/Zeek on a mirrored port) feeds `defend` as signals (see [docs/ROADMAP.md](docs/ROADMAP.md)). Defensive use
 only. Licensed Apache-2.0.
+
+- The corpus is small (10 affected labels), so false-negative intervals are wide, and it covers one package (OpenSSH)
+  on Debian/Ubuntu containers only.
+- The laptop-like result comes from a snapshot of containers, not a physical laptop; its firewall finding reflects the
+  container, which has none.
+- The comparison target is one image; Trivy's and Grype's caches were warm (the same image had been analysed before).
+
+## Reproduce
+
+```bash
+make reproduce       # rebuild results/*.json from the raw files and re-render every README number
+make check-results   # what CI runs: fail if results or README differ from the raw files
+```
+
+Re-measure (needs Linux + Docker): `scripts/corpus_scan.sh` (corpus, per the preregistration Procedure),
+`scripts/compare_tools.sh` (comparison), `scripts/laptop_scan.sh` (laptop-like setup), `demo.sh` (demo). Versions of
+the tools and data used are recorded next to the raw files (`results/raw/corpus/preflight.txt`,
+`results/raw/corpus/trivy_version.txt`, `results/raw/comparison-ubuntu-target/data_versions.txt`,
+`src/defensive_ai/data/LOCK.json`); the hardware is in [results/machine.json](results/machine.json).
 
 ## Related projects
 
