@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="2260" viewBox="0 0 1680 2260" role="img">
+  <title>defensive-ai architecture</title>
+  <desc>Layered architecture of the defensive-ai CLI (v0.1.0): command entry, airgap_guard-wrapped DefensiveAgent, playbook engine and bundled YAML playbooks, shared toolbox TOOLS, built-in scanner, optional VulnHunterConnector modes (results-dir, bridge-url, command, unavailable fallback), correlate.py, mitigate.py, offline data files, and reports. There is no separate simulator module: cli.cmd_simulate() plus agent.simulated_signals() plus DefensiveAgent.run("simulate").</desc>
+  <rect width="100%" height="100%" fill="#f7f8fa"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.4 L 10 5 L 0 8.6 Z" fill="#4b5563"/>
+    </marker>
+    <marker id="arrow-dash" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1.4 L 10 5 L 0 8.6 Z" fill="#6b21a8"/>
+    </marker>
+  </defs>
+  <text x="32.0" y="36.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" font-style="normal" fill="#111827" text-anchor="start">defensive-ai architecture  ·  v0.1.0</text>
+  <text x="32.0" y="58.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Single-agent, air-gapped host-defense CLI. Every box and arrow is taken from source (src/defensive_ai, playbooks/*.yaml, data/, pyproject.toml).</text>
+  <rect x="32.0" y="70.0" width="1616.0" height="44.0" rx="6" fill="#fff7ed" stroke="#c2410c" stroke-width="1.2"/>
+  <text x="46.0" y="88.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#9a3412" text-anchor="start">Simulate is not a separate module.  cli.cmd_simulate() calls agent.simulated_signals(), then DefensiveAgent(apply=False).run("simulate", …).</text>
+  <text x="46.0" y="106.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#9a3412" text-anchor="start">Job "simulate" triggers playbooks multi-vector-defense and credential-and-brute-force.  Details are in the callout in layer 2.</text>
+  <rect x="24.0" y="126.0" width="1632.0" height="208.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.15"/>
+  <text x="40.0" y="146.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4b5563" text-anchor="start">1   Command-line entry</text>
+  <rect x="40.0" y="154.0" width="280.0" height="164.0" rx="8" fill="#eef3f8" stroke="#1e3a5f" stroke-width="1.7"/>
+  <rect x="41.2" y="155.2" width="277.6" height="5.0" rx="2" fill="#1e3a5f" stroke="#1e3a5f" stroke-width="0"/>
+  <text x="54.0" y="178.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#1e3a5f" text-anchor="start">CLI</text>
+  <text x="54.0" y="194.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">cli.py</text>
+  <text x="54.0" y="209.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">defensive_ai.cli:main</text>
+  <text x="54.0" y="224.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">pyproject.toml script:</text>
+  <text x="54.0" y="240.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  defensive-ai = cli:main</text>
+  <text x="54.0" y="255.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">__main__.py → main()</text>
+  <text x="54.0" y="271.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">flags: --apply  --no-color</text>
+  <text x="54.0" y="286.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">       --no-airgap-guard  --fail-on</text>
+  <text x="54.0" y="302.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">reports: --report / --json / --sarif</text>
+  <rect x="336.0" y="154.0" width="250.0" height="164.0" rx="8" fill="#eef3f8" stroke="#1e3a5f" stroke-width="1.7"/>
+  <rect x="337.2" y="155.2" width="247.6" height="5.0" rx="2" fill="#1e3a5f" stroke="#1e3a5f" stroke-width="0"/>
+  <text x="350.0" y="178.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#1e3a5f" text-anchor="start">scan</text>
+  <text x="350.0" y="194.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">cli.py</text>
+  <text x="350.0" y="209.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cmd_scan()</text>
+  <text x="350.0" y="229.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ DefensiveAgent.scan()</text>
+  <rect x="598.0" y="154.0" width="250.0" height="164.0" rx="8" fill="#eef3f8" stroke="#1e3a5f" stroke-width="1.7"/>
+  <rect x="599.2" y="155.2" width="247.6" height="5.0" rx="2" fill="#1e3a5f" stroke="#1e3a5f" stroke-width="0"/>
+  <text x="612.0" y="178.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#1e3a5f" text-anchor="start">defend</text>
+  <text x="612.0" y="194.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">cli.py</text>
+  <text x="612.0" y="209.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cmd_defend()</text>
+  <text x="612.0" y="229.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ DefensiveAgent.defend()</text>
+  <rect x="860.0" y="154.0" width="250.0" height="164.0" rx="8" fill="#eef3f8" stroke="#1e3a5f" stroke-width="1.7"/>
+  <rect x="861.2" y="155.2" width="247.6" height="5.0" rx="2" fill="#1e3a5f" stroke="#1e3a5f" stroke-width="0"/>
+  <text x="874.0" y="178.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#1e3a5f" text-anchor="start">simulate</text>
+  <text x="874.0" y="194.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">cli.py</text>
+  <text x="874.0" y="209.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cmd_simulate()</text>
+  <text x="874.0" y="229.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ run("simulate")</text>
+  <rect x="1122.0" y="154.0" width="250.0" height="164.0" rx="8" fill="#eef0fa" stroke="#3730a3" stroke-width="1.7"/>
+  <rect x="1123.2" y="155.2" width="247.6" height="5.0" rx="2" fill="#3730a3" stroke="#3730a3" stroke-width="0"/>
+  <text x="1136.0" y="178.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#3730a3" text-anchor="start">playbooks</text>
+  <text x="1136.0" y="194.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">cli.py</text>
+  <text x="1136.0" y="209.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cmd_playbooks()</text>
+  <text x="1136.0" y="229.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">does not use the agent</text>
+  <rect x="1384.0" y="154.0" width="250.0" height="164.0" rx="8" fill="#eef3f8" stroke="#1e3a5f" stroke-width="1.7"/>
+  <rect x="1385.2" y="155.2" width="247.6" height="5.0" rx="2" fill="#1e3a5f" stroke="#1e3a5f" stroke-width="0"/>
+  <text x="1398.0" y="178.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#1e3a5f" text-anchor="start">status</text>
+  <text x="1398.0" y="194.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">cli.py</text>
+  <text x="1398.0" y="209.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cmd_status()</text>
+  <text x="1398.0" y="229.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ DefensiveAgent.status()</text>
+  <rect x="24.0" y="358.0" width="1632.0" height="250.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.15"/>
+  <text x="40.0" y="378.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4b5563" text-anchor="start">2   Single defensive agent</text>
+  <rect x="40.0" y="386.0" width="1600.0" height="206.0" rx="12" fill="#fdf2f4" stroke="#9f1239" stroke-width="2" stroke-dasharray="6 3.5"/>
+  <text x="56.0" y="408.0" font-family="DejaVu Sans Mono, Liberation Mono, Consolas, monospace" font-size="12.5" font-weight="700" font-style="normal" fill="#9f1239" text-anchor="start">with common.airgap_guard(self.airgap):     # disabled only by --no-airgap-guard</text>
+  <rect x="56.0" y="420.0" width="1008.0" height="158.0" rx="8" fill="#e7f4f2" stroke="#0f4c5c" stroke-width="1.7"/>
+  <rect x="57.2" y="421.2" width="1005.6" height="5.0" rx="2" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="0"/>
+  <text x="70.0" y="444.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#0f4c5c" text-anchor="start">DefensiveAgent</text>
+  <text x="70.0" y="460.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">agent.py</text>
+  <text x="70.0" y="475.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">One working memory (ctx). Never spawns other agents or hands work to other bots.</text>
+  <text x="70.0" y="491.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">run(job):  new_context() → loop max_rounds=6: select_next(ctx, job) → execute(pb, ctx) → write_report(ctx)</text>
+  <text x="70.0" y="508.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">select_next() takes the unused playbook with the lowest priority whose triggers.jobs contain the job</text>
+  <text x="70.0" y="525.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">and whose triggers.techniques match known ATT&CK ids (an empty list matches every such job).</text>
+  <text x="70.0" y="542.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">wrappers:  scan() → run("scan")    defend() → run("defend")    status() → run("status")</text>
+  <rect x="1080.0" y="420.0" width="544.0" height="158.0" rx="8" fill="#fafaf9" stroke="#57534e" stroke-width="1.7"/>
+  <rect x="1081.2" y="421.2" width="541.6" height="5.0" rx="2" fill="#57534e" stroke="#57534e" stroke-width="0"/>
+  <text x="1094.0" y="444.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13.5" font-weight="700" font-style="normal" fill="#57534e" text-anchor="start">How simulate actually runs</text>
+  <text x="1094.0" y="460.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">implemented in cli.py + agent.py</text>
+  <text x="1094.0" y="475.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cli.cmd_simulate()  (cli.py:178–184)</text>
+  <text x="1094.0" y="491.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  1. signals = simulated_signals()     # agent.py:82–102, RFC 5737 IPs</text>
+  <text x="1094.0" y="507.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  2. DefensiveAgent(apply=False, airgap=…)</text>
+  <text x="1094.0" y="523.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">     .run("simulate", signals=signals, …)</text>
+  <text x="1094.0" y="539.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  3. prints the defend-style report; returns 0</text>
+  <text x="1094.0" y="555.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">No simulator.py (or other simulate module) exists.</text>
+  <rect x="24.0" y="632.0" width="1632.0" height="250.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.15"/>
+  <text x="40.0" y="652.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4b5563" text-anchor="start">3   Playbook engine</text>
+  <rect x="40.0" y="662.0" width="340.0" height="202.0" rx="8" fill="#eef0fa" stroke="#3730a3" stroke-width="1.7"/>
+  <rect x="41.2" y="663.2" width="337.6" height="5.0" rx="2" fill="#3730a3" stroke="#3730a3" stroke-width="0"/>
+  <text x="54.0" y="686.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#3730a3" text-anchor="start">Playbook engine</text>
+  <text x="54.0" y="702.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">playbooks.py</text>
+  <text x="54.0" y="717.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">load_playbooks()  /  validate()</text>
+  <text x="54.0" y="733.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">execute()  /  condition_true()</text>
+  <text x="54.0" y="750.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">_template()  for ${path} args</text>
+  <text x="54.0" y="766.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Reads *.yaml from PLAYBOOK_DIR</text>
+  <text x="54.0" y="783.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">and optional extra directory</text>
+  <text x="54.0" y="799.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  DEFENSIVE_AI_PLAYBOOKS</text>
+  <text x="54.0" y="816.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">execute() → TOOLS[step['tool']]</text>
+  <rect x="396.0" y="662.0" width="230.0" height="202.0" rx="8" fill="#f4f3fc" stroke="#4338ca" stroke-width="1.7"/>
+  <rect x="397.2" y="663.2" width="227.6" height="5.0" rx="2" fill="#4338ca" stroke="#4338ca" stroke-width="0"/>
+  <text x="410.0" y="686.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4338ca" text-anchor="start">local-vuln-triage</text>
+  <text x="410.0" y="702.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">playbooks/*.yaml</text>
+  <text x="410.0" y="717.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">priority 10</text>
+  <text x="410.0" y="732.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">jobs: scan</text>
+  <text x="410.0" y="747.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tools:</text>
+  <text x="410.0" y="762.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  scan_local_system</text>
+  <text x="410.0" y="777.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  lookup_attack_pattern</text>
+  <text x="410.0" y="793.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  run_mitigation</text>
+  <text x="410.0" y="808.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  write_report</text>
+  <rect x="636.0" y="662.0" width="230.0" height="202.0" rx="8" fill="#f4f3fc" stroke="#4338ca" stroke-width="1.7"/>
+  <rect x="637.2" y="663.2" width="227.6" height="5.0" rx="2" fill="#4338ca" stroke="#4338ca" stroke-width="0"/>
+  <text x="650.0" y="686.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4338ca" text-anchor="start">multi-vector-defense</text>
+  <text x="650.0" y="702.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">playbooks/*.yaml</text>
+  <text x="650.0" y="717.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">priority 5</text>
+  <text x="650.0" y="732.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">jobs: defend, simulate</text>
+  <text x="650.0" y="747.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tools:</text>
+  <text x="650.0" y="762.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  correlate_signals</text>
+  <text x="650.0" y="777.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  lookup_attack_pattern</text>
+  <text x="650.0" y="793.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  run_mitigation</text>
+  <text x="650.0" y="808.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  write_report</text>
+  <rect x="876.0" y="662.0" width="230.0" height="202.0" rx="8" fill="#f4f3fc" stroke="#4338ca" stroke-width="1.7"/>
+  <rect x="877.2" y="663.2" width="227.6" height="5.0" rx="2" fill="#4338ca" stroke="#4338ca" stroke-width="0"/>
+  <text x="890.0" y="686.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="700" font-style="normal" fill="#4338ca" text-anchor="start">port-and-service-lockdown</text>
+  <text x="890.0" y="702.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">playbooks/*.yaml</text>
+  <text x="890.0" y="717.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">priority 20</text>
+  <text x="890.0" y="732.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">jobs: scan, lockdown, defend</text>
+  <text x="890.0" y="747.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tools:</text>
+  <text x="890.0" y="762.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  scan_local_system</text>
+  <text x="890.0" y="777.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  run_mitigation</text>
+  <text x="890.0" y="793.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  write_report</text>
+  <rect x="1116.0" y="662.0" width="230.0" height="202.0" rx="8" fill="#f4f3fc" stroke="#4338ca" stroke-width="1.7"/>
+  <rect x="1117.2" y="663.2" width="227.6" height="5.0" rx="2" fill="#4338ca" stroke="#4338ca" stroke-width="0"/>
+  <text x="1130.0" y="686.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="700" font-style="normal" fill="#4338ca" text-anchor="start">credential-and-brute-force</text>
+  <text x="1130.0" y="702.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">playbooks/*.yaml</text>
+  <text x="1130.0" y="717.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">priority 15</text>
+  <text x="1130.0" y="732.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">jobs: defend, simulate,</text>
+  <text x="1130.0" y="747.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">         bruteforce</text>
+  <text x="1130.0" y="762.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tools:</text>
+  <text x="1130.0" y="777.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  correlate_signals</text>
+  <text x="1130.0" y="793.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  lookup_attack_pattern</text>
+  <text x="1130.0" y="808.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  run_mitigation, write_report</text>
+  <rect x="1356.0" y="662.0" width="230.0" height="202.0" rx="8" fill="#f4f3fc" stroke="#4338ca" stroke-width="1.7"/>
+  <rect x="1357.2" y="663.2" width="227.6" height="5.0" rx="2" fill="#4338ca" stroke="#4338ca" stroke-width="0"/>
+  <text x="1370.0" y="686.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4338ca" text-anchor="start">airgap-health-check</text>
+  <text x="1370.0" y="702.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">playbooks/*.yaml</text>
+  <text x="1370.0" y="717.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">priority 90</text>
+  <text x="1370.0" y="732.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">jobs: status, airgap</text>
+  <text x="1370.0" y="747.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tools:</text>
+  <text x="1370.0" y="762.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  check_airgap_readiness</text>
+  <text x="1370.0" y="777.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  write_report</text>
+  <rect x="24.0" y="906.0" width="1632.0" height="168.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.15"/>
+  <text x="40.0" y="926.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4b5563" text-anchor="start">4   Shared toolbox</text>
+  <rect x="40.0" y="934.0" width="248.0" height="122.0" rx="8" fill="#fbf6ea" stroke="#854d0e" stroke-width="1.7"/>
+  <rect x="41.2" y="935.2" width="245.6" height="5.0" rx="2" fill="#854d0e" stroke="#854d0e" stroke-width="0"/>
+  <text x="54.0" y="958.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" font-weight="700" font-style="normal" fill="#854d0e" text-anchor="start">scan_local_system</text>
+  <text x="54.0" y="974.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.py  TOOLS</text>
+  <text x="54.0" y="989.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ scanner.scan()</text>
+  <text x="54.0" y="1006.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tool(ctx, **args) → dict</text>
+  <rect x="302.0" y="934.0" width="248.0" height="122.0" rx="8" fill="#fbf6ea" stroke="#854d0e" stroke-width="1.7"/>
+  <rect x="303.2" y="935.2" width="245.6" height="5.0" rx="2" fill="#854d0e" stroke="#854d0e" stroke-width="0"/>
+  <text x="316.0" y="958.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="700" font-style="normal" fill="#854d0e" text-anchor="start">lookup_attack_pattern</text>
+  <text x="316.0" y="974.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.py  TOOLS</text>
+  <text x="316.0" y="989.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ attack_kb()</text>
+  <text x="316.0" y="1006.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tool(ctx, **args) → dict</text>
+  <rect x="564.0" y="934.0" width="248.0" height="122.0" rx="8" fill="#fbf6ea" stroke="#854d0e" stroke-width="1.7"/>
+  <rect x="565.2" y="935.2" width="245.6" height="5.0" rx="2" fill="#854d0e" stroke="#854d0e" stroke-width="0"/>
+  <text x="578.0" y="958.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" font-weight="700" font-style="normal" fill="#854d0e" text-anchor="start">correlate_signals</text>
+  <text x="578.0" y="974.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.py  TOOLS</text>
+  <text x="578.0" y="989.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ correlate()</text>
+  <text x="578.0" y="1006.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tool(ctx, **args) → dict</text>
+  <rect x="826.0" y="934.0" width="248.0" height="122.0" rx="8" fill="#fbf6ea" stroke="#854d0e" stroke-width="1.7"/>
+  <rect x="827.2" y="935.2" width="245.6" height="5.0" rx="2" fill="#854d0e" stroke="#854d0e" stroke-width="0"/>
+  <text x="840.0" y="958.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" font-weight="700" font-style="normal" fill="#854d0e" text-anchor="start">run_mitigation</text>
+  <text x="840.0" y="974.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.py  TOOLS</text>
+  <text x="840.0" y="989.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ run_actions()</text>
+  <text x="840.0" y="1006.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tool(ctx, **args) → dict</text>
+  <rect x="1088.0" y="934.0" width="248.0" height="122.0" rx="8" fill="#fbf6ea" stroke="#854d0e" stroke-width="1.7"/>
+  <rect x="1089.2" y="935.2" width="245.6" height="5.0" rx="2" fill="#854d0e" stroke="#854d0e" stroke-width="0"/>
+  <text x="1102.0" y="958.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" font-weight="700" font-style="normal" fill="#854d0e" text-anchor="start">write_report</text>
+  <text x="1102.0" y="974.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.py  TOOLS</text>
+  <text x="1102.0" y="989.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ Markdown / JSON / SARIF</text>
+  <text x="1102.0" y="1006.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tool(ctx, **args) → dict</text>
+  <rect x="1350.0" y="934.0" width="248.0" height="122.0" rx="8" fill="#fbf6ea" stroke="#854d0e" stroke-width="1.7"/>
+  <rect x="1351.2" y="935.2" width="245.6" height="5.0" rx="2" fill="#854d0e" stroke="#854d0e" stroke-width="0"/>
+  <text x="1364.0" y="958.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="700" font-style="normal" fill="#854d0e" text-anchor="start">check_airgap_readiness</text>
+  <text x="1364.0" y="974.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.py  TOOLS</text>
+  <text x="1364.0" y="989.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ ctx["airgap"]</text>
+  <text x="1364.0" y="1006.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tool(ctx, **args) → dict</text>
+  <rect x="24.0" y="1168.0" width="1632.0" height="688.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.15"/>
+  <text x="40.0" y="1188.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4b5563" text-anchor="start">5   Modules and integrations</text>
+  <rect x="40.0" y="1198.0" width="480.0" height="292.0" rx="8" fill="#e8f6ec" stroke="#14532d" stroke-width="1.7"/>
+  <rect x="41.2" y="1199.2" width="477.6" height="5.0" rx="2" fill="#14532d" stroke="#14532d" stroke-width="0"/>
+  <text x="54.0" y="1222.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#14532d" text-anchor="start">Built-in offline scanner</text>
+  <text x="54.0" y="1238.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">scanner.py   def scan()   class ScanResult</text>
+  <text x="54.0" y="1253.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">scan() always runs local checks:</text>
+  <text x="54.0" y="1270.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  read_proc_listeners()  or, if /proc/net/tcp is</text>
+  <text x="54.0" y="1287.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">    missing, read_netstat_listeners()</text>
+  <text x="54.0" y="1304.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  check_ports()      check_banners(grab_banner)</text>
+  <text x="54.0" y="1321.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  check_sshd()       check_firewall()</text>
+  <text x="54.0" y="1338.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  check_permissions()    check_components()</text>
+  <text x="54.0" y="1355.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Rules come from local_vulns.json.</text>
+  <text x="54.0" y="1372.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">engine is "local", or "vulnhunter+local"</text>
+  <text x="54.0" y="1389.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">when the connector returns findings.</text>
+  <text x="54.0" y="1406.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Read-only: scan() changes nothing.</text>
+  <rect x="568.0" y="1198.0" width="480.0" height="292.0" rx="8" fill="#f6f0fb" stroke="#6b21a8" stroke-width="1.7" stroke-dasharray="6 3.5"/>
+  <rect x="569.2" y="1199.2" width="477.6" height="5.0" rx="2" fill="#6b21a8" stroke="#6b21a8" stroke-width="0"/>
+  <text x="582.0" y="1222.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.5" font-weight="700" font-style="normal" fill="#6b21a8" text-anchor="start">VulnHunterConnector  (optional)</text>
+  <text x="582.0" y="1238.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">scanner.py   not a runtime dependency</text>
+  <text x="582.0" y="1253.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">VulnHunterStatus.mode — first match in run():</text>
+  <text x="582.0" y="1269.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">1. results-dir   VULNHUNTER_RESULTS_DIR, or</text>
+  <text x="582.0" y="1286.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">   --vulnhunter-results, or auto-import of</text>
+  <text x="582.0" y="1303.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">   *_VULNHUNT_RESULTS_* under --target</text>
+  <text x="582.0" y="1320.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">   via parse_vulnhunt_readme(README.md)</text>
+  <text x="582.0" y="1337.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">2. bridge-url    VULNHUNTER_URL   POST /scan</text>
+  <text x="582.0" y="1353.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">   host must be local unless allow_remote</text>
+  <text x="582.0" y="1370.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">3. command       VULNHUNTER_CMD + [target]</text>
+  <text x="582.0" y="1387.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">   JSON {"findings": [...]} on stdout</text>
+  <text x="582.0" y="1404.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">4. unavailable   fall back to built-in scanner</text>
+  <text x="582.0" y="1421.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">--no-vulnhunter skips the connector.</text>
+  <rect x="1096.0" y="1198.0" width="480.0" height="292.0" rx="8" fill="#eef3fb" stroke="#1e40af" stroke-width="1.7"/>
+  <rect x="1097.2" y="1199.2" width="477.6" height="5.0" rx="2" fill="#1e40af" stroke="#1e40af" stroke-width="0"/>
+  <text x="1110.0" y="1222.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#1e40af" text-anchor="start">Signal correlation</text>
+  <text x="1110.0" y="1238.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">correlate.py</text>
+  <text x="1110.0" y="1253.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">correlate(signals, window_minutes=30)</text>
+  <text x="1110.0" y="1269.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Union-find on shared src/target inside the</text>
+  <text x="1110.0" y="1286.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">window; ranks incidents INC-001… by tactics,</text>
+  <text x="1110.0" y="1303.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">success indicators, and blast radius.</text>
+  <text x="1110.0" y="1320.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">techniques_for_signal() reads attack_kb.</text>
+  <text x="1110.0" y="1337.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start"></text>
+  <text x="1110.0" y="1353.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">signals_from_auth_log()  (sshd lines):</text>
+  <text x="1110.0" y="1370.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  Failed / Invalid → ssh_failed_login</text>
+  <text x="1110.0" y="1387.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">                     or password_spray</text>
+  <text x="1110.0" y="1404.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  Accepted after failures →</text>
+  <text x="1110.0" y="1421.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">                     login_success_after_failures</text>
+  <rect x="40.0" y="1558.0" width="480.0" height="268.0" rx="8" fill="#fdf4ef" stroke="#9a3412" stroke-width="1.7"/>
+  <rect x="41.2" y="1559.2" width="477.6" height="5.0" rx="2" fill="#9a3412" stroke="#9a3412" stroke-width="0"/>
+  <text x="54.0" y="1582.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#9a3412" text-anchor="start">Mitigation planner</text>
+  <text x="54.0" y="1598.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">mitigate.py</text>
+  <text x="54.0" y="1613.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">actions_from_findings()</text>
+  <text x="54.0" y="1629.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">actions_from_incidents()</text>
+  <text x="54.0" y="1646.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">run_actions(apply=False by default)</text>
+  <text x="54.0" y="1662.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">AUTO_APPLICABLE (eligible for --apply):</text>
+  <text x="54.0" y="1679.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  block_ip, block_outbound, close_port,</text>
+  <text x="54.0" y="1696.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  enable_firewall, fix_permissions,</text>
+  <text x="54.0" y="1712.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  harden_ssh  (staged; sshd is not reloaded)</text>
+  <text x="54.0" y="1729.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Other types stay status="manual":</text>
+  <text x="54.0" y="1745.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  lock_account, isolate_host, update_package,</text>
+  <text x="54.0" y="1762.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  code_fix, review_ports, review_config.</text>
+  <text x="54.0" y="1779.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Allow-list: DEFENSIVE_AI_ALLOWLIST</text>
+  <rect x="568.0" y="1558.0" width="480.0" height="268.0" rx="8" fill="#f3f4f6" stroke="#374151" stroke-width="1.7"/>
+  <rect x="569.2" y="1559.2" width="477.6" height="5.0" rx="2" fill="#374151" stroke="#374151" stroke-width="0"/>
+  <text x="582.0" y="1582.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#374151" text-anchor="start">Offline data</text>
+  <text x="582.0" y="1598.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">common.py   ·   src/defensive_ai/data/</text>
+  <text x="582.0" y="1613.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">common.DATA_DIR   /   PLAYBOOK_DIR</text>
+  <text x="582.0" y="1629.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">data/attack_kb.json     attack_kb()</text>
+  <text x="582.0" y="1645.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  MITRE ATT&CK Enterprise v20.1</text>
+  <text x="582.0" y="1662.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  27 techniques  ·  tactic_order</text>
+  <text x="582.0" y="1678.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">data/local_vulns.json   local_vulns()</text>
+  <text x="582.0" y="1695.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  ruleset 2026.11.23</text>
+  <text x="582.0" y="1711.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  port_rules, banner_rules, component_rules,</text>
+  <text x="582.0" y="1727.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  sshd_rules, permission_rules,</text>
+  <text x="582.0" y="1744.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  key_globs, authorized_keys_globs,</text>
+  <text x="582.0" y="1760.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  remote_access_ports</text>
+  <text x="582.0" y="1777.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Bundled via pyproject.toml package-data.</text>
+  <rect x="1096.0" y="1558.0" width="480.0" height="268.0" rx="8" fill="#fdf2f4" stroke="#9f1239" stroke-width="1.7"/>
+  <rect x="1097.2" y="1559.2" width="477.6" height="5.0" rx="2" fill="#9f1239" stroke="#9f1239" stroke-width="0"/>
+  <text x="1110.0" y="1582.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.5" font-weight="700" font-style="normal" fill="#9f1239" text-anchor="start">Air-gap readiness checks</text>
+  <text x="1110.0" y="1598.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.py   ·   uses airgap_guard()</text>
+  <text x="1110.0" y="1613.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">check_airgap_readiness() verifies:</text>
+  <text x="1110.0" y="1629.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  Offline ATT&CK knowledge base</text>
+  <text x="1110.0" y="1645.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  Offline vulnerability rules</text>
+  <text x="1110.0" y="1662.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  Playbooks load and validate</text>
+  <text x="1110.0" y="1678.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  Internet guard (AirGapViolation on a</text>
+  <text x="1110.0" y="1695.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">    test connect to 192.0.2.1:443)</text>
+  <text x="1110.0" y="1711.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  Local scanner runs offline</text>
+  <text x="1110.0" y="1727.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  VulnHunter bridge is on-site</text>
+  <text x="1110.0" y="1744.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">    (if VULNHUNTER_URL is set)</text>
+  <text x="1110.0" y="1760.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  No internet proxy required</text>
+  <text x="1110.0" y="1777.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Results stored on ctx["airgap"].</text>
+  <rect x="24.0" y="1880.0" width="1632.0" height="172.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.15"/>
+  <text x="40.0" y="1900.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4b5563" text-anchor="start">6   Console and reports</text>
+  <rect x="40.0" y="1908.0" width="500.0" height="126.0" rx="8" fill="#e6f7f5" stroke="#115e59" stroke-width="1.7"/>
+  <rect x="41.2" y="1909.2" width="497.6" height="5.0" rx="2" fill="#115e59" stroke="#115e59" stroke-width="0"/>
+  <text x="54.0" y="1932.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.5" font-weight="700" font-style="normal" fill="#115e59" text-anchor="start">Plain-language CLI</text>
+  <text x="54.0" y="1948.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">cli.py  Out / _print_findings / _summary</text>
+  <text x="54.0" y="1963.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cli.Out prints findings, incidents,</text>
+  <text x="54.0" y="1980.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">mitigations, and a bottom-line status</text>
+  <text x="54.0" y="1997.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">using LEVEL_MEANING from common.py.</text>
+  <text x="54.0" y="2014.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cmd_simulate always exits 0.</text>
+  <rect x="556.0" y="1908.0" width="344.0" height="126.0" rx="8" fill="#e6f7f5" stroke="#115e59" stroke-width="1.7"/>
+  <rect x="557.2" y="1909.2" width="341.6" height="5.0" rx="2" fill="#115e59" stroke="#115e59" stroke-width="0"/>
+  <text x="570.0" y="1932.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.5" font-weight="700" font-style="normal" fill="#115e59" text-anchor="start">Markdown report</text>
+  <text x="570.0" y="1948.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.write_report()</text>
+  <text x="570.0" y="1963.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">render_markdown(ctx)</text>
+  <text x="570.0" y="1980.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">flag: --report FILE.md</text>
+  <rect x="916.0" y="1908.0" width="344.0" height="126.0" rx="8" fill="#e6f7f5" stroke="#115e59" stroke-width="1.7"/>
+  <rect x="917.2" y="1909.2" width="341.6" height="5.0" rx="2" fill="#115e59" stroke="#115e59" stroke-width="0"/>
+  <text x="930.0" y="1932.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.5" font-weight="700" font-style="normal" fill="#115e59" text-anchor="start">JSON report</text>
+  <text x="930.0" y="1948.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.write_report()</text>
+  <text x="930.0" y="1963.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">_jsonable(ctx)</text>
+  <text x="930.0" y="1980.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">flag: --json FILE.json</text>
+  <rect x="1276.0" y="1908.0" width="360.0" height="126.0" rx="8" fill="#e6f7f5" stroke="#115e59" stroke-width="1.7"/>
+  <rect x="1277.2" y="1909.2" width="357.6" height="5.0" rx="2" fill="#115e59" stroke="#115e59" stroke-width="0"/>
+  <text x="1290.0" y="1932.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.5" font-weight="700" font-style="normal" fill="#115e59" text-anchor="start">SARIF 2.1.0</text>
+  <text x="1290.0" y="1948.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.write_report()</text>
+  <text x="1290.0" y="1963.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">to_sarif(ctx)</text>
+  <text x="1290.0" y="1980.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">flag: --sarif FILE.sarif</text>
+  <text x="32.0" y="2082.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4b5563" text-anchor="start">Legend</text>
+  <path d="M 32.0 2102.0 L 76.0 2102.0" fill="none" stroke="#4b5563" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="84.0" y="2106.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Call present in source</text>
+  <path d="M 280.0 2102.0 L 324.0 2102.0" fill="none" stroke="#6b21a8" stroke-width="1.55" stroke-dasharray="6 3.5" marker-end="url(#arrow-dash)"/>
+  <text x="332.0" y="2106.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Optional, bypass, or fallback path</text>
+  <rect x="590.0" y="2092.0" width="22.0" height="14.0" rx="3" fill="#fdf2f4" stroke="#9f1239" stroke-width="1.3" stroke-dasharray="6 3.5"/>
+  <text x="620.0" y="2106.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">airgap_guard wrapper</text>
+  <rect x="800.0" y="2092.0" width="22.0" height="14.0" rx="3" fill="#f6f0fb" stroke="#6b21a8" stroke-width="1.3" stroke-dasharray="6 3.5"/>
+  <text x="830.0" y="2106.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Optional VulnHunter integration</text>
+  <text x="32.0" y="2138.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Source of every label: src/defensive_ai/{cli,agent,playbooks,toolbox,scanner,correlate,mitigate,common}.py</text>
+  <text x="32.0" y="2156.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">plus src/defensive_ai/playbooks/*.yaml, src/defensive_ai/data/*.json, and pyproject.toml.  There is no simulator.py.</text>
+  <text x="32.0" y="2182.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Entry points: pyproject.toml [project.scripts]  defensive-ai = defensive_ai.cli:main    ·    __main__.py imports cli.main.</text>
+  <text x="32.0" y="2200.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Job inputs:  scan --root --target --vulnhunter-results --no-vulnhunter    defend --signals FILE.json --auth-log    status --root    simulate uses simulated_signals() only.</text>
+  <path d="M 461.0 318.0 L 461.0 386.0" fill="none" stroke="#0f4c5c" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="461.0" y="332.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#0f4c5c" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">scan()</text>
+  <path d="M 723.0 318.0 L 723.0 386.0" fill="none" stroke="#0f4c5c" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="723.0" y="332.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#0f4c5c" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">defend()</text>
+  <path d="M 985.0 318.0 L 985.0 386.0" fill="none" stroke="#0f4c5c" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <path d="M 1509.0 318.0 L 1509.0 386.0" fill="none" stroke="#0f4c5c" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="1509.0" y="332.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#0f4c5c" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">status()</text>
+  <path d="M 1247.0 318.0 L 1247.0 330.0 L 1664.0 330.0 L 1664.0 648.0 L 380.0 648.0 L 380.0 662.0" fill="none" stroke="#6b21a8" stroke-width="1.55" stroke-dasharray="6 3.5" marker-end="url(#arrow-dash)"/>
+  <text x="1480.0" y="618.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#6b21a8" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">cmd_playbooks() bypasses DefensiveAgent  →  load_playbooks()</text>
+  <path d="M 226.0 578.0 L 226.0 662.0" fill="none" stroke="#3730a3" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="226.0" y="618.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#3730a3" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">select_next() + execute()</text>
+  <path d="M 380.0 763.0 L 396.0 763.0" fill="none" stroke="#3730a3" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="372.0" y="755.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#3730a3" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">load_playbooks()</text>
+  <path d="M 160.0 864.0 L 160.0 934.0" fill="none" stroke="#854d0e" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="168.0" y="894.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#854d0e" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">TOOLS[step['tool']]</text>
+  <path d="M 164.0 1056.0 L 164.0 1198.0" fill="none" stroke="#14532d" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="172.0" y="1088.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#14532d" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">scan()</text>
+  <path d="M 426.0 1056.0 L 426.0 1090.0 L 532.0 1090.0 L 532.0 1558.0" fill="none" stroke="#374151" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="526.0" y="1238.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#374151" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">attack_kb()</text>
+  <path d="M 950.0 1056.0 L 950.0 1090.0 L 556.0 1090.0 L 556.0 1524.0 L 520.0 1524.0" fill="none" stroke="#9a3412" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="934.0" y="1082.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#9a3412" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">run_actions()</text>
+  <path d="M 688.0 1056.0 L 688.0 1118.0 L 1176.0 1118.0 L 1176.0 1198.0" fill="none" stroke="#1e40af" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="932.0" y="1110.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#1e40af" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">correlate()</text>
+  <path d="M 1474.0 1056.0 L 1474.0 1146.0 L 1616.0 1146.0 L 1616.0 1524.0 L 1296.0 1524.0 L 1296.0 1558.0" fill="none" stroke="#9f1239" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="1545.0" y="1138.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#9f1239" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">check_airgap_readiness()</text>
+  <path d="M 1212.0 1056.0 L 1212.0 1096.0 L 1664.0 1096.0 L 1664.0 1868.0 L 1088.0 1868.0 L 1088.0 1908.0" fill="none" stroke="#115e59" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="1656.0" y="1700.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#115e59" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">write_report()</text>
+  <path d="M 520.0 1334.0 L 568.0 1334.0" fill="none" stroke="#6b21a8" stroke-width="1.55" stroke-dasharray="6 3.5" marker-end="url(#arrow-dash)"/>
+  <text x="544.0" y="1184.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#6b21a8" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">VulnHunterConnector.run()</text>
+  <path d="M 688.0 1490.0 L 688.0 1516.0 L 320.0 1516.0 L 320.0 1490.0" fill="none" stroke="#6b21a8" stroke-width="1.55" stroke-dasharray="6 3.5" marker-end="url(#arrow-dash)"/>
+  <text x="544.0" y="1502.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#6b21a8" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">mode=unavailable → built-in fallback</text>
+  <path d="M 200.0 1490.0 L 200.0 1540.0 L 568.0 1540.0" fill="none" stroke="#374151" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="290.0" y="1556.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#374151" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">local_vulns()</text>
+  <path d="M 1156.0 1490.0 L 1156.0 1540.0 L 1048.0 1540.0" fill="none" stroke="#374151" stroke-width="1.55" marker-end="url(#arrow)"/>
+  <text x="1016.0" y="1556.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#374151" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3.5">attack_kb()</text>
+</svg>
