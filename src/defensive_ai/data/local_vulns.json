@@ -1,6 +1,6 @@
 {
   "name": "defensive-ai offline vulnerability & misconfiguration ruleset",
-  "version": "2026.11.23",
+  "version": "2026.11.27",
   "note": "Version-based matches only. Linux distributions often backport security fixes without changing the upstream version string, so every version match is reported as 'likely' and must be confirmed with the distro's package changelog.",
   "port_rules": [
     {
@@ -235,7 +235,7 @@
       "affected": [
         {
           "min": "0",
-          "max_exclusive": "7.7"
+          "max_exclusive": "7.8"
         }
       ],
       "severity": "WARNING",
@@ -243,8 +243,9 @@
         "T1110"
       ],
       "plain": "This old OpenSSH version lets attackers check which usernames exist, making password guessing easier.",
-      "fix": "Update OpenSSH.",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-15473"
+      "fix": "Update OpenSSH to 7.8 or later (or your distro's patched build).",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-15473",
+      "range_note": "NVD lists cpe openbsd:openssh versionEndIncluding 7.7 ('OpenSSH through 7.7'); 7.7p1 is the portable build of 7.7, and 7.8 is the first fixed release, so the range is < 7.8."
     },
     {
       "id": "CVE-2011-2523",

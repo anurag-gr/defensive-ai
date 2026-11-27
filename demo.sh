@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # defensive-ai one-command demo: start a deliberately outdated SSH server, scan, summarize, clean up.
-# Run: ./demo.sh   (or: bash demo.sh  if the executable bit was not kept)
+# Run: ./demo.sh   or   bash demo.sh   (both work)
 #
 # Requirements:
 #   - Linux (defensive-ai reads listening sockets from /proc/net/*)
@@ -15,7 +15,8 @@
 #      published on 127.0.0.1 only. Password login is off and no keys are installed, so nobody can log in.
 #   3. waits until the SSH greeting is served (not just until Docker's proxy opens the port)
 #   4. uses `defensive-ai` from PATH, else ./.venv, else creates ./.venv and `pip install`s this repo
-#   5. runs `defensive-ai --no-color scan` (read-only, safe preview) and prints a short summary
+#   5. runs `defensive-ai --no-color scan` (read-only, safe preview) and prints a short summary:
+#      the target's plain-language finding and the suggested fix
 #   6. stops and removes the container on exit (trap), even on error or Ctrl-C
 #
 # Exit code: `defensive-ai scan` exits 0 unless --fail-on is given (see cli.py `_exit`), so CRITICAL
@@ -102,7 +103,7 @@ echo "(defensive-ai scan exit code: $scan_rc)"
 
 say "Summary"
 python3 - "$WORK/scan.json" "$PORT" <<'PY'
-import json, sys, collections
+import json, sys, collections, textwrap
 d = json.load(open(sys.argv[1])); port = sys.argv[2]
 f = d.get("findings", [])
 order = ["CRITICAL", "ACTION NEEDED", "WARNING", "OK"]
@@ -113,7 +114,8 @@ tgt = [x for x in f if x.get("evidence", {}).get("port") in (int(port), port) or
 if tgt:
     for x in tgt:
         print(f"Demo target (port {port}): [{x['severity']}] {x['title']}")
-        print(f"  plain language: {x['why_it_matters']}")
+        for label, text in (("plain language", x["why_it_matters"]), ("suggested fix", x["what_to_do"])):
+            print(textwrap.fill(text, width=100, initial_indent=f"  {label + ':':<16}", subsequent_indent=" " * 18))
 else:
     print(f"Demo target (port {port}): NOT detected")
 other = [x for x in f if x not in tgt]

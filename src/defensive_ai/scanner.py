@@ -29,6 +29,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 from .common import Finding, is_local_address, local_vulns, version_in_ranges, worst
+from .platform_hints import distro_from_os_release, fix_plan, published_ports
 
 # --------------------------------------------------------------------------------------
 # Listening sockets
@@ -170,13 +171,20 @@ def check_ports(listeners: List[Listener]) -> List[Finding]:
 
 
 def check_banners(listeners: List[Listener], banner_fn: Callable[[int], str] = grab_banner,
-                  limit: int = 40) -> List[Finding]:
+                  limit: int = 40, containers_fn: Optional[Callable[[], Dict[int, Dict[str, Any]]]] = None
+                  ) -> List[Finding]:
+    """Match service greetings against version rules.
+
+    ``containers_fn`` returns {host_port: container info} and is called at most once, and only when a
+    rule matched, so the fix text can say "rebuild the image" instead of guessing a host package manager.
+    """
     db = local_vulns()
     findings: List[Finding] = []
     ports = sorted({lst.port for lst in listeners if lst.proto == "tcp"})[:limit]
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=16) as pool:
         banners = dict(zip(ports, pool.map(banner_fn, ports)))
+    containers: Optional[Dict[int, Dict[str, Any]]] = None
     for port in ports:
         banner = banners.get(port)
         if not banner:
@@ -184,14 +192,22 @@ def check_banners(listeners: List[Listener], banner_fn: Callable[[int], str] = g
         for rule in db["banner_rules"]:
             m = re.search(rule["regex"], banner)
             if m and version_in_ranges(m.group(1), rule["affected"]):
+                if containers is None:
+                    try:
+                        containers = containers_fn() if containers_fn else {}
+                    except Exception:
+                        containers = {}
+                plan = fix_plan(rule["product"], port=port, banner=banner, containers=containers)
                 findings.append(Finding(
                     id=f"{rule['id']}-{port}", title=f"{rule['product']} {m.group(1)} on port {port} matches {rule['id']}",
                     severity=rule["severity"],
                     what_we_found=f"The service on port {port} reports itself as '{banner[:80]}'.",
                     why_it_matters=rule["plain"] + " (Version match only: your distro may have already patched it.)",
-                    what_to_do=rule["fix"], attack=rule["attack"],
-                    action={"type": "update_package", "package": rule["product"], "port": port},
-                    evidence={"banner": banner[:200], "version": m.group(1)}, reference=rule.get("url")))
+                    what_to_do=f"{rule['fix']} {plan['text']}", attack=rule["attack"],
+                    action={"type": "update_package", "package": rule["product"], "port": port, "platform": plan},
+                    evidence={"banner": banner[:200], "version": m.group(1),
+                              **({"platform_evidence": plan["evidence"]} if plan["evidence"] else {})},
+                    reference=rule.get("url")))
     return findings
 
 
@@ -326,8 +342,10 @@ def check_permissions(root: str = "/") -> List[Finding]:
     return findings
 
 
-def check_components(runner: Callable = subprocess.run, which: Callable = shutil.which) -> List[Finding]:
+def check_components(runner: Callable = subprocess.run, which: Callable = shutil.which,
+                     root: str = "/") -> List[Finding]:
     findings = []
+    host_distro = None
     for rule in local_vulns()["component_rules"]:
         if not which(rule["command"][0]):
             continue
@@ -338,11 +356,13 @@ def check_components(runner: Callable = subprocess.run, which: Callable = shutil
             continue
         m = re.search(rule["regex"], out)
         if m and version_in_ranges(m.group(1), rule["affected"]):
+            host_distro = host_distro or distro_from_os_release(root) or {}
+            plan = fix_plan(rule["component"], host_distro=host_distro or None)
             findings.append(Finding(
                 id=rule["id"], title=f"{rule['component']} {m.group(1)} matches {rule['id']}", severity=rule["severity"],
                 what_we_found=f"Installed {rule['component']} reports version {m.group(1)}.",
-                why_it_matters=rule["plain"], what_to_do=rule["fix"], attack=rule["attack"],
-                action={"type": "update_package", "package": rule["component"]},
+                why_it_matters=rule["plain"], what_to_do=f"{rule['fix']} {plan['text']}", attack=rule["attack"],
+                action={"type": "update_package", "package": rule["component"], "platform": plan},
                 evidence={"version": m.group(1)}, reference=rule.get("url")))
     return findings
 
@@ -479,7 +499,8 @@ class ScanResult:
 def scan(root: str = "/", proc_root: Optional[str] = None, target: str = ".", use_vulnhunter: bool = True,
          grab_banners: bool = True, connector: Optional[VulnHunterConnector] = None,
          banner_fn: Callable[[int], str] = grab_banner, runner: Callable = subprocess.run,
-         check_installed: Optional[bool] = None) -> ScanResult:
+         check_installed: Optional[bool] = None,
+         containers_fn: Optional[Callable[[], Dict[int, Dict[str, Any]]]] = None) -> ScanResult:
     """Run VulnHunter (if configured) plus the local scanner. Read-only; changes nothing."""
     proc_root = proc_root or (str(Path(root) / "proc") if root != "/" else "/proc")
     listeners = read_proc_listeners(proc_root)
@@ -488,12 +509,15 @@ def scan(root: str = "/", proc_root: Optional[str] = None, target: str = ".", us
     findings: List[Finding] = []
     findings += check_ports(listeners)
     if grab_banners:
-        findings += check_banners([l for l in listeners], banner_fn)
+        if containers_fn is None and root == "/":
+            def containers_fn() -> Dict[int, Dict[str, Any]]:
+                return published_ports(proc_root, runner)
+        findings += check_banners([l for l in listeners], banner_fn, containers_fn=containers_fn)
     findings += check_sshd(root)
     findings += check_firewall(root, runner)
     findings += check_permissions(root)
     if check_installed if check_installed is not None else root == "/":
-        findings += check_components(runner)
+        findings += check_components(runner, root=root)
 
     engine, message = "local", "Built-in offline scanner."
     if use_vulnhunter:

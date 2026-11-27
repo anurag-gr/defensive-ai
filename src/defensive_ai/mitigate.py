@@ -27,10 +27,18 @@ EXPLAIN = {
     "harden_ssh": "Tighten SSH login settings: {settings}.",
     "lock_account": "Lock the account '{user}' and end its sessions until the owner resets it.",
     "isolate_host": "Disconnect {host} from the network (keep it powered on for investigation).",
-    "update_package": "Update {package} to a fixed version from your offline package mirror.",
+    "update_package": "Update {package} to a fixed version (package manager, offline mirror, or patched image).",
     "code_fix": "Apply the code fix VulnHunter proposed for {finding}.",
     "review_ports": "Review these open ports and close any you do not use: {ports}.",
     "review_config": "Review recent scheduled-task and configuration changes.",
+}
+
+UPDATE_EXPLAIN = {
+    "container": "Rebuild or pull a patched image for the container '{container}' (it serves {package}), then recreate it.",
+    "apt": "Update {package} with apt (from your offline package mirror if the box has no internet).",
+    "apk": "Update {package} with apk (from your offline package mirror if the box has no internet).",
+    "dnf": "Update {package} with dnf (from your offline package mirror if the box has no internet).",
+    "unknown": "Update {package} to a fixed version: system package manager, or a patched image if it runs in a container.",
 }
 
 
@@ -87,7 +95,14 @@ def commands_for(action: Dict[str, Any], backend: str) -> List[List[str]]:
     if t == "isolate_host":
         return [["# on the switch/firewall: move", action["host"], "to the quarantine VLAN or unplug it"]]
     if t == "update_package":
-        return [["apt-get", "install", "--only-upgrade", str(action.get("package", "")).lower()]]
+        plan = action.get("platform") or {}
+        if plan.get("command"):  # only set when a distro/package manager was backed by evidence
+            return [list(plan["command"])]
+        if plan.get("kind") == "container":
+            name = plan.get("container") or "?"
+            return [["# rebuild or pull a patched image for container", name + ",", "then recreate it (not a host update)"]]
+        return [["# update", str(action.get("package", "")), "with this system's package manager,",
+                 "or rebuild/pull a patched image if it runs in a container"]]
     return []
 
 
@@ -159,8 +174,12 @@ def run_actions(actions: List[Dict[str, Any]], apply: bool = False, backend: Opt
             continue
         done.add(k)
         fmt = {**a, "settings": ", ".join(a.get("settings", [])), "ports": ", ".join(a.get("ports", []))}
+        template = EXPLAIN.get(a["type"], a["type"])
+        if a["type"] == "update_package":
+            template = UPDATE_EXPLAIN.get((a.get("platform") or {}).get("kind", "unknown"), template)
+            fmt["container"] = (a.get("platform") or {}).get("container") or "?"
         try:
-            explain = EXPLAIN.get(a["type"], a["type"]).format(**fmt)
+            explain = template.format(**fmt)
         except KeyError:
             explain = a["type"]
         cmds = commands_for(a, backend)
