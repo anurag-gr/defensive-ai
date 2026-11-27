@@ -1,0 +1,23 @@
+$ lscpu
+Architecture:                            x86_64
+CPU(s):                                  8
+Model name:                              Intel(R) Xeon(R) Processor
+Thread(s) per core:                      1
+Core(s) per socket:                      8
+Socket(s):                               1
+Hypervisor vendor:                       KVM
+
+$ free -b
+               total        used        free      shared  buff/cache   available
+Mem:     16779689984  6432194560   892178432   183144448  9984450560 10347495424
+Swap:              0           0           0
+
+$ uname -srm
+Linux 6.12.113+ x86_64
+
+$ cat /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+VERSION_ID="13"
+
+$ python3 --version
+Python 3.13.5

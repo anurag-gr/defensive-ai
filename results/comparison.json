@@ -1,0 +1,172 @@
+{
+  "target": "linuxserver/openssh-server:version-9.7_p1-r3 (OpenSSH 9.7p1, Alpine 3.20.1) on 127.0.0.1:2222",
+  "measured_on": "2026-11-27 (America/New_York), see COMPARISON.md for commands and methodology",
+  "raw_dir": "results/raw/comparison",
+  "tools": [
+    {
+      "tool": "nmap 7.95 + vulners",
+      "inspects": "live service",
+      "internet": "yes (sends the CPE to vulners.com)",
+      "n_runs": 3,
+      "wall_s_min": 0.28,
+      "wall_s_median": 0.28,
+      "wall_s_max": 0.52,
+      "peak_rss_kb": 51312,
+      "peak_rss_mib": 50.1,
+      "vulners_entries": 164,
+      "unique_cves": 35,
+      "exploit_entries": 129,
+      "found_cve_2024_6387": true,
+      "runs": [
+        {
+          "file": "results/raw/comparison/nmap_time_run1.txt",
+          "command": "nmap -sV --script vulners -p 2222 127.0.0.1",
+          "wall_s": 0.52,
+          "max_rss_kb": 51268,
+          "exit_status": 0
+        },
+        {
+          "file": "results/raw/comparison/nmap_time_run2.txt",
+          "command": "nmap -sV --script vulners -p 2222 127.0.0.1",
+          "wall_s": 0.28,
+          "max_rss_kb": 51116,
+          "exit_status": 0
+        },
+        {
+          "file": "results/raw/comparison/nmap_time_run3.txt",
+          "command": "nmap -sV --script vulners -p 2222 127.0.0.1",
+          "wall_s": 0.28,
+          "max_rss_kb": 51312,
+          "exit_status": 0
+        }
+      ],
+      "raw": "nmap_run1.txt"
+    },
+    {
+      "tool": "nuclei 3.11.1",
+      "inspects": "live service",
+      "internet": "yes, to download templates",
+      "n_runs": 1,
+      "wall_s_min": 472.87,
+      "wall_s_median": 472.87,
+      "wall_s_max": 472.87,
+      "peak_rss_kb": 971028,
+      "peak_rss_mib": 948.3,
+      "results": 3,
+      "results_info": 3,
+      "found_cve_2024_6387": false,
+      "runs": [
+        {
+          "file": "results/raw/comparison/nuclei_time_run1.txt",
+          "command": "/workspace/dai-tools/nuclei -u 127.0.0.1:2222 -no-color -silent -disable-update-check",
+          "wall_s": 472.87,
+          "max_rss_kb": 971028,
+          "exit_status": 0
+        }
+      ],
+      "raw": "nuclei_run1.txt"
+    },
+    {
+      "tool": "Trivy 0.76.2",
+      "inspects": "container image packages",
+      "internet": "yes, to download its vuln DB",
+      "n_runs": 3,
+      "wall_s_min": 0.11,
+      "wall_s_median": 0.14,
+      "wall_s_max": 0.17,
+      "peak_rss_kb": 132456,
+      "peak_rss_mib": 129.4,
+      "unique_vuln_ids": 49,
+      "package_rows": 114,
+      "found_cve_2024_6387": true,
+      "runs": [
+        {
+          "file": "results/raw/comparison/trivy_time_run1.txt",
+          "command": "/workspace/dai-tools/trivy image --skip-db-update --scanners vuln -q --format json -o trivy_run1.json linuxserver/openssh-server:version-9.7_p1-r3",
+          "wall_s": 0.17,
+          "max_rss_kb": 132456,
+          "exit_status": 0
+        },
+        {
+          "file": "results/raw/comparison/trivy_time_run2.txt",
+          "command": "/workspace/dai-tools/trivy image --skip-db-update --scanners vuln -q --format json -o trivy_run2.json linuxserver/openssh-server:version-9.7_p1-r3",
+          "wall_s": 0.14,
+          "max_rss_kb": 131796,
+          "exit_status": 0
+        },
+        {
+          "file": "results/raw/comparison/trivy_time_run3.txt",
+          "command": "/workspace/dai-tools/trivy image --skip-db-update --scanners vuln -q --format json -o trivy_run3.json linuxserver/openssh-server:version-9.7_p1-r3",
+          "wall_s": 0.11,
+          "max_rss_kb": 126668,
+          "exit_status": 0
+        }
+      ],
+      "raw": "trivy_run1.json.gz"
+    },
+    {
+      "tool": "Grype 0.122.1",
+      "inspects": "container image packages",
+      "internet": "yes, to download its vuln DB",
+      "n_runs": 3,
+      "wall_s_min": 3.52,
+      "wall_s_median": 3.92,
+      "wall_s_max": 5.34,
+      "peak_rss_kb": 231188,
+      "peak_rss_mib": 225.8,
+      "unique_vuln_ids": 102,
+      "matches": 173,
+      "found_cve_2024_6387": true,
+      "runs": [
+        {
+          "file": "results/raw/comparison/grype_time_run1.txt",
+          "command": "/workspace/dai-tools/grype docker:linuxserver/openssh-server:version-9.7_p1-r3 -o json --file grype_run1.json",
+          "wall_s": 5.34,
+          "max_rss_kb": 212432,
+          "exit_status": 0
+        },
+        {
+          "file": "results/raw/comparison/grype_time_run2.txt",
+          "command": "/workspace/dai-tools/grype docker:linuxserver/openssh-server:version-9.7_p1-r3 -o json --file grype_run2.json",
+          "wall_s": 3.92,
+          "max_rss_kb": 231188,
+          "exit_status": 0
+        },
+        {
+          "file": "results/raw/comparison/grype_time_run3.txt",
+          "command": "/workspace/dai-tools/grype docker:linuxserver/openssh-server:version-9.7_p1-r3 -o json --file grype_run3.json",
+          "wall_s": 3.52,
+          "max_rss_kb": 223600,
+          "exit_status": 0
+        }
+      ],
+      "raw": "grype_run1.json.gz"
+    },
+    {
+      "tool": "Lynis 3.1.7",
+      "inspects": "host configuration",
+      "internet": "no",
+      "n_runs": 1,
+      "wall_s_min": 34.53,
+      "wall_s_median": 34.53,
+      "wall_s_max": 34.53,
+      "peak_rss_kb": 106040,
+      "peak_rss_mib": 103.6,
+      "warnings": 2,
+      "suggestions": 37,
+      "hardening_index": 63,
+      "tests_done": 239,
+      "found_cve_2024_6387": false,
+      "runs": [
+        {
+          "file": "results/raw/comparison/lynis_time_run1.txt",
+          "command": "./lynis audit system --quick --no-colors --logfile /tmp/lynis.log --report-file /tmp/lynis-report.dat",
+          "wall_s": 34.53,
+          "max_rss_kb": 106040,
+          "exit_status": 0
+        }
+      ],
+      "raw": "lynis-report_run1.dat"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "cpu_model": "Intel(R) Xeon(R) Processor",
+  "cpus": 8,
+  "hypervisor": "KVM",
+  "mem_total_bytes": 16779689984,
+  "mem_total_gib": 15.6,
+  "kernel": "Linux 6.12.113+ x86_64",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "python": "Python 3.13.5",
+  "raw_file": "results/raw/machine_specs.txt"
+}

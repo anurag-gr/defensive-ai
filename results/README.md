@@ -1,0 +1,26 @@
+# results/
+
+Every number in the top-level README comes from a JSON file here, and every JSON file is built from raw output
+in `raw/` (Rule 3: no number without a file behind it).
+
+```
+make results          # = python3 scripts/build_results.py && python3 scripts/render_readme.py
+make check-results    # CI: fails if a JSON file or a README block no longer matches its source
+```
+
+| File | Built from | What |
+|---|---|---|
+| `timing.json` | `raw/timing/time_run{1,2,3}.txt` (`/usr/bin/time -v`), `scan_run*.json`, `listening_tcp_sockets.txt`, `measured_at.txt` | defensive-ai wall time, peak RSS, and what it reported for the demo target |
+| `machine.json` | `raw/machine_specs.txt` (`lscpu`, `free -b`, `uname -a`, `/etc/os-release`, `python3 --version`) | the machine the timings were taken on |
+| `comparison.json` | `raw/comparison/*` (nmap, nuclei, Trivy, Grype, Lynis output plus `/usr/bin/time -v`) | the comparison table; commands and caveats are in [../COMPARISON.md](../COMPARISON.md) |
+
+Notes on the raw files:
+
+- In `raw/timing/time_run*.txt` the "Command being timed" path was shortened from the box's checkout path to `.`;
+  nothing else was edited.
+- `raw/comparison/` files are unedited and still contain the box's tool paths (for example `/workspace/dai-tools`).
+  Trivy and Grype JSON are gzipped.
+- `raw/comparison/defensive-ai-earlier_time_run*.txt` is the defensive-ai row of the original comparison run
+  (before the evidence-grading and rule changes), which COMPARISON.md quotes. The README's defensive-ai row uses the
+  re-measured `timing.json` instead.
+- A value with no raw file is written as **TBD**, never estimated.

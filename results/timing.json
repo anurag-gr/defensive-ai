@@ -1,0 +1,43 @@
+{
+  "what": "defensive-ai --no-color scan of the whole machine, demo target (linuxserver/openssh-server 9.7_p1-r3, digest sha256:f643c0c4...) on 127.0.0.1:2222, run as a non-root user",
+  "measured_at": "2026-11-27T13:25:02-05:00",
+  "listening_tcp_sockets": 52,
+  "runs": [
+    {
+      "file": "results/raw/timing/time_run1.txt",
+      "command": ".venv/bin/defensive-ai --no-color scan --json results/raw/timing/scan_run1.json",
+      "wall_s": 1.39,
+      "max_rss_kb": 28308,
+      "exit_status": 0
+    },
+    {
+      "file": "results/raw/timing/time_run2.txt",
+      "command": ".venv/bin/defensive-ai --no-color scan --json results/raw/timing/scan_run2.json",
+      "wall_s": 1.4,
+      "max_rss_kb": 28220,
+      "exit_status": 0
+    },
+    {
+      "file": "results/raw/timing/time_run3.txt",
+      "command": ".venv/bin/defensive-ai --no-color scan --json results/raw/timing/scan_run3.json",
+      "wall_s": 1.39,
+      "max_rss_kb": 27764,
+      "exit_status": 0
+    }
+  ],
+  "n_runs": 3,
+  "wall_s_min": 1.39,
+  "wall_s_median": 1.39,
+  "wall_s_max": 1.4,
+  "peak_rss_kb": 28308,
+  "peak_rss_mib": 27.6,
+  "target_findings": [
+    {
+      "id": "CVE-2024-6387-2222",
+      "severity": "WARNING",
+      "evidence_grade": "banner_only",
+      "rule_severity": "CRITICAL"
+    }
+  ],
+  "raw_dir": "results/raw/timing"
+}
