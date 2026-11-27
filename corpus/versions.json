@@ -1,0 +1,129 @@
+{
+  "generated": "2026-11-27",
+  "images": [
+    {
+      "image": "ubuntu-20.04-current",
+      "base": "ubuntu@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214",
+      "codename": "focal",
+      "variant": "current",
+      "openssh_server_version": "1:8.2p1-4ubuntu0.13",
+      "source_package": "openssh",
+      "origin": "archive.ubuntu.com focal-updates/-security"
+    },
+    {
+      "image": "ubuntu-20.04-vulnerable",
+      "base": "ubuntu@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214",
+      "codename": "focal",
+      "variant": "vulnerable",
+      "openssh_server_version": "1:8.2p1-4",
+      "source_package": "openssh",
+      "origin": "archive.ubuntu.com focal (release pocket)"
+    },
+    {
+      "image": "ubuntu-22.04-current",
+      "base": "ubuntu@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
+      "codename": "jammy",
+      "variant": "current",
+      "openssh_server_version": "1:8.9p1-3ubuntu0.18",
+      "source_package": "openssh",
+      "origin": "archive.ubuntu.com jammy-updates/-security"
+    },
+    {
+      "image": "ubuntu-22.04-vulnerable",
+      "base": "ubuntu@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
+      "codename": "jammy",
+      "variant": "vulnerable",
+      "openssh_server_version": "1:8.9p1-3",
+      "source_package": "openssh",
+      "origin": "archive.ubuntu.com jammy (release pocket)"
+    },
+    {
+      "image": "ubuntu-24.04-current",
+      "base": "ubuntu@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "codename": "noble",
+      "variant": "current",
+      "openssh_server_version": "1:9.6p1-3ubuntu13.20",
+      "source_package": "openssh",
+      "origin": "archive.ubuntu.com noble-updates/-security"
+    },
+    {
+      "image": "ubuntu-24.04-vulnerable",
+      "base": "ubuntu@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "codename": "noble",
+      "variant": "vulnerable",
+      "openssh_server_version": "1:9.6p1-3ubuntu13",
+      "source_package": "openssh",
+      "origin": "archive.ubuntu.com noble (release pocket)"
+    },
+    {
+      "image": "debian-11-current",
+      "base": "debian@sha256:6f519a81440354a85eb592c5f32109ab80605f6b892455983a6f618bf87fabe9",
+      "codename": "bullseye",
+      "variant": "current",
+      "openssh_server_version": "1:8.4p1-5+deb11u7",
+      "source_package": "openssh",
+      "origin": "snapshot.debian.org (debian-archive, bullseye-security)",
+      "deb_urls": {
+        "openssh-server": "https://snapshot.debian.org/archive/debian-archive/20261126T000000Z/debian-security/pool/updates/main/o/openssh/openssh-server_8.4p1-5+deb11u7_amd64.deb",
+        "openssh-client": "https://snapshot.debian.org/archive/debian-archive/20261126T000000Z/debian-security/pool/updates/main/o/openssh/openssh-client_8.4p1-5+deb11u7_amd64.deb",
+        "openssh-sftp-server": "https://snapshot.debian.org/archive/debian-archive/20261126T000000Z/debian-security/pool/updates/main/o/openssh/openssh-sftp-server_8.4p1-5+deb11u7_amd64.deb",
+        "ucf": "https://snapshot.debian.org/archive/debian-archive/20261126T000000Z/debian-security/pool/updates/main/u/ucf/ucf_3.0043+deb11u2_all.deb"
+      },
+      "deb_sha256": {
+        "openssh-server": "d9263a4e92f52e9627db19d06f7bbeaefab6f7e0f5317a74904778747a6f33c1",
+        "openssh-client": "2fe216d687d19ba5dff33ce986d7c766028cced3efe8a0745ccaee25b0971590",
+        "openssh-sftp-server": "c05974235765c60ac34f8f37e3c85f7befd96185ff134c39a86798cffb55a742",
+        "ucf": "565bfefc94827598d237320136254a9a5d7e5ca595268553742a13561b468f67"
+      }
+    },
+    {
+      "image": "debian-11-vulnerable",
+      "base": "debian@sha256:6f519a81440354a85eb592c5f32109ab80605f6b892455983a6f618bf87fabe9",
+      "codename": "bullseye",
+      "variant": "vulnerable",
+      "openssh_server_version": "1:8.4p1-5",
+      "source_package": "openssh",
+      "origin": "snapshot.debian.org",
+      "deb_urls": {
+        "openssh-server": "https://snapshot.debian.org/archive/debian/20210815T000000Z/pool/main/o/openssh/openssh-server_8.4p1-5_amd64.deb",
+        "openssh-client": "https://snapshot.debian.org/archive/debian/20210815T000000Z/pool/main/o/openssh/openssh-client_8.4p1-5_amd64.deb",
+        "openssh-sftp-server": "https://snapshot.debian.org/archive/debian/20210815T000000Z/pool/main/o/openssh/openssh-sftp-server_8.4p1-5_amd64.deb",
+        "ucf": "https://snapshot.debian.org/archive/debian-archive/20261126T000000Z/debian-security/pool/updates/main/u/ucf/ucf_3.0043+deb11u2_all.deb"
+      },
+      "deb_sha256": {
+        "openssh-server": "e4ee1a780b7bb1a5598a6e2bb53d825cf52f19b4b8d2d9d1ef857a50d13153a2",
+        "openssh-client": "5305403ffbb3dfafb3d455e4d23027cf4b1a44595cfa7ae0e760374445fd0493",
+        "openssh-sftp-server": "12fcd38d826a2d4ec21d868037bd4d9f1f8119c25cab6d7d49b67b55cdabdd2f",
+        "ucf": "565bfefc94827598d237320136254a9a5d7e5ca595268553742a13561b468f67"
+      }
+    },
+    {
+      "image": "debian-12-current",
+      "base": "debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75",
+      "codename": "bookworm",
+      "variant": "current",
+      "openssh_server_version": "1:9.2p1-2+deb12u10",
+      "source_package": "openssh",
+      "origin": "deb.debian.org bookworm (point release)"
+    },
+    {
+      "image": "debian-12-vulnerable",
+      "base": "debian@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75",
+      "codename": "bookworm",
+      "variant": "vulnerable",
+      "openssh_server_version": "1:9.2p1-2",
+      "source_package": "openssh",
+      "origin": "snapshot.debian.org (bookworm release, 2023-06-11)",
+      "deb_urls": {
+        "openssh-server": "https://snapshot.debian.org/archive/debian/20230611T000000Z/pool/main/o/openssh/openssh-server_9.2p1-2_amd64.deb",
+        "openssh-client": "https://snapshot.debian.org/archive/debian/20230611T000000Z/pool/main/o/openssh/openssh-client_9.2p1-2_amd64.deb",
+        "openssh-sftp-server": "https://snapshot.debian.org/archive/debian/20230611T000000Z/pool/main/o/openssh/openssh-sftp-server_9.2p1-2_amd64.deb"
+      },
+      "deb_sha256": {
+        "openssh-server": "20683093fdca3a7ba991f86225f4536995d3abdf900bbd720fd80167db1ddfe4",
+        "openssh-client": "4ef0c0739c3028c75b5f8463c31cd7ff9ce79b9587abd4969fc6979d78c4edd4",
+        "openssh-sftp-server": "778aa59441ff2396b95e7b204c8f1cd1598ff142ac2efbff7137088e4ad8f3df"
+      }
+    }
+  ]
+}

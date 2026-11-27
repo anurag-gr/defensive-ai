@@ -1,0 +1,61 @@
+# docker run --rm --network none dai-corpus:<image> sh -c 'dpkg-query -W ...; sshd -t'  run 2026-11-27T13:53:50-05:00
+== debian-11-current image_id=sha256:972f6b31bca272b25cba108daef544aa05bec52e7971159ee9bebe90bbb9e112
+openssh-client 1:8.4p1-5+deb11u7
+openssh-server 1:8.4p1-5+deb11u7
+openssh-sftp-server 1:8.4p1-5+deb11u7
+sshd -t: ok
+os: Debian GNU/Linux 11 (bullseye)
+== debian-11-vulnerable image_id=sha256:d3f8ee3fd8e6ca6b21ac0e06f322bbf89c96e361b9583705f819d1bfd106bdaf
+openssh-client 1:8.4p1-5
+openssh-server 1:8.4p1-5
+openssh-sftp-server 1:8.4p1-5
+sshd -t: ok
+os: Debian GNU/Linux 11 (bullseye)
+== debian-12-current image_id=sha256:7402a3dfe73daf22b06ff5b8ffe3fdc4b8a80c7b2079b6fa87724c3c0f75f7a0
+openssh-client 1:9.2p1-2+deb12u10
+openssh-server 1:9.2p1-2+deb12u10
+openssh-sftp-server 1:9.2p1-2+deb12u10
+sshd -t: ok
+os: Debian GNU/Linux 12 (bookworm)
+== debian-12-vulnerable image_id=sha256:895fedd22a80054dbdbc41466005bcab299ca6a5eebd27211be06b174f759fb1
+openssh-client 1:9.2p1-2
+openssh-server 1:9.2p1-2
+openssh-sftp-server 1:9.2p1-2
+sshd -t: ok
+os: Debian GNU/Linux 12 (bookworm)
+== ubuntu-20.04-current image_id=sha256:e8585f4c3b9539a895cba3cb173ce4b0583ee14f76938ec9f48c7e24a3301e34
+openssh-client 1:8.2p1-4ubuntu0.13
+openssh-server 1:8.2p1-4ubuntu0.13
+openssh-sftp-server 1:8.2p1-4ubuntu0.13
+sshd -t: ok
+os: Ubuntu 20.04.6 LTS
+== ubuntu-20.04-vulnerable image_id=sha256:4ac437964d2c6caed885d4d965b4c87ea3fd64cb61ec3415e00d12d78691c753
+openssh-client 1:8.2p1-4
+openssh-server 1:8.2p1-4
+openssh-sftp-server 1:8.2p1-4
+sshd -t: ok
+os: Ubuntu 20.04.6 LTS
+== ubuntu-22.04-current image_id=sha256:f148f7cc71f6705de805d74c98259cbfcf95d492d5e26c3a62644df832453bd7
+openssh-client 1:8.9p1-3ubuntu0.18
+openssh-server 1:8.9p1-3ubuntu0.18
+openssh-sftp-server 1:8.9p1-3ubuntu0.18
+sshd -t: ok
+os: Ubuntu 22.04.5 LTS
+== ubuntu-22.04-vulnerable image_id=sha256:235648a9227d179568a2ff537598971281acb890094663a0d4ac75bc7db9f67b
+openssh-client 1:8.9p1-3
+openssh-server 1:8.9p1-3
+openssh-sftp-server 1:8.9p1-3
+sshd -t: ok
+os: Ubuntu 22.04.5 LTS
+== ubuntu-24.04-current image_id=sha256:568d231dd9b0221b35b060a0e370d362862bcbd98b1732a042487ac068276ddb
+openssh-client 1:9.6p1-3ubuntu13.20
+openssh-server 1:9.6p1-3ubuntu13.20
+openssh-sftp-server 1:9.6p1-3ubuntu13.20
+sshd -t: ok
+os: Ubuntu 24.04.5 LTS
+== ubuntu-24.04-vulnerable image_id=sha256:fca4950dabae3de78c754794b6206eacb7103995b520b14bb2084350a4cb6496
+openssh-client 1:9.6p1-3ubuntu13
+openssh-server 1:9.6p1-3ubuntu13
+openssh-sftp-server 1:9.6p1-3ubuntu13
+sshd -t: ok
+os: Ubuntu 24.04.5 LTS
