@@ -2,13 +2,18 @@
 
 [![CI](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml)
 
-An always-on security check that works with **no internet**. It looks at the services and settings on a Linux
-machine, flags known-vulnerable versions and risky configurations, and explains each one in plain language with a
-suggested fix: **What we found / Why it matters / What to do**. One agent runs YAML playbooks that turn findings and
-alerts into containment steps, previewed by default. It's pure Python plus PyYAML, needs no cloud or accounts, and is
-small enough for a Raspberry Pi 5 ([docs/HARDWARE_BOM.md](docs/HARDWARE_BOM.md)).
+> **Portfolio thesis:** "Can a $1,200 laptop run an AI agent that is both safe and cheap?" ToolStrike attacks the
+> agent, the Skill Packager guard defends it, the Cost Ladder measures what that safety costs in joules, Defensive AI
+> secures the host it runs on.
 
-## See it catch a real vulnerability (one command)
+An always-on security check that works with **no internet**. It looks at the services and settings on a Linux
+machine, flags known-vulnerable versions, risky configurations and exposed AI infrastructure (Ollama, the Docker API),
+and explains each one in plain language with a suggested fix: **What we found / Why it matters / What to do**. Every
+finding carries an **evidence grade** saying how we know. One agent runs YAML playbooks that turn findings and alerts
+into containment steps, previewed by default. It's pure Python plus PyYAML, needs no cloud or accounts, and is small
+enough for a Raspberry Pi 5 ([docs/HARDWARE_BOM.md](docs/HARDWARE_BOM.md)).
+
+## See it in one command
 
 ```bash
 git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
@@ -17,65 +22,132 @@ git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
 
 Needs Linux, Docker and python3. `demo.sh` starts a deliberately outdated OpenSSH 9.7p1 server (pinned by digest,
 loopback-only, nobody can log in), installs defensive-ai into `./.venv` if needed, runs a read-only scan, prints the
-target's finding with the suggested fix, and removes the container on exit, even on error or Ctrl-C. It exits 0 only
-if the CVE-2024-6387 ("regreSSHion") finding was reported.
+target's finding with its evidence grade and suggested fix, and removes the container on exit, even on error or Ctrl-C.
+It exits 0 only if the CVE-2024-6387 ("regreSSHion") finding was reported.
 
-![demo.sh output: CRITICAL OpenSSH 9.7 on port 2222 matches CVE-2024-6387, with plain-language explanation and fix](docs/demo-terminal.png)
+![demo.sh output: WARNING OpenSSH 9.7 on port 2222, possible CVE-2024-6387 (version match only), evidence banner_only, with plain-language explanation and fix](docs/demo-terminal.png)
 
-<sub>Rendered from a real run on 2026-11-27 (the full scan report in the middle is cut). The "other findings" are
-real services on the test machine, not the demo target.</sub>
+<sub>Rendered from a real run (the full scan report in the middle is cut). The "other findings" are real services
+on the test machine, not the demo target.</sub>
 
-The fix text follows the evidence. Here `docker ps` (read-only, local daemon only) shows the port belongs to a
+**Why the demo shows WARNING, not CRITICAL:** the scanner only sees the version string in the SSH greeting
+(`banner_only`), and a distro can patch a package without changing that string. So the rule's CRITICAL is capped at
+WARNING and the text says "possible — version match only; your distro may have patched it". Reading the installed
+package and checking it against the distro's own security data (`verified_package`) is the planned next step.
+
+The fix text follows the evidence too. Here `docker ps` (read-only, local daemon only) shows the port belongs to a
 container, so it says to rebuild the image instead of suggesting `apt-get`. A Debian or Ubuntu tag in the
 service's greeting gets the matching `apt-get` command. With no evidence, the advice stays generic.
 
+## Evidence grades
+
+| Grade | Meaning | Today |
+|---|---|---|
+| `verified_package` | installed package version read locally (dpkg-query / rpm) and compared against the distro's own security data; can say "vulnerable" or "patched" | not produced yet (no distro security data is bundled) |
+| `banner_only` | only a banner or version string is known. Text says "possible — version match only; your distro may have patched it", and severity never goes above WARNING | OpenSSH/vsftpd/ProFTPD/Exim greetings, `sudo -V`, `pkexec --version` |
+| `config_observed` | a fact read directly: listening socket, environment variable, config file line, file mode | ports, Docker API, Ollama, sshd settings, firewall, permissions |
+
+The grade appears in the text report (`Evidence:` line), in `--json` (field `evidence_grade`, schema
+[`schemas/findings-v1.json`](schemas/findings-v1.json), checked in CI) and in `--sarif` (`properties.evidence_grade`).
+Imported VulnHunter source-code findings are left ungraded because none of the three grades describes them.
+
 ## Speed and footprint
 
-`defensive-ai --no-color scan` of the whole machine with the demo target running: **1.38 s / 1.39 s / 1.42 s** (min /
-median / max of 3 timed runs), **27.8 MiB** peak RSS (`/usr/bin/time -v`). Measured 2026-11-27 on an 8-vCPU Intel Xeon
-with 15 GiB RAM, Debian 13, kernel 6.12, as a non-root user. Most of the time is spent waiting up to 0.5 s on silent
-ports while reading service greetings (56 listening TCP sockets on that machine). In a quick check, the same scan
-with `--no-banners` took 0.15-0.19 s.
+<!-- BEGIN:headline -->
+`defensive-ai --no-color scan` of the whole machine with the demo target running: **1.39 s / 1.39 s / 1.4 s** (min / median / max of 3 timed runs), **27.6 MiB** peak RSS (`/usr/bin/time -v`). Measured 2026-11-27T13:25:02-05:00 on 8 vCPU Intel(R) Xeon(R) Processor (KVM VM), 15.6 GiB RAM, Debian GNU/Linux 13 (trixie), Linux 6.12.113+ x86_64, Python 3.13.5, with 52 listening TCP sockets on the machine. Target result: `CVE-2024-6387-2222` reported as WARNING (banner_only, rule severity CRITICAL capped).
+Source: [results/timing.json](results/timing.json), [results/machine.json](results/machine.json) (raw files in `results/raw/timing/`).
+<!-- END:headline -->
 
 ## How it compares
 
 Same target, same machine. **These tools look at different things**, so finding counts aren't a score. Full commands,
 methodology and caveats: [COMPARISON.md](COMPARISON.md).
 
-| Tool | What it inspects | Internet needed | Scan time | Peak RAM | On the demo target |
+<!-- BEGIN:comparison -->
+| Tool | What it inspects | Internet needed | Scan time (min-max s, runs) | Peak RSS (MiB) | On the demo target |
 |---|---|---|---|---|---|
-| **defensive-ai** | live services (greetings) + host config | **no** | 1.38-1.42 s* | 27.8 MiB* | 1 CRITICAL: CVE-2024-6387, plain language + fix |
-| nmap 7.95 + vulners | live service | yes (sends the CPE to vulners.com) | 0.28-0.52 s | 50.1 MiB | 35 unique CVEs for OpenSSH 9.7 (incl. CVE-2024-6387), version-based |
-| nuclei 3.11.1 | live service | yes, to download templates | 472.9 s | 948.3 MiB | 3 *info* SSH facts, no CVE template for it |
-| Trivy 0.76.2 | the container **image's packages** | yes, to download its vuln DB | 0.11-0.17 s | 129.3 MiB | 49 unique vuln IDs, distro-aware (knows 9.7_p1-r4 is fixed) |
-| Grype 0.122.1 | the container **image's packages** | yes, to download its vuln DB | 3.52-5.34 s | 225.8 MiB | 102 unique vuln IDs (incl. CVE-2024-6387) |
-| Lynis 3.1.7 | the host's own config | no | 34.53 s | 103.6 MiB | 0 (audits the host, not other services) |
+| **defensive-ai** | live services (greetings) + host config | **no** | 1.39-1.4 (3) | 27.6 | CVE-2024-6387 WARNING (banner_only) |
+| nmap 7.95 + vulners | live service | yes (sends the CPE to vulners.com) | 0.28-0.52 (3) | 50.1 | 35 unique CVE IDs from 164 vulners entries; CVE-2024-6387 listed |
+| nuclei 3.11.1 | live service | yes, to download templates | 472.87-472.87 (1) | 948.3 | 3 results (3 info); CVE-2024-6387 not listed |
+| Trivy 0.76.2 | container image packages | yes, to download its vuln DB | 0.11-0.17 (3) | 129.4 | 49 unique vulnerability IDs; CVE-2024-6387 listed |
+| Grype 0.122.1 | container image packages | yes, to download its vuln DB | 3.52-5.34 (3) | 225.8 | 102 unique vulnerability IDs; CVE-2024-6387 listed |
+| Lynis 3.1.7 | host configuration | no | 34.53-34.53 (1) | 103.6 | 0 on the target (audits the host): 2 host warnings, 37 suggestions; CVE-2024-6387 not listed |
 
-<sub>*defensive-ai re-timed after the 2026-11-27 rule and fix-text update; the earlier benchmark run in COMPARISON.md
-measured 1.11-1.12 s and 25.6 MiB on the same machine when it had fewer listening ports. An interleaved A/B run showed
-the code change itself adds about 0.05 s and 1.5 MiB. The other rows are from that earlier benchmark.</sub>
+Source: [results/comparison.json](results/comparison.json) (raw files in `results/raw/comparison/`, measured 2026-11-27 (America/New_York), see COMPARISON.md for commands and methodology) and [results/timing.json](results/timing.json) for the defensive-ai row, which was re-measured with the current code at 2026-11-27T13:25:02-05:00.
+<!-- END:comparison -->
+
+## Rules
+
+<!-- BEGIN:rules -->
+Generated from [`src/defensive_ai/data/local_vulns.json`](src/defensive_ai/data/local_vulns.json) (ruleset `2026.11.27b`) and `src/defensive_ai/ai_infra.py` by `scripts/render_readme.py`.
+
+**Evidence rule:** a `banner_only` finding can never be reported above **WARNING**. The only way above it is `verified_package`: the installed package version read locally and matched against the distro's own security data. There are no other exceptions.
+
+| CVE / check | Matches | Evidence | Rule severity | Reported at most | Source |
+|---|---|---|---|---|---|
+| CVE-2024-6387 | OpenSSH version in the service greeting: 8.5p1 ≤ v < 9.8 or v < 4.4 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2024-6387 |
+| CVE-2018-15473 | OpenSSH version in the service greeting: v < 7.8 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2018-15473 |
+| CVE-2011-2523 | vsftpd version in the service greeting: 2.3.4 ≤ v < 2.3.5 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2011-2523 |
+| CVE-2015-3306 | ProFTPD version in the service greeting: 1.3.5 ≤ v < 1.3.5.1 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2015-3306 |
+| CVE-2019-10149 | Exim version in the service greeting: 4.87 ≤ v < 4.92 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2019-10149 |
+| CVE-2021-3156 | `sudo -V` reports sudo version 1.8.2 ≤ v < 1.9.5p2 | banner_only | CRITICAL | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2021-3156 |
+| CVE-2021-4034 | `pkexec --version` reports pkexec version v < 0.120 | banner_only | WARNING | WARNING | https://nvd.nist.gov/vuln/detail/CVE-2021-4034 |
+| port tcp/23 (Telnet) | listening on a non-loopback address | config_observed | CRITICAL | CRITICAL |  |
+| port tcp/21 (FTP) | listening on a non-loopback address | config_observed | WARNING | WARNING |  |
+| port tcp/22 (SSH) | listening on a non-loopback address | config_observed | WARNING | WARNING |  |
+| port tcp/3389 (Remote Desktop (RDP)) | listening on a non-loopback address | config_observed | CRITICAL | CRITICAL |  |
+| port tcp/5900 (VNC remote screen) | listening on a non-loopback address | config_observed | CRITICAL | CRITICAL |  |
+| port tcp/445 (Windows file sharing (SMB)) | listening on a non-loopback address | config_observed | WARNING | WARNING |  |
+| port tcp/139 (NetBIOS file sharing) | listening on a non-loopback address | config_observed | WARNING | WARNING |  |
+| port tcp/6379 (Redis database) | listening on a non-loopback address | config_observed | CRITICAL | CRITICAL |  |
+| port tcp/27017 (MongoDB database) | listening on a non-loopback address | config_observed | CRITICAL | CRITICAL |  |
+| port tcp/9200 (Elasticsearch) | listening on a non-loopback address | config_observed | CRITICAL | CRITICAL |  |
+| port tcp/11211 (Memcached) | listening on a non-loopback address | config_observed | WARNING | WARNING |  |
+| port tcp/2375 (Docker API (unencrypted)) | listening on a non-loopback address | config_observed | CRITICAL | CRITICAL | https://docs.docker.com/engine/daemon/remote-access/ |
+| port tcp/3306 (MySQL/MariaDB database) | listening on a non-loopback address | config_observed | WARNING | WARNING |  |
+| port tcp/5432 (PostgreSQL database) | listening on a non-loopback address | config_observed | WARNING | WARNING |  |
+| port udp/161 (SNMP) | listening on a non-loopback address | config_observed | WARNING | WARNING |  |
+| port udp/69 (TFTP) | listening on a non-loopback address | config_observed | WARNING | WARNING |  |
+| Ollama exposed | listener on 11434/tcp (or the OLLAMA_HOST port) on a non-loopback address | config_observed | ACTION NEEDED | ACTION NEEDED | https://docs.ollama.com/api/authentication |
+| Ollama configured open | OLLAMA_HOST in a systemd unit/drop-in or an `ollama` process environment binds a non-loopback address, nothing listening yet | config_observed | WARNING | WARNING | https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network |
+| sshd permitrootlogin | sshd_config: permitrootlogin in ['yes'] | config_observed | CRITICAL | CRITICAL | |
+| sshd passwordauthentication | sshd_config: passwordauthentication in ['yes'] (or unset) | config_observed | WARNING | WARNING | |
+| sshd permitemptypasswords | sshd_config: permitemptypasswords in ['yes'] | config_observed | CRITICAL | CRITICAL | |
+| sshd x11forwarding | sshd_config: x11forwarding in ['yes'] | config_observed | WARNING | WARNING | |
+| sshd maxauthtries | sshd_config: maxauthtries > 4 (unset counts as 6) | config_observed | WARNING | WARNING | |
+| permissions /etc/shadow | mode wider than 640 | config_observed | CRITICAL | CRITICAL | |
+| permissions /etc/gshadow | mode wider than 640 | config_observed | CRITICAL | CRITICAL | |
+| permissions /etc/passwd | mode wider than 644 | config_observed | CRITICAL | CRITICAL | |
+| permissions /etc/sudoers | mode wider than 440 | config_observed | CRITICAL | CRITICAL | |
+| permissions /etc/ssh/sshd_config | mode wider than 644 | config_observed | WARNING | WARNING | |
+| permissions /etc/crontab | mode wider than 644 | config_observed | WARNING | WARNING | |
+
+Range notes:
+- CVE-2024-6387: Qualys advisory (https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt): 8.5p1 <= OpenSSH < 9.8p1, and OpenSSH < 4.4p1 unless backport-patched for CVE-2006-5051 / CVE-2008-4109. Upper bounds are written as 9.8 and 4.4 (not 9.8p1 / 4.4p1) so the fixed releases' non-portable banners 'OpenSSH_9.8' and 'OpenSSH_4.4' are not flagged; every portable version inside the advisory's ranges still matches.
+- CVE-2018-15473: NVD lists cpe openbsd:openssh versionEndIncluding 7.7 ('OpenSSH through 7.7'); 7.7p1 is the portable build of 7.7, and 7.8 is the first fixed release, so the range is < 7.8.
+<!-- END:rules -->
 
 ## Why this is different
 
 - **Fully offline.** All knowledge ships in the package: MITRE ATT&CK-mapped patterns, vulnerability and
   misconfiguration rules, and playbooks. An internet guard blocks outbound connections while the agent runs.
-- **Tiny footprint.** About a second and under 30 MiB of RAM, with one dependency (PyYAML). It fits a Pi or an
-  old mini PC that stays on all the time.
-- **Plain-language findings with suggested fixes.** Every finding says what was found, why it matters to a
-  non-expert, and what to do, using fix text based on evidence (container vs distro vs unknown).
+- **Small footprint.** One dependency (PyYAML); timing and memory above. It fits a Pi or an old mini PC that stays on.
+- **Evidence-graded, plain-language findings with suggested fixes.** Every finding says what was found, how we
+  know it, why it matters to a non-expert, and what to do.
+- **Checks AI infrastructure** that general host scanners ignore: an Ollama API reachable from the network, and the
+  Docker API without TLS.
 - **Playbook-driven response.** One agent picks YAML playbooks, links related alerts into one incident, and
   plans containment such as firewall blocks, closing ports and staged SSH hardening. Everything is a preview
   until you pass `--apply`.
 
-**What it doesn't do:** other tools find far more CVEs. nmap+vulners lists every CVE for a version but needs
-internet. Trivy and Grype are distro-aware and thorough, but they scan images and packages, not the services
-actually listening on a machine. defensive-ai's bundled ruleset is small (5 banner rules), and a version match is
-reported as "likely" because distros backport fixes. Use it as an offline first pass that explains itself, alongside
-those tools.
+**What it doesn't do:** Trivy and Grype already do distro-aware vulnerability matching for container images and
+filesystems and find far more CVEs; Lynis audits host configuration; nmap+vulners matches network banners but needs
+internet for the CVE lookup. defensive-ai scans the live host offline, grades its evidence, and explains itself. Its
+bundled ruleset is small (see Rules). Use it alongside those tools, not instead of them.
 
 ## Before / after examples
 
-[examples/before-after/](examples/before-after/) has three reproducible Docker cases (`./run-all.sh`), each showing
+[examples/before-after/](examples/before-after/) has reproducible Docker cases (`./run-all.sh`), each showing
 plain-English output before and after a fix:
 
 | Case | Caught before, gone after |
@@ -83,6 +155,7 @@ plain-English output before and after a fix:
 | SSH: `PermitRootLogin yes`, `PasswordAuthentication yes` vs hardened | CRITICAL root login, WARNING password login, WARNING too many tries |
 | Docker API on `tcp://0.0.0.0:2375` vs local socket only | CRITICAL unencrypted Docker API reachable |
 | Redis bound to `0.0.0.0` vs `127.0.0.1` | CRITICAL Redis reachable |
+| Ollama with `OLLAMA_HOST=0.0.0.0:11434` (the official image's default) vs `127.0.0.1:11434` | ACTION NEEDED Ollama API reachable |
 
 A "missing firewall" case was left out because it can't be shown honestly inside a container (see that README).
 
@@ -103,7 +176,7 @@ defensive-ai scan           # check this machine (read-only)
 defensive-ai simulate       # watch the agent stop a made-up multi-vector attack
 defensive-ai defend --signals examples/signals.json --auth-log /var/log/auth.log
 defensive-ai playbooks --show multi-vector-defense
-pip install pytest && pytest   # 66 tests
+pip install pytest jsonschema && pytest
 ```
 
 Add `--report out.md`, `--json out.json` or `--sarif out.sarif` to save a report, and `--fail-on CRITICAL` to use it in scripts.
@@ -154,17 +227,21 @@ src/defensive_ai/
   toolbox.py              shared tools used by playbooks
   playbooks.py            YAML playbook loader/executor
   scanner.py              VulnHunter connector + offline local scanner
+  ai_infra.py             AI-infrastructure checks (Ollama)
   platform_hints.py       evidence for fix text: docker-proxy / local `docker ps`, banner distro tag, os-release
   correlate.py            multi-vector correlation, auth.log parsing
   mitigate.py             dry-run/apply defensive actions (ufw / nftables / iptables)
   common.py               severity levels, version compare, air-gap guard
-  data/attack_kb.json     27 ATT&CK techniques (defensive-only)
+  data/attack_kb.json     ATT&CK techniques (defensive-only)
   data/local_vulns.json   offline port / banner / sshd / permission / component rules
-  playbooks/*.yaml        5 operational playbooks
-tests/                    pytest suite (66 tests)
+  playbooks/*.yaml        operational playbooks
+tests/                    pytest suite
 examples/                 signals.json, auth.log, before-after/ (reproducible Docker cases)
 demo.sh                   one-command catch demo (Linux + Docker)
 architecture.svg          architecture diagram, from the source
+schemas/findings-v1.json  JSON Schema for --json output
+results/                  measured results (*.json) + raw files; `make results` renders README numbers
+scripts/                  build_results.py, render_readme.py
 COMPARISON.md             measured comparison vs free open-source scanners
 THREAT_MODEL.md           assets, attack surfaces, residual risks
 docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUNTER_BRIDGE.md, demo-terminal.png
@@ -172,7 +249,13 @@ docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUN
 
 ## Scope and limits
 This project is the offline host-defense CLI. Defense against prompt injection and unsafe tool calls in AI agents is a
-separate companion project. Version-based CVE matches are "likely" because distros backport fixes, so confirm them with
-your package manager. The scanner inspects the machine it runs on (or a folder given with `--root`). Network-wide sensing
+separate companion project. Version-based CVE matches are graded `banner_only` (capped at WARNING) because distros backport
+fixes, so confirm them with your package manager. The scanner inspects the machine it runs on (or a folder given with `--root`). Network-wide sensing
 (Suricata/Zeek on a mirrored port) feeds `defend` as signals (see [docs/ROADMAP.md](docs/ROADMAP.md)). Defensive use
 only. Licensed Apache-2.0.
+
+## Related projects
+
+- **ToolStrike** (Attack Surface Mapper): attacks the agent and maps its tool-call attack surface.
+- **Defensive Skill Packager guard**: defends the agent against prompt injection and unsafe tool calls.
+- **Local Cost Ladder**: measures what that safety costs in joules on local hardware.

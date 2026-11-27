@@ -16,11 +16,14 @@
 #   3. waits until the SSH greeting is served (not just until Docker's proxy opens the port)
 #   4. uses `defensive-ai` from PATH, else ./.venv, else creates ./.venv and `pip install`s this repo
 #   5. runs `defensive-ai --no-color scan` (read-only, safe preview) and prints a short summary:
-#      the target's plain-language finding and the suggested fix
+#      the target's finding, its evidence grade, the plain-language explanation and the suggested fix.
+#      The target is reported as WARNING, not CRITICAL: the scanner only sees the version in the SSH
+#      greeting (evidence grade banner_only), and banner_only findings are capped at WARNING because
+#      a distro can patch a package without changing that version string.
 #   6. stops and removes the container on exit (trap), even on error or Ctrl-C
 #
-# Exit code: `defensive-ai scan` exits 0 unless --fail-on is given (see cli.py `_exit`), so CRITICAL
-# findings do not stop this script. Its exit code is still captured explicitly (`|| scan_rc=$?`)
+# Exit code: `defensive-ai scan` exits 0 unless --fail-on is given (see cli.py `_exit`), so findings
+# do not stop this script. Its exit code is still captured explicitly (`|| scan_rc=$?`)
 # so `set -e` can never skip the summary. demo.sh exits 0 if the target's CVE-2024-6387 finding
 # was reported, 1 if it was not, 2 on setup errors.
 # Note: the scan covers the WHOLE machine, so other services already running on it show up too;
@@ -110,10 +113,13 @@ order = ["CRITICAL", "ACTION NEEDED", "WARNING", "OK"]
 c = collections.Counter(x["severity"] for x in f)
 print(f"defensive-ai reported {len(f)} finding(s) on this machine: " +
       ", ".join(f"{c[s]} {s}" for s in order if c[s]))
-tgt = [x for x in f if x.get("evidence", {}).get("port") in (int(port), port) or x["id"].endswith("-" + port)]
+tgt = [x for x in f if (x.get("details") or {}).get("port") in (int(port), port) or x["id"].endswith("-" + port)]
 if tgt:
     for x in tgt:
         print(f"Demo target (port {port}): [{x['severity']}] {x['title']}")
+        rs = (x.get("details") or {}).get("rule_severity")
+        print(f"  {'evidence:':<16}{x.get('evidence_grade')}" +
+              (f" (rule severity {rs}, capped at {x['severity']}: version match only)" if rs and rs != x["severity"] else ""))
         for label, text in (("plain language", x["why_it_matters"]), ("suggested fix", x["what_to_do"])):
             print(textwrap.fill(text, width=100, initial_indent=f"  {label + ':':<16}", subsequent_indent=" " * 18))
 else:

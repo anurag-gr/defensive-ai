@@ -1,5 +1,10 @@
 # defensive-ai vs. other free, open-source scanners
 
+> **Note (2026-11-27):** this page records the original comparison run. Since then the defensive-ai finding on the
+> target is reported as **WARNING** with evidence grade `banner_only` (rule severity CRITICAL, capped because only the
+> greeting version is known), and it was re-timed with the current code. Current numbers, built from raw files:
+> [results/](results/) and the README. Raw files for this page: `results/raw/comparison/`.
+
 Measured on 2026-11-27 against one deliberately outdated SSH server running in Docker on the same
 machine. Every number below comes from a real run; raw outputs were kept alongside the run.
 
