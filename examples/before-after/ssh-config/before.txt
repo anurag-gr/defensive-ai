@@ -14,6 +14,8 @@ What we found
   What we found:    In the SSH server settings, permitrootlogin is yes.
   Why it matters:   The administrator (root) account can log in directly over the network.
   What to do:       Set 'PermitRootLogin no' and log in as a normal user.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
   Attack type (MITRE ATT&CK): T1110, T1078
 
 [ACT!] ACTION NEEDED  No active firewall was detected
@@ -23,24 +25,32 @@ What we found
     on the network.
   What to do:       Turn on a firewall that blocks incoming connections by default and allows
     only what you need.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
   Attack type (MITRE ATT&CK): T1562.004
 
 [WARN] WARNING  SSH is reachable from the network
   What we found:    SSH is listening on port 22/tcp on every network connection on this machine.
   Why it matters:   SSH remote login is available.
   What to do:       Keep SSH limited to your local network and use keys instead of passwords.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
   Attack type (MITRE ATT&CK): T1133, T1021.004
 
 [WARN] WARNING  SSH setting 'maxauthtries' is risky
   What we found:    In the SSH server settings, maxauthtries is not set (the default allows it).
   Why it matters:   Each connection may try many passwords before being cut off.
   What to do:       Set 'MaxAuthTries 3'.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
   Attack type (MITRE ATT&CK): T1110
 
 [WARN] WARNING  SSH setting 'passwordauthentication' is risky
   What we found:    In the SSH server settings, passwordauthentication is yes.
   Why it matters:   Password logins are allowed, so attackers can try to guess passwords.
   What to do:       Use SSH keys and set 'PasswordAuthentication no'.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
   Attack type (MITRE ATT&CK): T1110
 
 What we're doing to protect you

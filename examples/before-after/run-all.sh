@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 rc=0
-for c in ssh-config docker-api redis-exposed; do
+for c in ssh-config docker-api redis-exposed ollama-exposed; do
   printf '\n######## %s ########\n' "$c"
   bash "$c/run.sh" || rc=1
 done

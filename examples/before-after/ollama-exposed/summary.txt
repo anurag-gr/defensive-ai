@@ -1,0 +1,6 @@
+Caught in BEFORE, gone in AFTER:
+  [ACTION NEEDED] Ollama API port 11434 is reachable from the network
+      why: Ollama's docs say its local API "does not require authentication" (https://docs.ollama.com/api/authentication). Anyone who can reach this port can run your models, use your CPU/GPU, and pull or delete models.
+      fix: Bind Ollama to this machine only: set OLLAMA_HOST=127.0.0.1:11434 (or remove the setting; 127.0.0.1:11434 is the default per https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network) and restart Ollama. If other machines really need it, put it behind a reverse proxy that requires a login, or firewall the port to trusted addresses.
+Unchanged (present in both, not part of this example):
+  [ACTION NEEDED] No active firewall was detected

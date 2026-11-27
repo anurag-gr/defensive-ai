@@ -17,12 +17,16 @@ What we found
     on the network.
   What to do:       Turn on a firewall that blocks incoming connections by default and allows
     only what you need.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
   Attack type (MITRE ATT&CK): T1562.004
 
 [WARN] WARNING  SSH is reachable from the network
   What we found:    SSH is listening on port 22/tcp on every network connection on this machine.
   Why it matters:   SSH remote login is available.
   What to do:       Keep SSH limited to your local network and use keys instead of passwords.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
   Attack type (MITRE ATT&CK): T1133, T1021.004
 
 What we're doing to protect you

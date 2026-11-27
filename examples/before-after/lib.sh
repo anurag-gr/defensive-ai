@@ -3,8 +3,8 @@
 #
 # How a case works:
 #   1. start a pinned container with the "before" setting, on --network none (nothing can reach it)
-#   2. snapshot what defensive-ai reads on a real machine: /proc/net/{tcp,tcp6,udp,udp6} and the SSH
-#      server config, copied out of the container with `docker exec cat` into a temp folder
+#   2. snapshot what defensive-ai reads on a real machine: /proc/net/{tcp,tcp6,udp,udp6}, process names and
+#      environments (/proc/<pid>/comm, environ) and the SSH server config, copied out of the container with `docker exec cat` into a temp folder
 #   3. run `defensive-ai scan --root <that folder> --no-banners` (read-only, offline)
 #   4. repeat with the "after" setting, then print what disappeared
 # The containers are removed on exit (trap), even on error or Ctrl-C.
@@ -75,6 +75,12 @@ ba_snapshot() {
   local name="$1" dest="$2"
   mkdir -p "$dest/proc/net" "$dest/etc/ssh/sshd_config.d"
   for f in tcp tcp6 udp udp6; do docker exec "$name" cat "/proc/net/$f" > "$dest/proc/net/$f" 2>/dev/null || rm -f "$dest/proc/net/$f"; done
+  # process names + environments (the Ollama check reads OLLAMA_HOST from an `ollama` process); demo containers only
+  for pid in $(docker exec "$name" sh -c 'cd /proc && ls -d [0-9]*' 2>/dev/null || true); do
+    mkdir -p "$dest/proc/$pid"
+    docker exec "$name" cat "/proc/$pid/comm" > "$dest/proc/$pid/comm" 2>/dev/null || true
+    docker exec "$name" cat "/proc/$pid/environ" > "$dest/proc/$pid/environ" 2>/dev/null || true
+  done
   docker exec "$name" cat /etc/ssh/sshd_config > "$dest/etc/ssh/sshd_config" 2>/dev/null || rm -f "$dest/etc/ssh/sshd_config"
   for f in $(docker exec "$name" sh -c 'ls /etc/ssh/sshd_config.d/*.conf 2>/dev/null' || true); do
     docker exec "$name" cat "$f" > "$dest/etc/ssh/sshd_config.d/$(basename "$f")"

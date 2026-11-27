@@ -13,9 +13,15 @@ What we found
 [CRIT] CRITICAL  Docker API (unencrypted) is reachable from the network
   What we found:    Docker API (unencrypted) is listening on port 2375/tcp on every network
     connection on this machine.
-  Why it matters:   The unencrypted Docker API gives full control of the machine to anyone who
-    can reach it.
-  What to do:       Disable TCP access to Docker or require TLS (port 2376).
+  Why it matters:   The Docker API without TLS lets anyone who can reach this port control
+    Docker, which amounts to root on this machine. Docker's docs warn: "If steps aren't taken to
+    secure the connection, it's possible for remote non-root users to gain root access on the
+    host."
+  What to do:       Stop Docker listening on tcp:// (keep the local socket, or reach it over SSH
+    with DOCKER_HOST=ssh://...), or require TLS client certificates on port 2376 as Docker's
+    docs describe.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
   Attack type (MITRE ATT&CK): T1190, T1068
 
 [ACT!] ACTION NEEDED  No active firewall was detected
@@ -25,6 +31,8 @@ What we found
     on the network.
   What to do:       Turn on a firewall that blocks incoming connections by default and allows
     only what you need.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
   Attack type (MITRE ATT&CK): T1562.004
 
 What we're doing to protect you
