@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1680" height="2260" viewBox="0 0 1680 2260" role="img">
   <title>defensive-ai architecture</title>
-  <desc>Layered architecture of the defensive-ai CLI (v0.1.0): command entry, airgap_guard-wrapped DefensiveAgent, playbook engine and bundled YAML playbooks, shared toolbox TOOLS, built-in scanner, optional VulnHunterConnector modes (results-dir, bridge-url, command, unavailable fallback), correlate.py, mitigate.py, offline data files, and reports. There is no separate simulator module: cli.cmd_simulate() plus agent.simulated_signals() plus DefensiveAgent.run("simulate").</desc>
+  <desc>Layered architecture of the defensive-ai CLI (v0.1.0): command entry, airgap_guard-wrapped DefensiveAgent, playbook engine and bundled YAML playbooks, shared toolbox TOOLS, built-in scanner, optional VulnHunterConnector modes (results-dir, bridge-url, command, unavailable fallback), correlate.py, mitigate.py, offline data files, and reports. There is no separate simulator module: cli.cmd_simulate() plus agent.simulated_signals() plus DefensiveAgent.run(&quot;simulate&quot;).</desc>
   <rect width="100%" height="100%" fill="#f7f8fa"/>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
@@ -14,8 +14,8 @@
   <text x="32.0" y="36.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" font-style="normal" fill="#111827" text-anchor="start">defensive-ai architecture  ·  v0.1.0</text>
   <text x="32.0" y="58.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Single-agent, air-gapped host-defense CLI. Every box and arrow is taken from source (src/defensive_ai, playbooks/*.yaml, data/, pyproject.toml).</text>
   <rect x="32.0" y="70.0" width="1616.0" height="44.0" rx="6" fill="#fff7ed" stroke="#c2410c" stroke-width="1.2"/>
-  <text x="46.0" y="88.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#9a3412" text-anchor="start">Simulate is not a separate module.  cli.cmd_simulate() calls agent.simulated_signals(), then DefensiveAgent(apply=False).run("simulate", …).</text>
-  <text x="46.0" y="106.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#9a3412" text-anchor="start">Job "simulate" triggers playbooks multi-vector-defense and credential-and-brute-force.  Details are in the callout in layer 2.</text>
+  <text x="46.0" y="88.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#9a3412" text-anchor="start">Simulate is not a separate module.  cli.cmd_simulate() calls agent.simulated_signals(), then DefensiveAgent(apply=False).run(&quot;simulate&quot;, …).</text>
+  <text x="46.0" y="106.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#9a3412" text-anchor="start">Job &quot;simulate&quot; triggers playbooks multi-vector-defense and credential-and-brute-force.  Details are in the callout in layer 2.</text>
   <rect x="24.0" y="126.0" width="1632.0" height="208.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.15"/>
   <text x="40.0" y="146.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4b5563" text-anchor="start">1   Command-line entry</text>
   <rect x="40.0" y="154.0" width="280.0" height="164.0" rx="8" fill="#eef3f8" stroke="#1e3a5f" stroke-width="1.7"/>
@@ -46,7 +46,7 @@
   <text x="874.0" y="178.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#1e3a5f" text-anchor="start">simulate</text>
   <text x="874.0" y="194.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">cli.py</text>
   <text x="874.0" y="209.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cmd_simulate()</text>
-  <text x="874.0" y="229.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ run("simulate")</text>
+  <text x="874.0" y="229.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ run(&quot;simulate&quot;)</text>
   <rect x="1122.0" y="154.0" width="250.0" height="164.0" rx="8" fill="#eef0fa" stroke="#3730a3" stroke-width="1.7"/>
   <rect x="1123.2" y="155.2" width="247.6" height="5.0" rx="2" fill="#3730a3" stroke="#3730a3" stroke-width="0"/>
   <text x="1136.0" y="178.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" font-style="normal" fill="#3730a3" text-anchor="start">playbooks</text>
@@ -71,7 +71,7 @@
   <text x="70.0" y="491.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">run(job):  new_context() → loop max_rounds=6: select_next(ctx, job) → execute(pb, ctx) → write_report(ctx)</text>
   <text x="70.0" y="508.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">select_next() takes the unused playbook with the lowest priority whose triggers.jobs contain the job</text>
   <text x="70.0" y="525.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">and whose triggers.techniques match known ATT&amp;CK ids (an empty list matches every such job).</text>
-  <text x="70.0" y="542.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">wrappers:  scan() → run("scan")    defend() → run("defend")    status() → run("status")</text>
+  <text x="70.0" y="542.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">wrappers:  scan() → run(&quot;scan&quot;)    defend() → run(&quot;defend&quot;)    status() → run(&quot;status&quot;)</text>
   <rect x="1080.0" y="420.0" width="544.0" height="158.0" rx="8" fill="#fafaf9" stroke="#57534e" stroke-width="1.7"/>
   <rect x="1081.2" y="421.2" width="541.6" height="5.0" rx="2" fill="#57534e" stroke="#57534e" stroke-width="0"/>
   <text x="1094.0" y="444.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13.5" font-weight="700" font-style="normal" fill="#57534e" text-anchor="start">How simulate actually runs</text>
@@ -79,7 +79,7 @@
   <text x="1094.0" y="475.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">cli.cmd_simulate()  (cli.py:178–184)</text>
   <text x="1094.0" y="491.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  1. signals = simulated_signals()     # agent.py:82–102, RFC 5737 IPs</text>
   <text x="1094.0" y="507.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  2. DefensiveAgent(apply=False, airgap=…)</text>
-  <text x="1094.0" y="523.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">     .run("simulate", signals=signals, …)</text>
+  <text x="1094.0" y="523.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">     .run(&quot;simulate&quot;, signals=signals, …)</text>
   <text x="1094.0" y="539.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  3. prints the defend-style report; returns 0</text>
   <text x="1094.0" y="555.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">No simulator.py (or other simulate module) exists.</text>
   <rect x="24.0" y="632.0" width="1632.0" height="250.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.15"/>
@@ -183,7 +183,7 @@
   <rect x="1351.2" y="935.2" width="245.6" height="5.0" rx="2" fill="#854d0e" stroke="#854d0e" stroke-width="0"/>
   <text x="1364.0" y="958.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="700" font-style="normal" fill="#854d0e" text-anchor="start">check_airgap_readiness</text>
   <text x="1364.0" y="974.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#4b5563" text-anchor="start">toolbox.py  TOOLS</text>
-  <text x="1364.0" y="989.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ ctx["airgap"]</text>
+  <text x="1364.0" y="989.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">→ ctx[&quot;airgap&quot;]</text>
   <text x="1364.0" y="1006.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">tool(ctx, **args) → dict</text>
   <rect x="24.0" y="1168.0" width="1632.0" height="688.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.15"/>
   <text x="40.0" y="1188.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4b5563" text-anchor="start">5   Modules and integrations</text>
@@ -198,9 +198,13 @@
   <text x="54.0" y="1321.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  check_sshd()       check_firewall()</text>
   <text x="54.0" y="1338.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  check_permissions()    check_components()</text>
   <text x="54.0" y="1355.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Rules come from local_vulns.json.</text>
-  <text x="54.0" y="1372.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">engine is "local", or "vulnhunter+local"</text>
+  <text x="54.0" y="1372.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">engine is &quot;local&quot;, or &quot;vulnhunter+local&quot;</text>
   <text x="54.0" y="1389.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">when the connector returns findings.</text>
   <text x="54.0" y="1406.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Read-only: scan() changes nothing.</text>
+  <text x="54.0" y="1423.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Fix text: platform_hints.py:162 fix_plan(),</text>
+  <text x="54.0" y="1440.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  called at scanner.py:200 and :360; evidence:</text>
+  <text x="54.0" y="1457.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  docker-proxy cmdline :82, local docker ps :124,</text>
+  <text x="54.0" y="1474.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  banner distro tag :52, /etc/os-release :60.</text>
   <rect x="568.0" y="1198.0" width="480.0" height="292.0" rx="8" fill="#f6f0fb" stroke="#6b21a8" stroke-width="1.7" stroke-dasharray="6 3.5"/>
   <rect x="569.2" y="1199.2" width="477.6" height="5.0" rx="2" fill="#6b21a8" stroke="#6b21a8" stroke-width="0"/>
   <text x="582.0" y="1222.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="14.5" font-weight="700" font-style="normal" fill="#6b21a8" text-anchor="start">VulnHunterConnector  (optional)</text>
@@ -213,7 +217,7 @@
   <text x="582.0" y="1337.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">2. bridge-url    VULNHUNTER_URL   POST /scan</text>
   <text x="582.0" y="1353.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">   host must be local unless allow_remote</text>
   <text x="582.0" y="1370.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">3. command       VULNHUNTER_CMD + [target]</text>
-  <text x="582.0" y="1387.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">   JSON {"findings": [...]} on stdout</text>
+  <text x="582.0" y="1387.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">   JSON {&quot;findings&quot;: [...]} on stdout</text>
   <text x="582.0" y="1404.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">4. unavailable   fall back to built-in scanner</text>
   <text x="582.0" y="1421.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">--no-vulnhunter skips the connector.</text>
   <rect x="1096.0" y="1198.0" width="480.0" height="292.0" rx="8" fill="#eef3fb" stroke="#1e40af" stroke-width="1.7"/>
@@ -242,7 +246,7 @@
   <text x="54.0" y="1679.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  block_ip, block_outbound, close_port,</text>
   <text x="54.0" y="1696.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  enable_firewall, fix_permissions,</text>
   <text x="54.0" y="1712.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  harden_ssh  (staged; sshd is not reloaded)</text>
-  <text x="54.0" y="1729.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Other types stay status="manual":</text>
+  <text x="54.0" y="1729.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Other types stay status=&quot;manual&quot;:</text>
   <text x="54.0" y="1745.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  lock_account, isolate_host, update_package,</text>
   <text x="54.0" y="1762.4" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  code_fix, review_ports, review_config.</text>
   <text x="54.0" y="1779.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Allow-list: DEFENSIVE_AI_ALLOWLIST</text>
@@ -275,7 +279,7 @@
   <text x="1110.0" y="1727.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  VulnHunter bridge is on-site</text>
   <text x="1110.0" y="1744.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">    (if VULNHUNTER_URL is set)</text>
   <text x="1110.0" y="1760.6" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">  No internet proxy required</text>
-  <text x="1110.0" y="1777.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Results stored on ctx["airgap"].</text>
+  <text x="1110.0" y="1777.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" font-weight="normal" font-style="normal" fill="#111827" text-anchor="start">Results stored on ctx[&quot;airgap&quot;].</text>
   <rect x="24.0" y="1880.0" width="1632.0" height="172.0" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.15"/>
   <text x="40.0" y="1900.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="normal" fill="#4b5563" text-anchor="start">6   Console and reports</text>
   <rect x="40.0" y="1908.0" width="500.0" height="126.0" rx="8" fill="#e6f7f5" stroke="#115e59" stroke-width="1.7"/>
@@ -313,7 +317,7 @@
   <text x="620.0" y="2106.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">airgap_guard wrapper</text>
   <rect x="800.0" y="2092.0" width="22.0" height="14.0" rx="3" fill="#f6f0fb" stroke="#6b21a8" stroke-width="1.3" stroke-dasharray="6 3.5"/>
   <text x="830.0" y="2106.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Optional VulnHunter integration</text>
-  <text x="32.0" y="2138.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Source of every label: src/defensive_ai/{cli,agent,playbooks,toolbox,scanner,correlate,mitigate,common}.py</text>
+  <text x="32.0" y="2138.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Source of every label: src/defensive_ai/{cli,agent,playbooks,toolbox,scanner,platform_hints,correlate,mitigate,common}.py</text>
   <text x="32.0" y="2156.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">plus src/defensive_ai/playbooks/*.yaml, src/defensive_ai/data/*.json, and pyproject.toml.  There is no simulator.py.</text>
   <text x="32.0" y="2182.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Entry points: pyproject.toml [project.scripts]  defensive-ai = defensive_ai.cli:main    ·    __main__.py imports cli.main.</text>
   <text x="32.0" y="2200.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Job inputs:  scan --root --target --vulnhunter-results --no-vulnhunter    defend --signals FILE.json --auth-log    status --root    simulate uses simulated_signals() only.</text>

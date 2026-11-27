@@ -47,7 +47,7 @@ replacement for these tools.
 ## Exact commands (each wrapped in `/usr/bin/time -v -o <file>` for time and peak RSS)
 
 ```bash
-# defensive-ai (from /workspace/defensive-ai, existing .venv, run as a normal user)
+# defensive-ai (from a local clone of this repo, existing .venv, run as a normal user)
 .venv/bin/defensive-ai --no-color scan
 # nmap + vulners
 nmap -sV --script vulners -p 2222 127.0.0.1
