@@ -399,12 +399,12 @@ demo.sh                   one-command catch demo (Linux + Docker)
 architecture.svg          architecture diagram, from the source
 schemas/findings-v2.json  JSON Schema for --json output
 results/                  measured results (*.json) + raw files; `make results` renders README numbers
-scripts/                  build_results.py, render_readme.py, corpus_scan.sh, h5b_scan.sh, h5b_build.py, compare_tools.sh, laptop_scan.sh
+scripts/                  build_results.py, render_readme.py, corpus_scan.sh, h5b_scan.sh, h5b_build.py, compare_tools.sh, laptop_scan.sh, make_social_preview.py
 corpus/                   H5 labeled corpus and corpus/h5b/ (larger official OpenSSH corpus)
 PREREGISTRATION.md        preregistered hypotheses H5 and H5b, metrics, decision rule, addenda
 COMPARISON.md             measured comparison vs free open-source scanners
 THREAT_MODEL.md           assets, attack surfaces, residual risks
-docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUNTER_BRIDGE.md, RESUME_LINE.md, demo.gif, demo.cast, demo-terminal.png
+docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUNTER_BRIDGE.md, RESUME_LINE.md, demo.gif, demo.cast, demo-terminal.png, social-preview.png
 ```
 
 ## Prior art and what is different
