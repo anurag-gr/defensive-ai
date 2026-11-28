@@ -3,7 +3,17 @@
 [![CI](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml)
 
 <!-- BEGIN:claim -->
-**On 310 labeled (image, CVE) pairs, distro-aware matching had 2/267 (0.75%, 95% CI 0.21-2.69%) false positives versus 71/267 (26.59%, 95% CI 21.65-32.20%) for version-only matching, with 0 false negatives each. The 95% intervals do not overlap and B's is lower, on both all labels and tracker-only labels, so H5b is supported.** Trivy (reported, not in the decision) had 0/267 (0.00%, 95% CI 0.00-1.42%) false positives and 0 false negatives on this corpus. The earlier 50-pair run was inconclusive: version-only 10/40 (25.00%, 95% CI 14.19-40.19%) vs distro-aware 2/40 (5.00%, 95% CI 1.38-16.50%), intervals overlapped (H5: inconclusive). Source: [results/h5b.json](results/h5b.json), [results/corpus.json](results/corpus.json).
+**defensive-ai is a fully offline host-security scanner.** It never fetches data while scanning, grades the evidence behind every finding (a version-banner match is capped at WARNING), checks for exposed AI infrastructure (Ollama, Docker API, MCP HTTP/SSE, Open WebUI, OpenClaw), and fixes through playbooks that show a diff, back the file up, re-scan to verify and roll back.
+
+Distro-aware package matching is not new: Trivy does it too, and it also had 0/267 false positives here (Trivy needs internet to download its vulnerability database; defensive-ai reads offline snapshots). On a preregistered OpenSSH corpus of 267 not-affected pairs in a 310-pair corpus (62 images × 5 CVEs), checking the installed package against the distro's own security data cut false positives from 71/267 to 2/267 **versus naive version-only matching** (with 0 false negatives each; the 95% intervals do not overlap on all labels or tracker-only labels, so H5b is supported). Sensitivity is 43/43 (100.00%, 95% CI 91.80-100.00%) on the affected pairs.
+
+| Method (same corpus) | False positives on the 267 not-affected pairs | Detected on the 43 affected pairs (sensitivity) |
+|---|---|---|
+| naive version-only matching (`scan --version-only`) | 71/267 (26.59%, 95% CI 21.65-32.20%) | 43/43 (100.00%, 95% CI 91.80-100.00%) |
+| defensive-ai distro-aware (`scan`) | 2/267 (0.75%, 95% CI 0.21-2.69%) | 43/43 (100.00%, 95% CI 91.80-100.00%) |
+| Trivy (reported, not in the decision) | 0/267 (0.00%, 95% CI 0.00-1.42%) | 43/43 (100.00%, 95% CI 91.80-100.00%) |
+
+The earlier 50-pair run was inconclusive: version-only 10/40 (25.00%, 95% CI 14.19-40.19%) vs distro-aware 2/40 (5.00%, 95% CI 1.38-16.50%), intervals overlapped (H5: inconclusive). Source: [results/h5b.json](results/h5b.json), [results/corpus.json](results/corpus.json).
 <!-- END:claim -->
 
 > **Portfolio thesis:** "Can a $1,200 laptop run an AI agent that is both safe and cheap?" ToolStrike attacks the

@@ -86,9 +86,16 @@ def test_resume_line_numbers_match_results():
     sys.path.insert(0, str(ROOT / "scripts"))
     import render_readme as rr
     text = (ROOT / "docs/RESUME_LINE.md").read_text()
-    assert rr.current_resume_line() in text
-    assert rr.earlier_h5_resume_line() in text
-    assert "## Earlier version (H5, inconclusive)" in text
+    head, _, history = text.partition("## History")
+    assert rr.current_resume_line() in head
+    assert rr.previous_h5b_resume_line() in history
+    assert rr.earlier_h5_resume_line() in history
+    assert "### Earlier version (H5, inconclusive)" in history
+    # honesty: the current line shows Trivy's row and never calls distro-aware matching new
+    h5b = json.loads((ROOT / "results/h5b.json").read_text())
+    c = h5b["label_sets"]["all_labels"]["C_trivy"]["FP"]
+    assert f"Trivy also {c['k']}/{c['n']}" in head
+    assert "not-affected pairs in a" in head and "267 checks" not in text
 
 
 def test_check_fails_when_resume_line_number_is_edited(tmp_path):
@@ -100,3 +107,23 @@ def test_check_fails_when_resume_line_number_is_edited(tmp_path):
     assert "71/267" in text
     path.write_text(text.replace("71/267", "70/267", 1))
     assert run("render_readme.py", "--check", cwd=tmp_path).returncode == 1
+
+
+def test_sensitivity_ci_comes_from_results_and_is_in_claim_and_resume():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import render_readme as rr
+    import build_results as br
+    h5b = json.loads((ROOT / "results/h5b.json").read_text())
+    s = h5b["label_sets"]["all_labels"]
+    for m in ("A_version_only", "B_distro_aware", "C_trivy"):
+        fn = s[m]["FN"]
+        w = rr.sensitivity(fn)
+        assert w == br.wilson(fn["n"] - fn["k"], fn["n"])
+        assert w["k"] + fn["k"] == fn["n"]
+    w = rr.sensitivity(s["B_distro_aware"]["FN"])
+    assert (w["k"], w["n"]) == (43, 43) and w["hi"] == 1.0
+    readme = (ROOT / "README.md").read_text()
+    resume = (ROOT / "docs/RESUME_LINE.md").read_text()
+    ci = f"95% CI {rr.pct_points(w['lo'])}-{rr.pct_points(w['hi'])}%"
+    assert ci in readme and ci in resume
+    assert "not-affected pairs in a" in readme and "267 checks" not in readme

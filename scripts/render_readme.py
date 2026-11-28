@@ -16,6 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from build_results import wilson  # noqa: E402  (the one Wilson implementation, PREREGISTRATION.md)
 from defensive_ai import ai_infra  # noqa: E402
 from defensive_ai.common import BANNER_ONLY_MAX, LEVEL_RANK  # noqa: E402
 
@@ -140,19 +143,43 @@ def _fn_phrase(a, b):
     return f"with {a['FN']['k']} and {b['FN']['k']} false negatives"
 
 
+def sensitivity(fn):
+    """Sensitivity = detected/affected: Wilson 95% interval on (n - FN) of n, from the stored FN count."""
+    return wilson(fn["n"] - fn["k"], fn["n"])
+
+
 def block_claim():
-    """Lead with H5b; keep H5 as the earlier inconclusive result; state Trivy's 0 FP honestly."""
+    """Lead with what is different; state 71 -> 2 only versus naive version-only matching, Trivy next to it."""
     h5b, h5 = load("h5b.json"), load("corpus.json")
     s = h5b["label_sets"]["all_labels"]
     a, b, c = s["A_version_only"], s["B_distro_aware"], s["C_trivy"]
+    n_not, n_aff = a["FP"]["n"], a["FN"]["n"]
+    n_images = len({p["image"] for p in h5b["pairs"]})
+    n_cves = len({p["cve"] for p in h5b["pairs"]})
     s5 = h5["label_sets"]["all_labels"]
     a5, b5 = s5["A_version_only"], s5["B_distro_aware"]
+    rows = ["| Method (same corpus) | False positives on the " + f"{n_not} not-affected pairs"
+            + " | Detected on the " + f"{n_aff} affected pairs (sensitivity)" + " |",
+            "|---|---|---|"]
+    for label, m in (("naive version-only matching (`scan --version-only`)", a),
+                     ("defensive-ai distro-aware (`scan`)", b),
+                     (f"Trivy (reported, not in the decision)", c)):
+        rows.append(f"| {label} | {pct(m['FP'])} | {pct(sensitivity(m['FN']))} |")
     return (
-        f"**On {s['n']} labeled (image, CVE) pairs, distro-aware matching had {pct(b['FP'])} false positives versus "
-        f"{pct(a['FP'])} for version-only matching, {_fn_phrase(a, b)}. The 95% intervals do not overlap and B's is "
-        f"lower, on both all labels and tracker-only labels, so H5b is {h5b['H5b']['verdict']}.** "
-        f"Trivy (reported, not in the decision) had {pct(c['FP'])} false positives and {c['FN']['k']} false negatives "
-        f"on this corpus. The earlier {s5['n']}-pair run was inconclusive: version-only {pct(a5['FP'])} vs distro-aware "
+        "**defensive-ai is a fully offline host-security scanner.** It never fetches data while scanning, grades the "
+        "evidence behind every finding (a version-banner match is capped at WARNING), checks for exposed AI "
+        "infrastructure (Ollama, Docker API, MCP HTTP/SSE, Open WebUI, OpenClaw), and fixes through playbooks that "
+        "show a diff, back the file up, re-scan to verify and roll back.\n\n"
+        "Distro-aware package matching is not new: Trivy does it too, and it also had "
+        f"{c['FP']['k']}/{c['FP']['n']} false positives here (Trivy needs internet to download its vulnerability "
+        "database; defensive-ai reads offline snapshots). On a preregistered OpenSSH corpus of "
+        f"{n_not} not-affected pairs in a {s['n']}-pair corpus ({n_images} images × {n_cves} CVEs), checking the "
+        f"installed package against the distro's own security data cut false positives from {a['FP']['k']}/{n_not} to "
+        f"{b['FP']['k']}/{n_not} **versus naive version-only matching** ({_fn_phrase(a, b)}; the 95% intervals do not "
+        f"overlap on all labels or tracker-only labels, so H5b is {h5b['H5b']['verdict']}). Sensitivity is "
+        f"{pct(sensitivity(b['FN']))} on the affected pairs.\n\n"
+        + "\n".join(rows) + "\n\n"
+        f"The earlier {s5['n']}-pair run was inconclusive: version-only {pct(a5['FP'])} vs distro-aware "
         f"{pct(b5['FP'])}, intervals overlapped (H5: {h5['H5']['verdict']}). "
         f"Source: [results/h5b.json](results/h5b.json), [results/corpus.json](results/corpus.json)."
     )
@@ -348,13 +375,34 @@ def current_resume_line() -> str:
     """Approved current resume sentence, with every number taken from results/*.json."""
     h5b, t = load("h5b.json"), load("timing.json")
     s = h5b["label_sets"]["all_labels"]
-    a, b = s["A_version_only"], s["B_distro_aware"]
-    n_images = len({p["image"] for p in h5b["pairs"]})
+    a, b, c = s["A_version_only"], s["B_distro_aware"], s["C_trivy"]
     both = all(ss["H5b"]["fp_intervals_non_overlapping_and_B_lower"] for ss in h5b["label_sets"].values())
     if not both or h5b["H5b"]["verdict"] != "supported":
         raise SystemExit("RESUME_LINE claims non-overlapping 95% intervals, but results/h5b.json does not")
     if b["FN"]["k"] != 0:
-        raise SystemExit("RESUME_LINE claims 0 false negatives, but results/h5b.json does not")
+        raise SystemExit("RESUME_LINE claims every affected pair was detected, but results/h5b.json does not")
+    n_images = len({p["image"] for p in h5b["pairs"]})
+    n_not = a["FP"]["n"]
+    sens = sensitivity(b["FN"])
+    return (
+        f"Built a fully offline, air-gapped host-security CLI (Python, ~{t['wall_s_median']} s, "
+        f"{t['peak_rss_mib']} MiB) that grades the evidence behind every finding (version-banner matches capped at "
+        f"WARNING), detects exposed AI infrastructure (Ollama, MCP, Open WebUI, OpenClaw, Docker API) with "
+        f"plain-language fixes, and applies playbook fixes with re-scan verification and rollback; on a "
+        f"preregistered corpus of {n_images} OpenSSH package versions ({n_not} not-affected pairs in a "
+        f"{s['n']}-pair corpus), checking the installed package against distro security data gave "
+        f"{b['FP']['k']}/{n_not} false positives vs {a['FP']['k']}/{n_not} for naive version-only matching "
+        f"(Trivy also {c['FP']['k']}/{n_not}) and detected {sens['k']}/{sens['n']} affected pairs "
+        f"(Wilson 95% CI {pct_points(sens['lo'])}-{pct_points(sens['hi'])}%)."
+    )
+
+
+def previous_h5b_resume_line() -> str:
+    """The line committed in 5abcb29 (kept as history; it led with 71 -> 2 and omitted Trivy's row)."""
+    h5b, t = load("h5b.json"), load("timing.json")
+    s = h5b["label_sets"]["all_labels"]
+    a, b = s["A_version_only"], s["B_distro_aware"]
+    n_images = len({p["image"] for p in h5b["pairs"]})
     return (
         f"Built an offline host-security CLI (Python, ~{t['wall_s_median']} s, {t['peak_rss_mib']} MiB): "
         f"on a preregistered corpus of {n_images} patched/unpatched OpenSSH package versions "
@@ -391,18 +439,18 @@ def check_resume_line() -> int:
         return 0
     text = path.read_text()
     bad = 0
-    cur, old = current_resume_line(), earlier_h5_resume_line()
-    if cur not in text:
-        print("MISMATCH: docs/RESUME_LINE.md current line does not match results/h5b.json and results/timing.json",
-              file=sys.stderr)
-        bad = 1
-    if old not in text:
-        print("MISMATCH: docs/RESUME_LINE.md earlier H5 line does not match results/corpus.json and results/timing.json",
-              file=sys.stderr)
-        bad = 1
-    if "## Earlier version (H5, inconclusive)" not in text:
-        print("MISMATCH: docs/RESUME_LINE.md is missing the 'Earlier version (H5, inconclusive)' heading",
-              file=sys.stderr)
+    head, _, history = text.partition("## History")
+    checks = (
+        ("current line", current_resume_line(), head, "results/h5b.json and results/timing.json"),
+        ("history line (H5b, led with 71 to 2)", previous_h5b_resume_line(), history, "results/h5b.json and results/timing.json"),
+        ("history line (H5, inconclusive)", earlier_h5_resume_line(), history, "results/corpus.json and results/timing.json"),
+    )
+    for name, want, where, src in checks:
+        if want not in where:
+            print(f"MISMATCH: docs/RESUME_LINE.md {name} does not match {src}", file=sys.stderr)
+            bad = 1
+    if "## History" not in text:
+        print("MISMATCH: docs/RESUME_LINE.md is missing the 'History' heading", file=sys.stderr)
         bad = 1
     return bad
 
