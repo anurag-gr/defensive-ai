@@ -1,0 +1,6 @@
+Caught in BEFORE, gone in AFTER:
+  [ACTION NEEDED] Open WebUI on port 8080 has authentication disabled
+      why: Open WebUI's official environment-variable documentation says WEBUI_AUTH defaults to True, and "If set to False, authentication will be disabled for your Open WebUI instance" (https://docs.openwebui.com/reference/env-configuration/#webui_auth). Anyone who can reach the UI can use it as the configured users would, including any connected models.
+      fix: Turn authentication on: set WEBUI_AUTH=True (the documented default) and restart Open WebUI. Official docs note this can only be changed on a fresh install with no existing users (https://docs.openwebui.com/reference/env-configuration/#webui_auth). If the UI must be shared, keep authentication enabled and put it behind a reverse proxy that requires a login, or bind it to this machine only (HOST=127.0.0.1) and firewall the port.
+Unchanged (present in both, not part of this example):
+  [ACTION NEEDED] No active firewall was detected

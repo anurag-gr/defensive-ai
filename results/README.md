@@ -22,6 +22,7 @@ Notes on the raw files:
 
 - In `raw/timing/time_run*.txt` the "Command being timed" path was shortened from the box's checkout path to `.`;
   nothing else was edited.
+- `raw/ai-infra/` holds the live trigger/clean container runs for the MCP, Open WebUI and OpenClaw checks (`NOTES.txt` explains fixtures-in-CI vs live-on-the-box).
 - `raw/comparison/` and `raw/comparison-ubuntu-target/` files are unedited and still contain the box's tool paths (for example `/workspace/dai-tools`).
   Trivy and Grype JSON are gzipped.
 - `raw/comparison/defensive-ai-earlier_time_run*.txt` is the defensive-ai row of the original comparison run

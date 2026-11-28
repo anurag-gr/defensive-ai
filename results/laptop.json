@@ -1,6 +1,6 @@
 {
   "what": "laptop-like setup: Ubuntu 22.04 with security-updated openssh-server plus stock Ollama (no model) on OLLAMA_HOST=0.0.0.0, in one --network none namespace; scanned from a snapshot with defensive-ai scan --root <snapshot> --no-banners",
-  "setup_summary": "Ubuntu 22.04, openssh-server 1:8.9p1-3ubuntu0.18, Ollama `sha256:1cabd20e1762...` with 0 models, network `none` and 0 published ports (not reachable from anywhere); the firewall finding reflects the container, which has none",
+  "setup_summary": "Ubuntu 22.04, openssh-server 1:8.9p1-3ubuntu0.18, Ollama `sha256:1cabd20e1762...` with 0 models, network `none` and 0 published ports (not reachable from anywhere)",
   "scanned_at": "2026-11-27T14:41:24-05:00",
   "setup": {
     "ssh_image": "dai-corpus:ubuntu-22.04-current (sha256:f148f7cc71f6705de805d74c98259cbfcf95d492d5e26c3a62644df832453bd7)",

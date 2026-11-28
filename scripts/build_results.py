@@ -259,7 +259,7 @@ def build_laptop() -> dict:
             "setup_summary": (f"Ubuntu 22.04, openssh-server {st['openssh_server']}, Ollama "
                               f"`{st['ollama_image'].split('@')[1][:19]}...` with {st['ollama_models']} models, "
                               f"network `{st['network'].split()[0]}` and {st['published_ports']} published ports "
-                              f"(not reachable from anywhere); the firewall finding reflects the container, which has none"),
+                              f"(not reachable from anywhere)"),
             "scanned_at": st["scanned_at"], "setup": st,
             "findings": [{"id": f["id"], "severity": f["severity"], "title": f["title"],
                           "evidence_grade": f["evidence_grade"]} for f in fs],

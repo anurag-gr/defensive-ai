@@ -1,0 +1,6 @@
+Caught in BEFORE, gone in AFTER:
+  [ACTION NEEDED] MCP HTTP/SSE server on port 8000 is reachable from the network
+      why: The official MCP specification for Streamable HTTP (which may reply on a request-scoped SSE stream) says: when running locally, servers SHOULD bind only to localhost (127.0.0.1) rather than all network interfaces (0.0.0.0), and SHOULD implement proper authentication for all connections (https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http). The earlier HTTP+SSE transport is defined in the 2024-11-05 specification (https://modelcontextprotocol.io/specification/2024-11-05/basic/transports). Anyone who can reach an unauthenticated MCP HTTP/SSE port can call tools and read resources the server exposes.
+      fix: Bind the MCP server to this machine only: set the host to 127.0.0.1 (for FastMCP, FASTMCP_HOST=127.0.0.1 or `fastmcp run --transport http --host 127.0.0.1`) and restart it. If other machines really need it, put it behind a reverse proxy that requires a login, or firewall the port to trusted addresses.
+Unchanged (present in both, not part of this example):
+  [ACTION NEEDED] No active firewall was detected

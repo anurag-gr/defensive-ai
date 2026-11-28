@@ -80,6 +80,19 @@ ba_snapshot() {
     mkdir -p "$dest/proc/$pid"
     docker exec "$name" cat "/proc/$pid/comm" > "$dest/proc/$pid/comm" 2>/dev/null || true
     docker exec "$name" cat "/proc/$pid/environ" > "$dest/proc/$pid/environ" 2>/dev/null || true
+    docker exec "$name" cat "/proc/$pid/cmdline" > "$dest/proc/$pid/cmdline" 2>/dev/null || true
+  done
+  # AI-infra config files the checks read (OpenClaw, FastMCP); missing paths are skipped
+  for f in /root/.openclaw/openclaw.json /etc/openclaw/openclaw.json /etc/openclaw.json \
+           /fastmcp.json /etc/fastmcp.json; do
+    if docker exec "$name" sh -c "test -r $f" 2>/dev/null; then
+      mkdir -p "$dest/$(dirname "${f#/}")"
+      docker exec "$name" cat "$f" > "$dest/$f"
+    fi
+  done
+  for f in $(docker exec "$name" sh -c 'ls /home/*/.openclaw/openclaw.json 2>/dev/null' || true); do
+    mkdir -p "$dest/$(dirname "${f#/}")"
+    docker exec "$name" cat "$f" > "$dest/$f"
   done
   docker exec "$name" cat /etc/ssh/sshd_config > "$dest/etc/ssh/sshd_config" 2>/dev/null || rm -f "$dest/etc/ssh/sshd_config"
   for f in $(docker exec "$name" sh -c 'ls /etc/ssh/sshd_config.d/*.conf 2>/dev/null' || true); do

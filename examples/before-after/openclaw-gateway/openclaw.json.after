@@ -1,0 +1,7 @@
+{
+  "gateway": {
+    "bind": "loopback",
+    "port": 18789,
+    "auth": { "mode": "token", "token": "demo-placeholder-not-a-real-secret" }
+  }
+}

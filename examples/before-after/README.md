@@ -1,10 +1,10 @@
 # Before / after examples
 
-Four small, reproducible cases. Each one starts a pinned container with a risky setting, scans it with
+Seven small, reproducible cases. Each one starts a pinned container with a risky setting, scans it with
 `defensive-ai`, fixes the setting, scans again, and prints what went away in plain English.
 
 ```bash
-./run-all.sh                 # all four
+./run-all.sh                 # all seven
 ./ssh-config/run.sh          # or one case at a time (bash <case>/run.sh works too)
 ```
 
@@ -18,6 +18,9 @@ committed here are from a real run on 2026-11-27.
 | [`docker-api/`](docker-api/) | `dockerd -H tcp://0.0.0.0:2375 --tls=false` | `dockerd -H unix:///var/run/docker.sock` | CRITICAL unencrypted Docker API reachable from the network ([summary](docker-api/summary.txt)) |
 | [`redis-exposed/`](redis-exposed/) | `redis-server --bind 0.0.0.0` | `redis-server --bind 127.0.0.1` | CRITICAL Redis reachable from the network ([summary](redis-exposed/summary.txt)) |
 | [`ollama-exposed/`](ollama-exposed/) | `ollama serve` with the official image's own `OLLAMA_HOST=0.0.0.0:11434` | `-e OLLAMA_HOST=127.0.0.1:11434` | ACTION NEEDED Ollama API reachable from the network ([summary](ollama-exposed/summary.txt)) |
+| [`mcp-http-sse/`](mcp-http-sse/) | FastMCP env `FASTMCP_TRANSPORT=sse FASTMCP_HOST=0.0.0.0` on port 8000 | `FASTMCP_HOST=127.0.0.1` | ACTION NEEDED MCP HTTP/SSE server reachable from the network ([summary](mcp-http-sse/summary.txt)) |
+| [`open-webui-auth/`](open-webui-auth/) | `WEBUI_AUTH=False` on port 8080 | `WEBUI_AUTH=True` | ACTION NEEDED Open WebUI authentication disabled ([summary](open-webui-auth/summary.txt)) |
+| [`openclaw-gateway/`](openclaw-gateway/) | `~/.openclaw/openclaw.json` with `gateway.bind: lan` and `auth.mode: none` on port 18789 | `bind: loopback` and `auth.mode: token` | ACTION NEEDED unauthenticated OpenClaw gateway reachable ([summary](openclaw-gateway/summary.txt)) |
 
 Example (`ssh-config/summary.txt`):
 
@@ -41,11 +44,11 @@ Unchanged (present in both, not part of this example):
 
 `defensive-ai scan` normally inspects the machine it runs on. Here the target is a container, so each script
 copies out exactly what the scanner reads on a real machine (the container's `/proc/net/tcp*` / `udp*`
-socket tables, its SSH server config, and each process's `/proc/<pid>/comm` and `environ`, via `docker exec cat`;
+socket tables, its SSH server config, and each process's `/proc/<pid>/comm`, `environ` and `cmdline`, via `docker exec cat`;
 no private keys) into a temp folder and runs `defensive-ai scan --root <folder> --no-banners --no-vulnhunter`. That is the same code path as scanning a mounted disk.
 
 - **Isolated on purpose.** Every container runs with `--network none`, so nothing can reach the exposed
-  Docker API, Redis, Ollama or SSH, even for the few seconds they run. The scanner still sees them listening on
+  Docker API, Redis, Ollama, MCP, Open WebUI, OpenClaw or SSH, even for the few seconds they run. The scanner still sees them listening on
   every interface (`0.0.0.0` / `::`) inside the container, which on a networked machine means reachable.
 - **Real configs.** The SSH case starts the image's own sshd with the copied-in config, and `sshd -t` must
   accept it first. The images are pinned by digest: `linuxserver/openssh-server` (same as `demo.sh`),
@@ -63,8 +66,20 @@ no private keys) into a temp folder and runs `defensive-ai scan --root <folder> 
   Docker, Redis or Ollama API. The Docker finding quotes Docker's docs: "If steps aren't taken to secure the
   connection, it's possible for remote non-root users to gain root access on the host."
   (https://docs.docker.com/engine/daemon/remote-access/)
-- **"No active firewall"** appears in both runs because the snapshot folder has no firewall config. It is
-  not part of these examples.
+- **`mcp-http-sse/`, `open-webui-auth/` and `openclaw-gateway/`** use a tiny listen stub
+  ([listen-stub.c](listen-stub.c)) plus the documented environment variables or config file, on
+  `ubuntu:22.04` already present on the box (no new image pull). The checks are `config_observed`
+  (sockets, env, config); they do not call the MCP, Open WebUI or OpenClaw APIs. Official docs cited:
+  MCP Streamable HTTP (local servers SHOULD bind only to localhost)
+  https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http,
+  earlier HTTP+SSE transport https://modelcontextprotocol.io/specification/2024-11-05/basic/transports,
+  Open WebUI `WEBUI_AUTH` https://docs.openwebui.com/reference/env-configuration/#webui_auth,
+  OpenClaw port and auth https://docs.openclaw.ai/gateway/security/network-exposure and
+  https://docs.openclaw.ai/gateway/config-gateway. These three are not run in CI (the existing
+  workflow has no Docker step); `tests/test_ai_infra.py` covers the same logic with fixtures. Live
+  run output is also under `results/raw/ai-infra/`.
+- **"No active firewall"** appears in both runs because the snapshot folder has no firewall config
+  (container setups show no firewall by design). It is not part of these examples.
 - **Evidence grades:** every finding in these cases is `config_observed` (a listening socket, an environment
   variable or a config line read directly).
 

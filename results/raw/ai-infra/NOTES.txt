@@ -1,0 +1,28 @@
+Live AI-infra trigger/clean container runs on the box (America/New_York).
+
+CI: these containers are NOT run in GitHub Actions (the existing ci.yml has no
+Docker step, and adding one would be a workflow change). tests/test_ai_infra.py
+uses recorded fixtures (fake /proc and config trees) so the same detection
+logic runs in the existing pytest CI job.
+
+Each case starts a trigger container and a clean container with --network none
+(0 published ports; nothing is reachable from the box network or anywhere else).
+The scanner reads a snapshot (sockets, process environ/cmdline, config files)
+via defensive-ai scan --root, the same path as the other before/after examples.
+
+Image: ubuntu:22.04 already present on the box
+  Id:     sha256:4c738ec33362ed21d54f5e6ca4eadc9f2707fd6516cd7eb5be2a772dfdfaa938
+  Digest: ubuntu@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+No new images were pulled. The official Open WebUI and OpenClaw images were
+not used: the checks read documented environment variables and config files
+plus listening sockets (config_observed), so a small listen stub with those
+settings is the same evidence the scanner would see on the official processes.
+The stub source is examples/before-after/listen-stub.c (compiled on the box).
+
+Cases (scripts in examples/before-after/<case>/run.sh):
+- mcp-http-sse: FASTMCP_TRANSPORT=sse FASTMCP_HOST=0.0.0.0:8000 vs 127.0.0.1
+- open-webui-auth: WEBUI_AUTH=False vs WEBUI_AUTH=True on 0.0.0.0:8080
+- openclaw-gateway: ~/.openclaw/openclaw.json bind=lan auth.mode=none vs
+  bind=loopback auth.mode=token, port 18789
+
+Ran: 2026-11-27T19:29:12-0500

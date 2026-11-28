@@ -1,0 +1,55 @@
+
+defensive-ai 0.1.0 - security check of this machine
+===================================================
+Mode: SAFE PREVIEW (nothing was changed)   |   Internet: not used (air-gap guard on)
+Playbook chosen: local-vuln-triage  (it handles every 'scan' job)
+Playbook chosen: port-and-service-lockdown  (techniques seen: T1133, T1190, T1562.004)
+Scanner used: local - Built-in offline scanner.
+Open network services: 1 reachable from other machines, 0 local-only
+
+What we found
+=============
+
+[ACT!] ACTION NEEDED  No active firewall was detected
+  What we found:    We could not find an enabled firewall (ufw or nftables with a 'drop'
+    policy).
+  Why it matters:   Without a firewall, every service on this machine is reachable by anything
+    on the network.
+  What to do:       Turn on a firewall that blocks incoming connections by default and allows
+    only what you need.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1562.004
+
+[ACT!] ACTION NEEDED  Open WebUI on port 8080 has authentication disabled
+  What we found:    Open WebUI is listening on port 8080/tcp on every network connection on this
+    machine, and authentication is disabled (WEBUI_AUTH='False' in environment of running
+    process 13 (listen-stub)).
+  Why it matters:   Open WebUI's official environment-variable documentation says WEBUI_AUTH
+    defaults to True, and "If set to False, authentication will be disabled for your Open WebUI
+    instance" (https://docs.openwebui.com/reference/env-configuration/#webui_auth). Anyone who
+    can reach the UI can use it as the configured users would, including any connected models.
+  What to do:       Turn authentication on: set WEBUI_AUTH=True (the documented default) and
+    restart Open WebUI. Official docs note this can only be changed on a fresh install with no
+    existing users (https://docs.openwebui.com/reference/env-configuration/#webui_auth). If the
+    UI must be shared, keep authentication enabled and put it behind a reverse proxy that
+    requires a login, or bind it to this machine only (HOST=127.0.0.1) and firewall the port.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1190, T1133
+
+What we're doing to protect you
+===============================
+- Turn on the firewall: block incoming connections by default, keep SSH open.
+    Status: READY (run again with --apply to do it)
+    $ iptables -A INPUT -i lo -j ACCEPT
+    $ iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+    $ iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+    $ iptables -P INPUT DROP
+- Close port 8080/tcp to other machines.
+    Status: READY (run again with --apply to do it)
+    $ iptables -I INPUT -p tcp --dport 8080 -j DROP
+
+Bottom line
+===========
+[ACT!] ACTION NEEDED  Please fix this; it makes an attack noticeably easier.

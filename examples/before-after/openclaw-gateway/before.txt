@@ -1,0 +1,58 @@
+
+defensive-ai 0.1.0 - security check of this machine
+===================================================
+Mode: SAFE PREVIEW (nothing was changed)   |   Internet: not used (air-gap guard on)
+Playbook chosen: local-vuln-triage  (it handles every 'scan' job)
+Playbook chosen: port-and-service-lockdown  (techniques seen: T1133, T1190, T1562.004)
+Scanner used: local - Built-in offline scanner.
+Open network services: 1 reachable from other machines, 0 local-only
+
+What we found
+=============
+
+[ACT!] ACTION NEEDED  No active firewall was detected
+  What we found:    We could not find an enabled firewall (ufw or nftables with a 'drop'
+    policy).
+  Why it matters:   Without a firewall, every service on this machine is reachable by anything
+    on the network.
+  What to do:       Turn on a firewall that blocks incoming connections by default and allows
+    only what you need.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1562.004
+
+[ACT!] ACTION NEEDED  OpenClaw gateway on port 18789 is reachable from the network
+  What we found:    The OpenClaw gateway is listening on port 18789/tcp on every network
+    connection on this machine (bind lan, auth mode none in /root/.openclaw/openclaw.json).
+    Authentication is disabled (gateway.auth.mode is none).
+  Why it matters:   OpenClaw's official docs say the gateway multiplexes WebSocket and HTTP on
+    one port (default 18789) and: "never expose the Gateway unauthenticated on 0.0.0.0"
+    (https://docs.openclaw.ai/gateway/security/network-exposure). The Control UI and widget
+    documents are served on that port. OpenClaw's official docs say authentication is required
+    by default, and `gateway.auth.mode: "none"` is an explicit no-auth mode that "Use only for
+    trusted local loopback setups" (https://docs.openclaw.ai/gateway/config-gateway). Anyone who
+    can reach an unauthenticated gateway can use the Control UI.
+  What to do:       Bind the gateway to this machine only (`gateway.bind: "loopback"`, the
+    default on ordinary hosts) and keep authentication on (`gateway.auth.mode: "token"` or
+    `"password"` with a secret, not `"none"`). See
+    https://docs.openclaw.ai/gateway/security/network-exposure. If other machines need it, use
+    the documented auth and a firewall allowlist; do not publish the port unauthenticated.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1190, T1133
+
+What we're doing to protect you
+===============================
+- Turn on the firewall: block incoming connections by default, keep SSH open.
+    Status: READY (run again with --apply to do it)
+    $ iptables -A INPUT -i lo -j ACCEPT
+    $ iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+    $ iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+    $ iptables -P INPUT DROP
+- Close port 18789/tcp to other machines.
+    Status: READY (run again with --apply to do it)
+    $ iptables -I INPUT -p tcp --dport 18789 -j DROP
+
+Bottom line
+===========
+[ACT!] ACTION NEEDED  Please fix this; it makes an attack noticeably easier.

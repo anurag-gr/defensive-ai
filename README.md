@@ -11,7 +11,7 @@
 > secures the host it runs on.
 
 An always-on security check that works with **no internet**. It looks at the services and settings on a Linux
-machine, flags known-vulnerable versions, risky configurations and exposed AI infrastructure (Ollama, the Docker API),
+machine, flags known-vulnerable versions, risky configurations and exposed AI infrastructure (Ollama, Open WebUI, MCP HTTP/SSE servers, the OpenClaw gateway, the Docker API),
 and explains each one in plain language with a suggested fix: **What we found / Why it matters / What to do**. Every
 finding carries an **evidence grade** saying how we know. One agent runs YAML playbooks that turn findings and alerts
 into containment steps, previewed by default. It's pure Python plus PyYAML, needs no cloud or accounts, and is small
@@ -78,13 +78,12 @@ from any network; the scanner reads a snapshot of their sockets, process environ
 <!-- BEGIN:laptop -->
 | Severity | Finding | Evidence |
 |---|---|---|
-| ACTION NEEDED | No active firewall was detected | config_observed |
 | ACTION NEEDED | Ollama API port 11434 is reachable from the network | config_observed |
 | WARNING | SSH is reachable from the network | config_observed |
 | WARNING | SSH setting 'maxauthtries' is risky | config_observed |
 | WARNING | SSH setting 'x11forwarding' is risky | config_observed |
 
-Setup: Ubuntu 22.04, openssh-server 1:8.9p1-3ubuntu0.18, Ollama `sha256:1cabd20e1762...` with 0 models, network `none` and 0 published ports (not reachable from anywhere); the firewall finding reflects the container, which has none. Scanned 2026-11-27T14:41:24-05:00. Source: [results/laptop.json](results/laptop.json) (raw files in `results/raw/laptop/`).
+Setup: Ubuntu 22.04, openssh-server 1:8.9p1-3ubuntu0.18, Ollama `sha256:1cabd20e1762...` with 0 models, network `none` and 0 published ports (not reachable from anywhere). Scanned 2026-11-27T14:41:24-05:00. Source: [results/laptop.json](results/laptop.json) (raw files in `results/raw/laptop/`).
 <!-- END:laptop -->
 
 ### Speed and footprint
@@ -142,7 +141,7 @@ Every box and arrow is taken from the source and cites its file. Threat model: [
 |---|---|---|
 | `verified_package` | installed package version read locally (`docker exec <container> dpkg-query -W` for a port that belongs to a local container) and compared with Debian's version rules against the distro's own security data; says "vulnerable" (rule severity) or "not affected" (OK) | OpenSSH CVE rules on Debian/Ubuntu containers, when a distro snapshot has an entry for that CVE |
 | `banner_only` | only a banner or version string is known. Text says "possible — version match only; your distro may have patched it", and severity never goes above WARNING | OpenSSH/vsftpd/ProFTPD/Exim greetings, `sudo -V`, `pkexec --version` |
-| `config_observed` | a fact read directly: listening socket, environment variable, config file line, file mode | ports, Docker API, Ollama, sshd settings, firewall, permissions |
+| `config_observed` | a fact read directly: listening socket, environment variable, config file line, file mode | ports, Docker API, Ollama, MCP HTTP/SSE, Open WebUI, OpenClaw, sshd settings, firewall, permissions |
 | `code_pattern` | a source-code match, not verified at runtime; severity never goes above WARNING | imported VulnHunter findings |
 | `event_observed` | a log, process or network event seen directly | `defend` / `simulate` incidents |
 
@@ -226,6 +225,11 @@ Generated from [`src/defensive_ai/data/local_vulns.json`](src/defensive_ai/data/
 | port udp/69 (TFTP) | listening on a non-loopback address | config_observed | WARNING | WARNING |  |
 | Ollama exposed | listener on 11434/tcp (or the OLLAMA_HOST port) on a non-loopback address | config_observed | ACTION NEEDED | ACTION NEEDED | https://docs.ollama.com/api/authentication |
 | Ollama configured open | OLLAMA_HOST in a systemd unit/drop-in or an `ollama` process environment binds a non-loopback address, nothing listening yet | config_observed | WARNING | WARNING | https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network |
+| MCP HTTP/SSE exposed | MCP server on the HTTP, SSE, or Streamable HTTP transport bound beyond loopback (FastMCP env/CLI or fastmcp.json, plus a listening socket) | config_observed | ACTION NEEDED | ACTION NEEDED | https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http |
+| MCP HTTP/SSE configured open | same identification, host is non-loopback, nothing listening yet | config_observed | WARNING | WARNING | https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http |
+| Open WebUI auth disabled | WEBUI_AUTH set to a value other than True (documented: WEBUI_AUTH=False disables authentication) | config_observed | ACTION NEEDED (WARNING if loopback-only and not listening) | ACTION NEEDED (WARNING if loopback-only and not listening) | https://docs.openwebui.com/reference/env-configuration/#webui_auth |
+| OpenClaw gateway exposed | OpenClaw gateway (default port 18789) listening or bound beyond loopback; ACTION NEEDED if auth is off or missing, WARNING if auth is configured | config_observed | ACTION NEEDED / WARNING | ACTION NEEDED / WARNING | https://docs.openclaw.ai/gateway/security/network-exposure |
+| OpenClaw auth disabled | gateway.auth.mode is "none" in openclaw.json (official path ~/.openclaw/openclaw.json) | config_observed | ACTION NEEDED if also bound beyond loopback, else WARNING | ACTION NEEDED if also bound beyond loopback, else WARNING | https://docs.openclaw.ai/gateway/config-gateway |
 | sshd permitrootlogin | sshd_config: permitrootlogin in ['yes'] | config_observed | CRITICAL | CRITICAL | |
 | sshd passwordauthentication | sshd_config: passwordauthentication in ['yes'] (or unset) | config_observed | WARNING | WARNING | |
 | sshd permitemptypasswords | sshd_config: permitemptypasswords in ['yes'] | config_observed | CRITICAL | CRITICAL | |
@@ -244,6 +248,7 @@ Range notes:
 - CVE-2023-48795: NVD: cpe openbsd:openssh versionEndExcluding 9.6.
 - CVE-2021-41617: NVD: cpe openbsd:openssh versionStartIncluding 6.2, versionEndExcluding 8.8.
 - CVE-2025-26466: NVD lists exactly openssh 9.5p1 through 9.9p1 (9.6, 9.7, 9.8, 9.9 with and without p1); 9.9p2 is the fixed release. Range: 9.5p1 ≤ v < 9.9p2.
+- MCP transports (official spec): Streamable HTTP (current; replies may be JSON or a request-scoped SSE stream) https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http; earlier HTTP+SSE transport https://modelcontextprotocol.io/specification/2024-11-05/basic/transports. Local servers SHOULD bind only to localhost (127.0.0.1). Open WebUI auth: https://docs.openwebui.com/reference/env-configuration/#webui_auth. OpenClaw port and auth: https://docs.openclaw.ai/gateway/security/network-exposure, https://docs.openclaw.ai/gateway/config-gateway.
 <!-- END:rules -->
 
 ### Before / after examples
@@ -257,6 +262,9 @@ plain-English output before and after a fix:
 | Docker API on `tcp://0.0.0.0:2375` vs local socket only | CRITICAL unencrypted Docker API reachable |
 | Redis bound to `0.0.0.0` vs `127.0.0.1` | CRITICAL Redis reachable |
 | Ollama with `OLLAMA_HOST=0.0.0.0:11434` (the official image's default) vs `127.0.0.1:11434` | ACTION NEEDED Ollama API reachable |
+| MCP HTTP/SSE (`FASTMCP_TRANSPORT=sse`, `FASTMCP_HOST=0.0.0.0`) vs `127.0.0.1` | ACTION NEEDED MCP HTTP/SSE reachable |
+| Open WebUI with `WEBUI_AUTH=False` vs `WEBUI_AUTH=True` | ACTION NEEDED authentication disabled |
+| OpenClaw gateway `bind: lan` and `auth.mode: none` vs `loopback` with token auth | ACTION NEEDED unauthenticated gateway reachable |
 
 A "missing firewall" case was left out because it can't be shown honestly inside a container (see that README).
 
@@ -303,7 +311,7 @@ src/defensive_ai/
   toolbox.py              shared tools used by playbooks
   playbooks.py            YAML playbook loader/executor
   scanner.py              VulnHunter connector + offline local scanner
-  ai_infra.py             AI-infrastructure checks (Ollama)
+  ai_infra.py             AI-infrastructure checks (Ollama, MCP HTTP/SSE, Open WebUI, OpenClaw)
   platform_hints.py       evidence for fix text: docker-proxy / local `docker ps`, banner distro tag, os-release
   correlate.py            multi-vector correlation, auth.log parsing
   mitigate.py             dry-run/apply defensive actions (ufw / nftables / iptables)
@@ -322,7 +330,7 @@ corpus/                   labeled corpus: 10 Dockerfiles, versions.json, ground_
 PREREGISTRATION.md        preregistered hypothesis H5, metrics, decision rule, addenda
 COMPARISON.md             measured comparison vs free open-source scanners
 THREAT_MODEL.md           assets, attack surfaces, residual risks
-docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUNTER_BRIDGE.md, demo-terminal.png
+docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUNTER_BRIDGE.md, RESUME_LINE.md, demo-terminal.png
 ```
 
 ## Prior art and what is different
@@ -340,8 +348,10 @@ host configuration. Snyk was not run (no account).
 - **Small footprint.** One dependency (PyYAML); timing and memory above. It fits a Pi or an old mini PC that stays on.
 - **Evidence-graded, plain-language findings with suggested fixes.** Every finding says what was found, how we
   know it, why it matters to a non-expert, and what to do.
-- **Checks AI infrastructure** that general host scanners ignore: an Ollama API reachable from the network, and the
-  Docker API without TLS.
+- **Checks AI infrastructure** that general host scanners ignore: an Ollama API reachable from the network, an
+  MCP server on the HTTP/SSE or Streamable HTTP transport bound beyond loopback, Open WebUI with authentication
+  disabled (`WEBUI_AUTH=False`), an OpenClaw gateway exposed or running with auth disabled, and the Docker API
+  without TLS.
 - **Playbook-driven response.** One agent picks YAML playbooks, links related alerts into one incident, and
   plans containment such as firewall blocks, closing ports and staged SSH hardening. Everything is a preview
   until you pass `--apply`.
@@ -392,8 +402,8 @@ only. Licensed Apache-2.0.
 
 - The corpus is small (10 affected labels), so false-negative intervals are wide, and it covers one package (OpenSSH)
   on Debian/Ubuntu containers only.
-- The laptop-like result comes from a snapshot of containers, not a physical laptop; its firewall finding reflects the
-  container, which has none.
+- The laptop-like result comes from a snapshot of containers, not a physical laptop.
+- Container setups show no firewall by design, so a FIREWALL-OFF finding from a container snapshot is expected and is omitted from the laptop example.
 - The comparison target is one image; Trivy's and Grype's caches were warm (the same image had been analysed before).
 
 ## Reproduce

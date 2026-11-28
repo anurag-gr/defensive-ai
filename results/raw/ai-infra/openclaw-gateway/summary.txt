@@ -1,0 +1,6 @@
+Caught in BEFORE, gone in AFTER:
+  [ACTION NEEDED] OpenClaw gateway on port 18789 is reachable from the network
+      why: OpenClaw's official docs say the gateway multiplexes WebSocket and HTTP on one port (default 18789) and: "never expose the Gateway unauthenticated on 0.0.0.0" (https://docs.openclaw.ai/gateway/security/network-exposure). The Control UI and widget documents are served on that port. OpenClaw's official docs say authentication is required by default, and `gateway.auth.mode: "none"` is an explicit no-auth mode that "Use only for trusted local loopback setups" (https://docs.openclaw.ai/gateway/config-gateway). Anyone who can reach an unauthenticated gateway can use the Control UI.
+      fix: Bind the gateway to this machine only (`gateway.bind: "loopback"`, the default on ordinary hosts) and keep authentication on (`gateway.auth.mode: "token"` or `"password"` with a secret, not `"none"`). See https://docs.openclaw.ai/gateway/security/network-exposure. If other machines need it, use the documented auth and a firewall allowlist; do not publish the port unauthenticated.
+Unchanged (present in both, not part of this example):
+  [ACTION NEEDED] No active firewall was detected

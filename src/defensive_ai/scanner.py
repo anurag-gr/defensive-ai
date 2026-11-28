@@ -29,7 +29,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 from .common import Finding, is_local_address, local_vulns, ruleset_sha256, version_in_ranges, worst
-from .ai_infra import check_ollama
+from .ai_infra import check_ai_infra, known_ai_ports
 from .verified import container_packages, load_snapshots, verdict
 from .platform_hints import distro_from_os_release, fix_plan, published_ports
 
@@ -588,8 +588,10 @@ def scan(root: str = "/", proc_root: Optional[str] = None, target: str = ".", us
     if not listeners and root == "/" and not Path("/proc/net/tcp").exists():
         listeners = read_netstat_listeners(runner)
     findings: List[Finding] = []
-    ai_findings = check_ollama(listeners, root)
-    findings += check_ports(listeners, skip_ports={f.details.get("port") for f in ai_findings if f.details.get("port")})
+    ai_findings = check_ai_infra(listeners, root)
+    skip = {f.details.get("port") for f in ai_findings if f.details.get("port")}
+    skip |= known_ai_ports(root)
+    findings += check_ports(listeners, skip_ports=skip)
     if grab_banners:
         if containers_fn is None and root == "/":
             def containers_fn() -> Dict[int, Dict[str, Any]]:

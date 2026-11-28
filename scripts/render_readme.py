@@ -164,6 +164,8 @@ def block_laptop():
     l = load("laptop.json")
     rows = ["| Severity | Finding | Evidence |", "|---|---|---|"]
     for f in l["findings"]:
+        if f["id"] == "FIREWALL-OFF":
+            continue  # container setups show no firewall by design; see Limitations
         rows.append(f"| {f['severity']} | {f['title']} | {f['evidence_grade']} |")
     rows += ["", f"Setup: {l['setup_summary']}. Scanned {l['scanned_at']}. Source: [results/laptop.json](results/laptop.json) "
                  f"(raw files in `{l['raw_dir']}/`)."]
@@ -210,11 +212,8 @@ def block_rules():
         sev = r.get("exposed_severity", r["severity"])
         out.append(f"| port {r['proto']}/{r['port']} ({r['service']}) | listening on a non-loopback address | "
                    f"config_observed | {sev} | {sev} | {r.get('url', '')} |")
-    out.append(f"| Ollama exposed | listener on {ai_infra.OLLAMA_DEFAULT_PORT}/tcp (or the OLLAMA_HOST port) on a "
-               f"non-loopback address | config_observed | ACTION NEEDED | ACTION NEEDED | {ai_infra.OLLAMA_DOC_AUTH} |")
-    out.append(f"| Ollama configured open | OLLAMA_HOST in a systemd unit/drop-in or an `ollama` process environment "
-               f"binds a non-loopback address, nothing listening yet | config_observed | WARNING | WARNING | "
-               f"{ai_infra.OLLAMA_DOC_DEFAULT} |")
+    for r in ai_infra.CHECKS_TABLE:
+        out.append(f"| {r['check']} | {r['matches']} | {r['evidence']} | {r['severity']} | {r['most']} | {r['source']} |")
     for r in db["sshd_rules"]:
         cond = (f"{r['key']} in {r['bad']}" + (" (or unset)" if r.get("default_bad") else "")) if "bad" in r \
             else f"{r['key']} > {r['max']} (unset counts as 6)"
@@ -223,6 +222,13 @@ def block_rules():
         out.append(f"| permissions {r['path']} | mode wider than {r['max_mode']} | config_observed | {r['severity']} | "
                    f"{r['severity']} | |")
     notes = [f"- {r['id']}: {r['range_note']}" for r in db["banner_rules"] if r.get("range_note")]
+    notes.append(
+        f"- MCP transports (official spec): Streamable HTTP (current; replies may be JSON or a "
+        f"request-scoped SSE stream) {ai_infra.MCP_SPEC_STREAMABLE}; earlier HTTP+SSE transport "
+        f"{ai_infra.MCP_SPEC_HTTP_SSE}. Local servers SHOULD bind only to localhost (127.0.0.1). "
+        f"Open WebUI auth: {ai_infra.WEBUI_AUTH_DOC}. OpenClaw port and auth: "
+        f"{ai_infra.OPENCLAW_DOC_EXPOSURE}, {ai_infra.OPENCLAW_DOC_AUTH}."
+    )
     if notes:
         out += ["", "Range notes:"] + notes
     return "\n".join(out)
@@ -231,7 +237,7 @@ def block_rules():
 BLOCKS = {"claim": block_claim, "corpus": block_corpus, "h5": block_h5, "headline": block_headline,
           "comparison": block_comparison, "comparison_archive": block_comparison_archive, "laptop": block_laptop,
           "rules": block_rules}
-DOC_BLOCKS = {"docs/RESUME_LINE.md": {"resume": block_resume}}
+DOC_BLOCKS = {}
 
 
 def render(text: str, blocks=None) -> str:
