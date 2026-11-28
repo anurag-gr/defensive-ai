@@ -16,7 +16,7 @@ Denial of service (D), Elevation of privilege (E).
 
 - Entry point: console script `defensive-ai = defensive_ai.cli:main` (`pyproject.toml`). Python `>=3.9`; the only
   runtime dependency is `PyYAML>=5.4` (`pyproject.toml`).
-- Commands (`src/defensive_ai/cli.py:284-317`): `scan`, `defend`, `simulate`, `playbooks`, `status`, `update-data` (`cli.py:319-326`, the only command that uses the network). Global flags:
+- Commands (`src/defensive_ai/cli.py:419-495`): `scan`, `defend`, `simulate`, `playbooks`, `fix`, `rollback`, `status`, `update-data` (`cli.py:495`, the only command that uses the network). Global flags:
   `--no-color`, `--no-airgap-guard` (`cli.py:274-275`).
 - One agent (`src/defensive_ai/agent.py:25-79`) picks YAML playbooks (`src/defensive_ai/playbooks/*.yaml`) and runs
   their steps with six toolbox functions (`src/defensive_ai/toolbox.py:264-271`): `scan_local_system`,
@@ -50,6 +50,13 @@ Denial of service (D), Elevation of privilege (E).
   and for each `/proc/<pid>` whose `comm` is `ollama`, reads that process's `environ` and keeps only the
   `OLLAMA_HOST` value. Other users' `environ` files are unreadable without root and are skipped. Nothing is sent to
   the Ollama API.
+- Also runs `check_ai_infra()` (`scanner.py:591`, `ai_infra.py:713`): `check_mcp` (`ai_infra.py:348`)
+  identifies MCP HTTP/SSE or Streamable HTTP servers from process environment, argv, or `fastmcp.json`
+  and whether they are bound beyond loopback; `check_open_webui` (`ai_infra.py:442`) reads `WEBUI_AUTH`
+  and related config/env; `check_openclaw` (`ai_infra.py:627`) reads `~/.openclaw/openclaw.json` bind
+  and `auth.mode` plus the default gateway port 18789. These checks only read sockets, environment,
+  command lines and config files; nothing is sent to those services. The Docker API on port 2375 is a
+  port rule in `local_vulns.json`, not an `ai_infra` check.
 - **Package reads inside containers (`verified_package`).** Only when a CVE banner rule that names a Debian package
   (`deb_package`, e.g. `openssh-server`) matches a greeting on a port that `docker ps` maps to a container
   (`scanner.py:213`), it runs, inside that container, `docker exec <container> dpkg-query -W -f '${Package}\t${Version}\t${source:Package}\n' <package>`

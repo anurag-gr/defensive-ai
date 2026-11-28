@@ -63,3 +63,40 @@ def test_corpus_counts_and_h5_rule():
     for s in (s_all, s_tr):
         a, b = s["A_version_only"], s["B_distro_aware"]
         assert s["H5"]["holds"] == (b["FP"]["hi"] < a["FP"]["lo"] and b["FN"]["k"] <= a["FN"]["k"])
+
+
+def test_interval_percent_is_two_decimals_from_stored_bounds():
+    """Rendered intervals are 100 × the stored 4-decimal Wilson bounds, to 2 decimal places."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import render_readme as rr
+    assert rr.pct_points(0.2165) == "21.65"
+    assert rr.pct_points(0.322) == "32.20"
+    assert rr.pct_points(0.0) == "0.00"
+    h5b = json.loads((ROOT / "results/h5b.json").read_text())
+    lo = h5b["label_sets"]["all_labels"]["A_version_only"]["FP"]["lo"]
+    hi = h5b["label_sets"]["all_labels"]["A_version_only"]["FP"]["hi"]
+    assert lo == 0.2165
+    expected = f"{rr.pct_points(lo)}-{rr.pct_points(hi)}%"
+    assert expected == "21.65-32.20%"
+    assert expected in (ROOT / "README.md").read_text()
+
+
+def test_resume_line_numbers_match_results():
+    assert run("render_readme.py", "--check").returncode == 0
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import render_readme as rr
+    text = (ROOT / "docs/RESUME_LINE.md").read_text()
+    assert rr.current_resume_line() in text
+    assert rr.earlier_h5_resume_line() in text
+    assert "## Earlier version (H5, inconclusive)" in text
+
+
+def test_check_fails_when_resume_line_number_is_edited(tmp_path):
+    for name in ("scripts", "results", "src", "docs"):
+        shutil.copytree(ROOT / name, tmp_path / name)
+    shutil.copy(ROOT / "README.md", tmp_path / "README.md")
+    path = tmp_path / "docs/RESUME_LINE.md"
+    text = path.read_text()
+    assert "71/267" in text
+    path.write_text(text.replace("71/267", "70/267", 1))
+    assert run("render_readme.py", "--check", cwd=tmp_path).returncode == 1

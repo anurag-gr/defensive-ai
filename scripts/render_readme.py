@@ -54,8 +54,13 @@ def block_headline():
             f"(raw files in `{t['raw_dir']}/`).")
 
 
+def pct_points(x):
+    """100 × a stored 4-decimal Wilson bound, shown to 2 decimal places (lossless: 0.2165 → 21.65)."""
+    return f"{100 * x:.2f}"
+
+
 def pct(w):
-    return f"{w['k']}/{w['n']} ({100 * w['p']:.1f}%, 95% CI {100 * w['lo']:.1f}-{100 * w['hi']:.1f}%)"
+    return f"{w['k']}/{w['n']} ({pct_points(w['p'])}%, 95% CI {pct_points(w['lo'])}-{pct_points(w['hi'])}%)"
 
 
 def comparison_table(c):
@@ -180,8 +185,8 @@ def _holds_table(label_sets, key_name):
         h = s[key_name]
         rows.append(
             f"| {names[k]} (n={s['n']}) | {yn(h['fp_intervals_non_overlapping_and_B_lower'])} "
-            f"(A {100 * s['A_version_only']['FP']['lo']:.1f}-{100 * s['A_version_only']['FP']['hi']:.1f}%, "
-            f"B {100 * s['B_distro_aware']['FP']['lo']:.1f}-{100 * s['B_distro_aware']['FP']['hi']:.1f}%) | "
+            f"(A {pct_points(s['A_version_only']['FP']['lo'])}-{pct_points(s['A_version_only']['FP']['hi'])}%, "
+            f"B {pct_points(s['B_distro_aware']['FP']['lo'])}-{pct_points(s['B_distro_aware']['FP']['hi'])}%) | "
             f"{yn(h['B_fn_not_more_than_A'])} ({s['B_distro_aware']['FN']['k']} vs {s['A_version_only']['FN']['k']}) | "
             f"{yn(h['holds'])} |"
         )
@@ -338,6 +343,70 @@ def render(text: str, blocks=None) -> str:
     return text
 
 
+
+def current_resume_line() -> str:
+    """Approved current resume sentence, with every number taken from results/*.json."""
+    h5b, t = load("h5b.json"), load("timing.json")
+    s = h5b["label_sets"]["all_labels"]
+    a, b = s["A_version_only"], s["B_distro_aware"]
+    n_images = len({p["image"] for p in h5b["pairs"]})
+    both = all(ss["H5b"]["fp_intervals_non_overlapping_and_B_lower"] for ss in h5b["label_sets"].values())
+    if not both or h5b["H5b"]["verdict"] != "supported":
+        raise SystemExit("RESUME_LINE claims non-overlapping 95% intervals, but results/h5b.json does not")
+    if b["FN"]["k"] != 0:
+        raise SystemExit("RESUME_LINE claims 0 false negatives, but results/h5b.json does not")
+    return (
+        f"Built an offline host-security CLI (Python, ~{t['wall_s_median']} s, {t['peak_rss_mib']} MiB): "
+        f"on a preregistered corpus of {n_images} patched/unpatched OpenSSH package versions "
+        f"({s['n']} image–CVE labels), distro-aware matching cut false positives from "
+        f"{a['FP']['k']}/{a['FP']['n']} to {b['FP']['k']}/{b['FP']['n']} vs version-only matching "
+        f"(non-overlapping 95% intervals) with {b['FN']['k']} false negatives; detects exposed AI "
+        f"infrastructure (Ollama, MCP, Open WebUI, OpenClaw, Docker API) with plain-language fixes "
+        f"and verified rollback."
+    )
+
+
+def earlier_h5_resume_line() -> str:
+    c, t = load("corpus.json"), load("timing.json")
+    s = c["label_sets"]["all_labels"]
+    a, b = s["A_version_only"], s["B_distro_aware"]
+    n_images = len({p["image"] for p in c["pairs"]})
+    return (
+        f"Built an offline host-security CLI (Python, ~{t['wall_s_median']} s, {t['peak_rss_mib']} MiB): "
+        f"on a preregistered set of {n_images} patched/unpatched OpenSSH images ({s['n']} image–CVE labels), "
+        f"distro-aware matching gave {b['FP']['k']}/{b['FP']['n']} false positives vs {a['FP']['k']}/{a['FP']['n']} "
+        f"for version-only matching, with {b['FN']['k']} false negatives (95% intervals overlap); detects "
+        f"exposed AI infrastructure (Ollama, Docker API) with plain-language fixes."
+    )
+
+
+def check_resume_line() -> int:
+    """Verify docs/RESUME_LINE.md numbers (and the approved sentences) against results/*.json.
+
+    The file is not auto-rendered: the wording is approved. Missing file is skipped so
+    isolated README --check copies still work.
+    """
+    path = ROOT / "docs" / "RESUME_LINE.md"
+    if not path.is_file():
+        return 0
+    text = path.read_text()
+    bad = 0
+    cur, old = current_resume_line(), earlier_h5_resume_line()
+    if cur not in text:
+        print("MISMATCH: docs/RESUME_LINE.md current line does not match results/h5b.json and results/timing.json",
+              file=sys.stderr)
+        bad = 1
+    if old not in text:
+        print("MISMATCH: docs/RESUME_LINE.md earlier H5 line does not match results/corpus.json and results/timing.json",
+              file=sys.stderr)
+        bad = 1
+    if "## Earlier version (H5, inconclusive)" not in text:
+        print("MISMATCH: docs/RESUME_LINE.md is missing the 'Earlier version (H5, inconclusive)' heading",
+              file=sys.stderr)
+        bad = 1
+    return bad
+
+
 def main() -> int:
     targets = {"README.md": BLOCKS, **{k: v for k, v in DOC_BLOCKS.items() if (ROOT / k).exists()}}
     bad = 0
@@ -353,6 +422,7 @@ def main() -> int:
         else:
             path.write_text(new)
             print(f"{rel} blocks rendered")
+    bad |= check_resume_line()
     return bad
 
 

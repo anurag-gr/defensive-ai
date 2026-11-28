@@ -3,7 +3,7 @@
 [![CI](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml)
 
 <!-- BEGIN:claim -->
-**On 310 labeled (image, CVE) pairs, distro-aware matching had 2/267 (0.8%, 95% CI 0.2-2.7%) false positives versus 71/267 (26.6%, 95% CI 21.6-32.2%) for version-only matching, with 0 false negatives each. The 95% intervals do not overlap and B's is lower, on both all labels and tracker-only labels, so H5b is supported.** Trivy (reported, not in the decision) had 0/267 (0.0%, 95% CI 0.0-1.4%) false positives and 0 false negatives on this corpus. The earlier 50-pair run was inconclusive: version-only 10/40 (25.0%, 95% CI 14.2-40.2%) vs distro-aware 2/40 (5.0%, 95% CI 1.4-16.5%), intervals overlapped (H5: inconclusive). Source: [results/h5b.json](results/h5b.json), [results/corpus.json](results/corpus.json).
+**On 310 labeled (image, CVE) pairs, distro-aware matching had 2/267 (0.75%, 95% CI 0.21-2.69%) false positives versus 71/267 (26.59%, 95% CI 21.65-32.20%) for version-only matching, with 0 false negatives each. The 95% intervals do not overlap and B's is lower, on both all labels and tracker-only labels, so H5b is supported.** Trivy (reported, not in the decision) had 0/267 (0.00%, 95% CI 0.00-1.42%) false positives and 0 false negatives on this corpus. The earlier 50-pair run was inconclusive: version-only 10/40 (25.00%, 95% CI 14.19-40.19%) vs distro-aware 2/40 (5.00%, 95% CI 1.38-16.50%), intervals overlapped (H5: inconclusive). Source: [results/h5b.json](results/h5b.json), [results/corpus.json](results/corpus.json).
 <!-- END:claim -->
 
 > **Portfolio thesis:** "Can a $1,200 laptop run an AI agent that is both safe and cheap?" ToolStrike attacks the
@@ -56,19 +56,19 @@ service's greeting gets the matching `apt-get` command. With no evidence, the ad
 <!-- BEGIN:h5b -->
 | Label set | Method | False positives (of not-affected) | False negatives (of affected) |
 |---|---|---|---|
-| all labels (n=310) | version-only (`scan --version-only`) | 71/267 (26.6%, 95% CI 21.6-32.2%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
-| all labels (n=310) | distro-aware (`scan`) | 2/267 (0.8%, 95% CI 0.2-2.7%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
-| all labels (n=310) | Trivy 0.76.2 (not in the H5b decision) | 0/267 (0.0%, 95% CI 0.0-1.4%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
-| tracker-only labels (n=277) | version-only (`scan --version-only`) | 71/234 (30.3%, 95% CI 24.8-36.5%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
-| tracker-only labels (n=277) | distro-aware (`scan`) | 2/234 (0.9%, 95% CI 0.2-3.1%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
-| tracker-only labels (n=277) | Trivy 0.76.2 (not in the H5b decision) | 0/234 (0.0%, 95% CI 0.0-1.6%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
+| all labels (n=310) | version-only (`scan --version-only`) | 71/267 (26.59%, 95% CI 21.65-32.20%) | 0/43 (0.00%, 95% CI 0.00-8.20%) |
+| all labels (n=310) | distro-aware (`scan`) | 2/267 (0.75%, 95% CI 0.21-2.69%) | 0/43 (0.00%, 95% CI 0.00-8.20%) |
+| all labels (n=310) | Trivy 0.76.2 (not in the H5b decision) | 0/267 (0.00%, 95% CI 0.00-1.42%) | 0/43 (0.00%, 95% CI 0.00-8.20%) |
+| tracker-only labels (n=277) | version-only (`scan --version-only`) | 71/234 (30.34%, 95% CI 24.81-36.51%) | 0/43 (0.00%, 95% CI 0.00-8.20%) |
+| tracker-only labels (n=277) | distro-aware (`scan`) | 2/234 (0.85%, 95% CI 0.23-3.06%) | 0/43 (0.00%, 95% CI 0.00-8.20%) |
+| tracker-only labels (n=277) | Trivy 0.76.2 (not in the H5b decision) | 0/234 (0.00%, 95% CI 0.00-1.62%) | 0/43 (0.00%, 95% CI 0.00-8.20%) |
 
 310 (image, CVE) pairs from 62 official point-in-time openssh-server images (Ubuntu 20.04/22.04/24.04, Debian 11/12/13) × 5 OpenSSH CVEs. Distro-aware calls: 110 `verified_package`, 4 fell back to `banner_only` (no snapshot verdict: Debian 11), 196 out of the version range (same call as version-only). Scanned 2026-11-27T20:21:06-05:00 to 2026-11-27T20:24:57-05:00 from commit `59bc635`. Source: [results/h5b.json](results/h5b.json) (raw files in `results/raw/h5b/`).
 
 | Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | H5b holds on this set? |
 |---|---|---|---|
-| all labels (n=310) | yes (A 21.6-32.2%, B 0.2-2.7%) | yes (0 vs 0) | yes |
-| tracker-only labels (n=277) | yes (A 24.8-36.5%, B 0.2-3.1%) | yes (0 vs 0) | yes |
+| all labels (n=310) | yes (A 21.65-32.20%, B 0.21-2.69%) | yes (0 vs 0) | yes |
+| tracker-only labels (n=277) | yes (A 24.81-36.51%, B 0.23-3.06%) | yes (0 vs 0) | yes |
 
 **Outcome: H5b supported** (rule: supported only if it holds on both label sets (all labels AND tracker-only), otherwise inconclusive (PREREGISTRATION.md H5b)). Preregistration commit `59bc635`. Source: [results/h5b.json](results/h5b.json).
 <!-- END:h5b -->
@@ -81,12 +81,12 @@ a false negative is a missed CVE the tracker says affects it. Labels and their s
 <!-- BEGIN:corpus -->
 | Label set | Method | False positives (of not-affected) | False negatives (of affected) |
 |---|---|---|---|
-| all labels (n=50) | version-only (`scan --version-only`) | 10/40 (25.0%, 95% CI 14.2-40.2%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
-| all labels (n=50) | distro-aware (`scan`) | 2/40 (5.0%, 95% CI 1.4-16.5%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
-| all labels (n=50) | Trivy 0.76.2 (not in the H5 decision) | 0/40 (0.0%, 95% CI 0.0-8.8%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
-| tracker-only labels (n=44) | version-only (`scan --version-only`) | 10/34 (29.4%, 95% CI 16.8-46.2%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
-| tracker-only labels (n=44) | distro-aware (`scan`) | 2/34 (5.9%, 95% CI 1.6-19.1%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
-| tracker-only labels (n=44) | Trivy 0.76.2 (not in the H5 decision) | 0/34 (0.0%, 95% CI 0.0-10.2%) | 0/10 (0.0%, 95% CI 0.0-27.8%) |
+| all labels (n=50) | version-only (`scan --version-only`) | 10/40 (25.00%, 95% CI 14.19-40.19%) | 0/10 (0.00%, 95% CI 0.00-27.75%) |
+| all labels (n=50) | distro-aware (`scan`) | 2/40 (5.00%, 95% CI 1.38-16.50%) | 0/10 (0.00%, 95% CI 0.00-27.75%) |
+| all labels (n=50) | Trivy 0.76.2 (not in the H5 decision) | 0/40 (0.00%, 95% CI 0.00-8.76%) | 0/10 (0.00%, 95% CI 0.00-27.75%) |
+| tracker-only labels (n=44) | version-only (`scan --version-only`) | 10/34 (29.41%, 95% CI 16.83-46.17%) | 0/10 (0.00%, 95% CI 0.00-27.75%) |
+| tracker-only labels (n=44) | distro-aware (`scan`) | 2/34 (5.88%, 95% CI 1.63-19.09%) | 0/10 (0.00%, 95% CI 0.00-27.75%) |
+| tracker-only labels (n=44) | Trivy 0.76.2 (not in the H5 decision) | 0/34 (0.00%, 95% CI 0.00-10.15%) | 0/10 (0.00%, 95% CI 0.00-27.75%) |
 
 50 (image, CVE) pairs from 10 images (Ubuntu 20.04/22.04/24.04, Debian 11/12, each security-updated and older openssh-server) × 5 OpenSSH CVEs. Distro-aware calls: 16 `verified_package`, 4 fell back to `banner_only` (no snapshot verdict: Debian 11), 30 out of the version range (same call as version-only). Scanned 2026-11-27T14:29:51-05:00 to 2026-11-27T14:30:43-05:00 from commit `6fadeac`. Source: [results/corpus.json](results/corpus.json) (raw files in `results/raw/corpus/`).
 <!-- END:corpus -->
@@ -441,8 +441,8 @@ bundled ruleset is small (see Rules). Use it alongside those tools, not instead 
 <!-- BEGIN:h5 -->
 | Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | H5 holds on this set? |
 |---|---|---|---|
-| all labels (n=50) | no (A 14.2-40.2%, B 1.4-16.5%) | yes (0 vs 0) | no |
-| tracker-only labels (n=44) | no (A 16.8-46.2%, B 1.6-19.1%) | yes (0 vs 0) | no |
+| all labels (n=50) | no (A 14.19-40.19%, B 1.38-16.50%) | yes (0 vs 0) | no |
+| tracker-only labels (n=44) | no (A 16.83-46.17%, B 1.63-19.09%) | yes (0 vs 0) | no |
 
 **Outcome: H5 inconclusive** (rule: supported only if it holds on both label sets, otherwise inconclusive (PREREGISTRATION.md addenda)). Preregistration commit `7a021f3`. Source: [results/corpus.json](results/corpus.json).
 <!-- END:h5 -->
@@ -470,8 +470,8 @@ bundled ruleset is small (see Rules). Use it alongside those tools, not instead 
 <!-- BEGIN:h5b_outcome -->
 | Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | H5b holds on this set? |
 |---|---|---|---|
-| all labels (n=310) | yes (A 21.6-32.2%, B 0.2-2.7%) | yes (0 vs 0) | yes |
-| tracker-only labels (n=277) | yes (A 24.8-36.5%, B 0.2-3.1%) | yes (0 vs 0) | yes |
+| all labels (n=310) | yes (A 21.65-32.20%, B 0.21-2.69%) | yes (0 vs 0) | yes |
+| tracker-only labels (n=277) | yes (A 24.81-36.51%, B 0.23-3.06%) | yes (0 vs 0) | yes |
 
 **Outcome: H5b supported** (rule: supported only if it holds on both label sets (all labels AND tracker-only), otherwise inconclusive (PREREGISTRATION.md H5b)). Preregistration commit `59bc635`. Source: [results/h5b.json](results/h5b.json).
 <!-- END:h5b_outcome -->
