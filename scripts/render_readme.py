@@ -110,16 +110,13 @@ METHOD = {"A_version_only": "version-only (`scan --version-only`)", "B_distro_aw
 
 def block_corpus():
     c = load("corpus.json")
-    METHOD["C_trivy"] = f"Trivy {c['trivy'].split('Version: ')[1].split()[0]} (not in the H5 decision)"
-    rows = ["| Label set | Method | False positives (of not-affected) | False negatives (of affected) |",
-            "|---|---|---|---|"]
-    names = {"all_labels": "all labels", "tracker_only": "tracker-only labels"}
-    for key, s in c["label_sets"].items():
-        for m, label in METHOD.items():
-            rows.append(f"| {names[key]} (n={s['n']}) | {label} | {pct(s[m]['FP'])} | {pct(s[m]['FN'])} |")
+    rows = _fp_fn_table(c["label_sets"], c["trivy"])
+    # Keep the H5-specific "not in the H5 decision" wording in this table.
+    rows = [r.replace("(not in the decision)", "(not in the H5 decision)") for r in rows]
     bc = c["B_calls"]
-    rows += ["", f"{len(c['pairs'])} (image, CVE) pairs from 10 images (Ubuntu 20.04/22.04/24.04, Debian 11/12, each "
-                 f"security-updated and older openssh-server) × 5 OpenSSH CVEs. Distro-aware calls: "
+    n_images, n_cves = _counts(c["pairs"])
+    rows += ["", f"{len(c['pairs'])} (image, CVE) pairs from {n_images} images (Ubuntu 20.04/22.04/24.04, Debian 11/12, each "
+                 f"security-updated and older openssh-server) × {n_cves} OpenSSH CVEs. Distro-aware calls: "
                  f"{bc['verified_package']} `verified_package`, {bc['banner_matched_no_snapshot_verdict_fell_back_to_banner_only']} "
                  f"fell back to `banner_only` (no snapshot verdict: Debian 11), "
                  f"{bc['banner_out_of_range_no_check_needed']} out of the version range (same call as version-only). "
@@ -128,36 +125,114 @@ def block_corpus():
     return "\n".join(rows)
 
 
+def _counts(pairs):
+    return len({p["image"] for p in pairs}), len({p["cve"] for p in pairs})
+
+
+def _fn_phrase(a, b):
+    if a["FN"]["k"] == b["FN"]["k"]:
+        return f"with {a['FN']['k']} false negatives each"
+    return f"with {a['FN']['k']} and {b['FN']['k']} false negatives"
+
+
 def block_claim():
-    c = load("corpus.json")
-    s = c["label_sets"]["all_labels"]
-    a, b = s["A_version_only"], s["B_distro_aware"]
-    overlap = not s["H5"]["fp_intervals_non_overlapping_and_B_lower"]
-    return (f"**On {s['n']} labeled (image, CVE) pairs, version-only matching raised {pct(a['FP'])} false positives and "
-            f"distro-aware matching {pct(b['FP'])}, "
-            + (f"with {a['FN']['k']} false negatives each" if a['FN']['k'] == b['FN']['k']
-               else f"with {a['FN']['k']} and {b['FN']['k']} false negatives")
-            + ("; the 95% intervals overlap, so there is no clear difference by the preregistered rule "
-               f"(H5: {c['H5']['verdict']})" if overlap else f" (H5: {c['H5']['verdict']})")
-            + ".** Source: [results/corpus.json](results/corpus.json).")
+    """Lead with H5b; keep H5 as the earlier inconclusive result; state Trivy's 0 FP honestly."""
+    h5b, h5 = load("h5b.json"), load("corpus.json")
+    s = h5b["label_sets"]["all_labels"]
+    a, b, c = s["A_version_only"], s["B_distro_aware"], s["C_trivy"]
+    s5 = h5["label_sets"]["all_labels"]
+    a5, b5 = s5["A_version_only"], s5["B_distro_aware"]
+    return (
+        f"**On {s['n']} labeled (image, CVE) pairs, distro-aware matching had {pct(b['FP'])} false positives versus "
+        f"{pct(a['FP'])} for version-only matching, {_fn_phrase(a, b)}. The 95% intervals do not overlap and B's is "
+        f"lower, on both all labels and tracker-only labels, so H5b is {h5b['H5b']['verdict']}.** "
+        f"Trivy (reported, not in the decision) had {pct(c['FP'])} false positives and {c['FN']['k']} false negatives "
+        f"on this corpus. The earlier {s5['n']}-pair run was inconclusive: version-only {pct(a5['FP'])} vs distro-aware "
+        f"{pct(b5['FP'])}, intervals overlapped (H5: {h5['H5']['verdict']}). "
+        f"Source: [results/h5b.json](results/h5b.json), [results/corpus.json](results/corpus.json)."
+    )
+
+
+def _methods(trivy_field):
+    ver = trivy_field.split("Version: ")[1].split()[0]
+    return {"A_version_only": "version-only (`scan --version-only`)",
+            "B_distro_aware": "distro-aware (`scan`)",
+            f"C_trivy": f"Trivy {ver} (not in the decision)"}
+
+
+def _fp_fn_table(label_sets, trivy_field):
+    rows = ["| Label set | Method | False positives (of not-affected) | False negatives (of affected) |",
+            "|---|---|---|---|"]
+    names = {"all_labels": "all labels", "tracker_only": "tracker-only labels"}
+    methods = _methods(trivy_field)
+    for key, s in label_sets.items():
+        for m, label in methods.items():
+            rows.append(f"| {names[key]} (n={s['n']}) | {label} | {pct(s[m]['FP'])} | {pct(s[m]['FN'])} |")
+    return rows
+
+
+def _holds_table(label_sets, key_name):
+    rows = ["| Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | Holds on this set? |",
+            "|---|---|---|---|"]
+    names = {"all_labels": "all labels", "tracker_only": "tracker-only labels"}
+    yn = lambda x: "yes" if x else "no"  # noqa: E731
+    for k, s in label_sets.items():
+        h = s[key_name]
+        rows.append(
+            f"| {names[k]} (n={s['n']}) | {yn(h['fp_intervals_non_overlapping_and_B_lower'])} "
+            f"(A {100 * s['A_version_only']['FP']['lo']:.1f}-{100 * s['A_version_only']['FP']['hi']:.1f}%, "
+            f"B {100 * s['B_distro_aware']['FP']['lo']:.1f}-{100 * s['B_distro_aware']['FP']['hi']:.1f}%) | "
+            f"{yn(h['B_fn_not_more_than_A'])} ({s['B_distro_aware']['FN']['k']} vs {s['A_version_only']['FN']['k']}) | "
+            f"{yn(h['holds'])} |"
+        )
+    return rows
 
 
 def block_h5():
     c = load("corpus.json")
-    names = {"all_labels": "all labels", "tracker_only": "tracker-only labels"}
-    out = ["| Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | H5 holds on this set? |",
-           "|---|---|---|---|"]
-    yn = lambda x: "yes" if x else "no"  # noqa: E731
-    for k, s in c["label_sets"].items():
-        h = s["H5"]
-        out.append(f"| {names[k]} (n={s['n']}) | {yn(h['fp_intervals_non_overlapping_and_B_lower'])} "
-                   f"(A {100 * s['A_version_only']['FP']['lo']:.1f}-{100 * s['A_version_only']['FP']['hi']:.1f}%, "
-                   f"B {100 * s['B_distro_aware']['FP']['lo']:.1f}-{100 * s['B_distro_aware']['FP']['hi']:.1f}%) | "
-                   f"{yn(h['B_fn_not_more_than_A'])} ({s['B_distro_aware']['FN']['k']} vs {s['A_version_only']['FN']['k']}) | "
-                   f"{yn(h['holds'])} |")
+    out = _holds_table(c["label_sets"], "H5")
+    out[0] = "| Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | H5 holds on this set? |"
     out += ["", f"**Outcome: H5 {c['H5']['verdict']}** (rule: {c['H5']['rule']}). Preregistration commit "
                 f"`{c['preregistration_commit'][:7]}`. Source: [results/corpus.json](results/corpus.json)."]
     return "\n".join(out)
+
+
+def block_h5b():
+    c = load("h5b.json")
+    rows = _fp_fn_table(c["label_sets"], c["trivy"])
+    rows = [r.replace("(not in the decision)", "(not in the H5b decision)") for r in rows]
+    bc = c["B_calls"]
+    n_images, n_cves = _counts(c["pairs"])
+    rows += ["", f"{len(c['pairs'])} (image, CVE) pairs from {n_images} official point-in-time openssh-server images "
+                 f"(Ubuntu 20.04/22.04/24.04, Debian 11/12/13) × {n_cves} OpenSSH CVEs. Distro-aware calls: "
+                 f"{bc['verified_package']} `verified_package`, {bc['banner_matched_no_snapshot_verdict_fell_back_to_banner_only']} "
+                 f"fell back to `banner_only` (no snapshot verdict: Debian 11), "
+                 f"{bc['banner_out_of_range_no_check_needed']} out of the version range (same call as version-only). "
+                 f"Scanned {c['started_at']} to {c['finished_at']} from commit `{c['scanned_from'][:7]}`. "
+                 f"Source: [results/h5b.json](results/h5b.json) (raw files in `{c['raw_dir']}/`)."]
+    holds = _holds_table(c["label_sets"], "H5b")
+    holds[0] = "| Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | H5b holds on this set? |"
+    holds += ["", f"**Outcome: H5b {c['H5b']['verdict']}** (rule: {c['H5b']['rule']}). Preregistration commit "
+                  f"`{c['preregistration_commit'][:7]}`. Source: [results/h5b.json](results/h5b.json)."]
+    return "\n".join(rows + [""] + holds)
+
+
+def block_hypotheses_head():
+    h5, h5b = load("corpus.json"), load("h5b.json")
+    return (f"[PREREGISTRATION.md](PREREGISTRATION.md) records both hypotheses before their respective scans. "
+            f"H5 was preregistered in commit `{h5['preregistration_commit'][:7]}`; H5b was appended as a dated "
+            f"section and preregistered in commit `{h5b['preregistration_commit'][:7]}` (the original H5 text "
+            f"was left intact).")
+
+
+def block_h5b_outcome():
+    """Decision table + verdict only, for the Hypotheses section."""
+    c = load("h5b.json")
+    holds = _holds_table(c["label_sets"], "H5b")
+    holds[0] = "| Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | H5b holds on this set? |"
+    holds += ["", f"**Outcome: H5b {c['H5b']['verdict']}** (rule: {c['H5b']['rule']}). Preregistration commit "
+                  f"`{c['preregistration_commit'][:7]}`. Source: [results/h5b.json](results/h5b.json)."]
+    return "\n".join(holds)
 
 
 def block_laptop():
@@ -221,6 +296,20 @@ def block_rules():
     for r in db["permission_rules"]:
         out.append(f"| permissions {r['path']} | mode wider than {r['max_mode']} | config_observed | {r['severity']} | "
                    f"{r['severity']} | |")
+    lock = json.loads((ROOT / "src/defensive_ai/data/LOCK.json").read_text())
+    kev, epss = lock["snapshots"]["kev"], lock["snapshots"]["epss"]
+    out.append(
+        f"| CISA KEV (per CVE finding) | whether the finding's CVE is in the offline KEV snapshot "
+        f"(catalog {kev['catalog_version']}, {kev['count_in_catalog']} entries; bundled, CC0) | "
+        f"shown on the finding, not a separate check | — | — | "
+        f"[src/defensive_ai/data/kev.json](src/defensive_ai/data/kev.json), [LOCK.json](src/defensive_ai/data/LOCK.json) |"
+    )
+    out.append(
+        f"| FIRST EPSS (per CVE finding) | EPSS score from the offline snapshot if present "
+        f"(model {epss['model_version']}; **not bundled**, see Limitations) | "
+        f"shown on the finding, not a separate check | — | — | "
+        f"[LOCK.json](src/defensive_ai/data/LOCK.json) (`defensive-ai update-data --set epss`) |"
+    )
     notes = [f"- {r['id']}: {r['range_note']}" for r in db["banner_rules"] if r.get("range_note")]
     notes.append(
         f"- MCP transports (official spec): Streamable HTTP (current; replies may be JSON or a "
@@ -234,7 +323,7 @@ def block_rules():
     return "\n".join(out)
 
 
-BLOCKS = {"claim": block_claim, "corpus": block_corpus, "h5": block_h5, "headline": block_headline,
+BLOCKS = {"claim": block_claim, "h5b": block_h5b, "h5b_outcome": block_h5b_outcome, "hypotheses_head": block_hypotheses_head, "corpus": block_corpus, "h5": block_h5, "headline": block_headline,
           "comparison": block_comparison, "comparison_archive": block_comparison_archive, "laptop": block_laptop,
           "rules": block_rules}
 DOC_BLOCKS = {}

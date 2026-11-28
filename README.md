@@ -3,7 +3,7 @@
 [![CI](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml)
 
 <!-- BEGIN:claim -->
-**On 50 labeled (image, CVE) pairs, version-only matching raised 10/40 (25.0%, 95% CI 14.2-40.2%) false positives and distro-aware matching 2/40 (5.0%, 95% CI 1.4-16.5%), with 0 false negatives each; the 95% intervals overlap, so there is no clear difference by the preregistered rule (H5: inconclusive).** Source: [results/corpus.json](results/corpus.json).
+**On 310 labeled (image, CVE) pairs, distro-aware matching had 2/267 (0.8%, 95% CI 0.2-2.7%) false positives versus 71/267 (26.6%, 95% CI 21.6-32.2%) for version-only matching, with 0 false negatives each. The 95% intervals do not overlap and B's is lower, on both all labels and tracker-only labels, so H5b is supported.** Trivy (reported, not in the decision) had 0/267 (0.0%, 95% CI 0.0-1.4%) false positives and 0 false negatives on this corpus. The earlier 50-pair run was inconclusive: version-only 10/40 (25.0%, 95% CI 14.2-40.2%) vs distro-aware 2/40 (5.0%, 95% CI 1.4-16.5%), intervals overlapped (H5: inconclusive). Source: [results/h5b.json](results/h5b.json), [results/corpus.json](results/corpus.json).
 <!-- END:claim -->
 
 > **Portfolio thesis:** "Can a $1,200 laptop run an AI agent that is both safe and cheap?" ToolStrike attacks the
@@ -17,10 +17,11 @@ finding carries an **evidence grade** saying how we know. One agent runs YAML pl
 into containment steps, previewed by default. It's pure Python plus PyYAML, needs no cloud or accounts, and is small
 enough for a Raspberry Pi 5 ([docs/HARDWARE_BOM.md](docs/HARDWARE_BOM.md)).
 
-![demo.sh output: CRITICAL OpenSSH on port 2222 is vulnerable to CVE-2024-6387, evidence verified_package, openssh-server 1:8.9p1-3 read with docker exec dpkg-query, Ubuntu jammy fixed it in 1:8.9p1-3ubuntu0.10](docs/demo-terminal.png)
+![demo.sh output: CRITICAL OpenSSH on port 2222 is vulnerable to CVE-2024-6387, evidence verified_package, openssh-server 1:8.9p1-3 read with docker exec dpkg-query, Ubuntu jammy fixed it in 1:8.9p1-3ubuntu0.10](docs/demo.gif)
 
-<sub>Rendered from a real run (the full scan report in the middle and the CVE-2023-48795 details are cut). The
-"other findings" are real services on the test machine, not the demo target.</sub>
+<sub>Real recording of `./demo.sh` on the Ubuntu 22.04 target (date, command and notes in
+[results/raw/demo-gif/](results/raw/demo-gif/)). The "other findings" (Docker API on this machine, no firewall, other
+open ports) are from the box that ran the demo, because `demo.sh` scans the whole host, not only the target.</sub>
 
 ## Try it in one command
 
@@ -42,7 +43,7 @@ container, so the scanner runs `docker exec <container> dpkg-query -W openssh-se
 gets `1:8.9p1-3`, and compares it with Debian version rules against the bundled offline Ubuntu security snapshot,
 which says jammy fixed CVE-2024-6387 in `1:8.9p1-3ubuntu0.10`. Installed is older, so the finding is
 `verified_package` at the rule's CRITICAL. An installed version at or above the fix is reported as OK
-("not affected") instead of a false alarm (see the corpus results below).
+("not affected") instead of a false alarm (see the H5b and H5 results below).
 
 The fix text follows the evidence too. Here `docker ps` (read-only, local daemon only) shows the port belongs to a
 container, so it says to rebuild the image instead of suggesting `apt-get`. A Debian or Ubuntu tag in the
@@ -50,7 +51,32 @@ service's greeting gets the matching `apt-get` command. With no evidence, the ad
 
 ## Results
 
-### Labeled corpus: distro-aware vs version-only matching (preregistered)
+### H5b labeled corpus (preregistered)
+
+<!-- BEGIN:h5b -->
+| Label set | Method | False positives (of not-affected) | False negatives (of affected) |
+|---|---|---|---|
+| all labels (n=310) | version-only (`scan --version-only`) | 71/267 (26.6%, 95% CI 21.6-32.2%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
+| all labels (n=310) | distro-aware (`scan`) | 2/267 (0.8%, 95% CI 0.2-2.7%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
+| all labels (n=310) | Trivy 0.76.2 (not in the H5b decision) | 0/267 (0.0%, 95% CI 0.0-1.4%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
+| tracker-only labels (n=277) | version-only (`scan --version-only`) | 71/234 (30.3%, 95% CI 24.8-36.5%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
+| tracker-only labels (n=277) | distro-aware (`scan`) | 2/234 (0.9%, 95% CI 0.2-3.1%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
+| tracker-only labels (n=277) | Trivy 0.76.2 (not in the H5b decision) | 0/234 (0.0%, 95% CI 0.0-1.6%) | 0/43 (0.0%, 95% CI 0.0-8.2%) |
+
+310 (image, CVE) pairs from 62 official point-in-time openssh-server images (Ubuntu 20.04/22.04/24.04, Debian 11/12/13) × 5 OpenSSH CVEs. Distro-aware calls: 110 `verified_package`, 4 fell back to `banner_only` (no snapshot verdict: Debian 11), 196 out of the version range (same call as version-only). Scanned 2026-11-27T20:21:06-05:00 to 2026-11-27T20:24:57-05:00 from commit `59bc635`. Source: [results/h5b.json](results/h5b.json) (raw files in `results/raw/h5b/`).
+
+| Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | H5b holds on this set? |
+|---|---|---|---|
+| all labels (n=310) | yes (A 21.6-32.2%, B 0.2-2.7%) | yes (0 vs 0) | yes |
+| tracker-only labels (n=277) | yes (A 24.8-36.5%, B 0.2-3.1%) | yes (0 vs 0) | yes |
+
+**Outcome: H5b supported** (rule: supported only if it holds on both label sets (all labels AND tracker-only), otherwise inconclusive (PREREGISTRATION.md H5b)). Preregistration commit `59bc635`. Source: [results/h5b.json](results/h5b.json).
+<!-- END:h5b -->
+
+A false positive here is a CVE reported for an image whose distro tracker says the installed package is not affected;
+a false negative is a missed CVE the tracker says affects it. Labels and their sources: [corpus/h5b/](corpus/h5b/README.md).
+
+### H5 labeled corpus (earlier run, inconclusive)
 
 <!-- BEGIN:corpus -->
 | Label set | Method | False positives (of not-affected) | False negatives (of affected) |
@@ -65,26 +91,7 @@ service's greeting gets the matching `apt-get` command. With no evidence, the ad
 50 (image, CVE) pairs from 10 images (Ubuntu 20.04/22.04/24.04, Debian 11/12, each security-updated and older openssh-server) × 5 OpenSSH CVEs. Distro-aware calls: 16 `verified_package`, 4 fell back to `banner_only` (no snapshot verdict: Debian 11), 30 out of the version range (same call as version-only). Scanned 2026-11-27T14:29:51-05:00 to 2026-11-27T14:30:43-05:00 from commit `6fadeac`. Source: [results/corpus.json](results/corpus.json) (raw files in `results/raw/corpus/`).
 <!-- END:corpus -->
 
-A false positive here is a CVE reported for an image whose distro tracker says the installed package is not affected;
-a false negative is a missed CVE the tracker says affects it. Labels and their sources: [corpus/](corpus/README.md).
-
-### Laptop-like setup with an exposed Ollama
-
-Ubuntu 22.04 with security-updated OpenSSH plus a stock Ollama container (no model pulled) listening on every
-interface, as the official image does by default. Both run in one `--network none` namespace, so nothing is reachable
-from any network; the scanner reads a snapshot of their sockets, process environments and sshd config
-([scripts/laptop_scan.sh](scripts/laptop_scan.sh)).
-
-<!-- BEGIN:laptop -->
-| Severity | Finding | Evidence |
-|---|---|---|
-| ACTION NEEDED | Ollama API port 11434 is reachable from the network | config_observed |
-| WARNING | SSH is reachable from the network | config_observed |
-| WARNING | SSH setting 'maxauthtries' is risky | config_observed |
-| WARNING | SSH setting 'x11forwarding' is risky | config_observed |
-
-Setup: Ubuntu 22.04, openssh-server 1:8.9p1-3ubuntu0.18, Ollama `sha256:1cabd20e1762...` with 0 models, network `none` and 0 published ports (not reachable from anywhere). Scanned 2026-11-27T14:41:24-05:00. Source: [results/laptop.json](results/laptop.json) (raw files in `results/raw/laptop/`).
-<!-- END:laptop -->
+Same FP/FN definition as H5b. Labels and their sources: [corpus/](corpus/README.md).
 
 ### Speed and footprint
 
@@ -128,6 +135,24 @@ Target: linuxserver/openssh-server:version-9.7_p1-r3 (OpenSSH 9.7p1, Alpine 3.20
 <!-- END:comparison_archive -->
 
 </details>
+
+### Laptop-like setup with an exposed Ollama
+
+Ubuntu 22.04 with security-updated OpenSSH plus a stock Ollama container (no model pulled) listening on every
+interface, as the official image does by default. Both run in one `--network none` namespace, so nothing is reachable
+from any network; the scanner reads a snapshot of their sockets, process environments and sshd config
+([scripts/laptop_scan.sh](scripts/laptop_scan.sh)).
+
+<!-- BEGIN:laptop -->
+| Severity | Finding | Evidence |
+|---|---|---|
+| ACTION NEEDED | Ollama API port 11434 is reachable from the network | config_observed |
+| WARNING | SSH is reachable from the network | config_observed |
+| WARNING | SSH setting 'maxauthtries' is risky | config_observed |
+| WARNING | SSH setting 'x11forwarding' is risky | config_observed |
+
+Setup: Ubuntu 22.04, openssh-server 1:8.9p1-3ubuntu0.18, Ollama `sha256:1cabd20e1762...` with 0 models, network `none` and 0 published ports (not reachable from anywhere). Scanned 2026-11-27T14:41:24-05:00. Source: [results/laptop.json](results/laptop.json) (raw files in `results/raw/laptop/`).
+<!-- END:laptop -->
 
 ## How it works
 
@@ -261,6 +286,8 @@ Generated from [`src/defensive_ai/data/local_vulns.json`](src/defensive_ai/data/
 | permissions /etc/sudoers | mode wider than 440 | config_observed | CRITICAL | CRITICAL | |
 | permissions /etc/ssh/sshd_config | mode wider than 644 | config_observed | WARNING | WARNING | |
 | permissions /etc/crontab | mode wider than 644 | config_observed | WARNING | WARNING | |
+| CISA KEV (per CVE finding) | whether the finding's CVE is in the offline KEV snapshot (catalog 2026.11.27, 1808 entries; bundled, CC0) | shown on the finding, not a separate check | — | — | [src/defensive_ai/data/kev.json](src/defensive_ai/data/kev.json), [LOCK.json](src/defensive_ai/data/LOCK.json) |
+| FIRST EPSS (per CVE finding) | EPSS score from the offline snapshot if present (model v2026.06.15; **not bundled**, see Limitations) | shown on the finding, not a separate check | — | — | [LOCK.json](src/defensive_ai/data/LOCK.json) (`defensive-ai update-data --set epss`) |
 
 Range notes:
 - CVE-2024-6387: Qualys advisory (https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt): 8.5p1 <= OpenSSH < 9.8p1, and OpenSSH < 4.4p1 unless backport-patched for CVE-2006-5051 / CVE-2008-4109. Upper bounds are written as 9.8 and 4.4 (not 9.8p1 / 4.4p1) so the fixed releases' non-portable banners 'OpenSSH_9.8' and 'OpenSSH_4.4' are not flagged; every portable version inside the advisory's ranges still matches.
@@ -343,6 +370,10 @@ src/defensive_ai/
   playbooks.py            YAML playbook loader/executor
   scanner.py              VulnHunter connector + offline local scanner
   ai_infra.py             AI-infrastructure checks (Ollama, MCP HTTP/SSE, Open WebUI, OpenClaw)
+  verified.py             installed package vs offline distro snapshots
+  distro_data.py          Ubuntu OVAL / Debian tracker snapshot access
+  kev_epss.py             offline CISA KEV and FIRST EPSS enrichment
+  fixcycle.py             dry-run diffs, backup, re-scan verify, rollback
   platform_hints.py       evidence for fix text: docker-proxy / local `docker ps`, banner distro tag, os-release
   correlate.py            multi-vector correlation, auth.log parsing
   mitigate.py             dry-run/apply defensive actions (ufw / nftables / iptables)
@@ -351,19 +382,19 @@ src/defensive_ai/
   data/local_vulns.json   offline port / banner / sshd / permission / component rules
   data/kev.json           compact CISA KEV extract (public domain / CC0)
   data/LOCK.json          download date + sha256 of every snapshot (full official file too)
-  playbooks/*.yaml        operational playbooks
+  playbooks/*.yaml        operational playbooks (including config-bind-hardening)
 tests/                    pytest suite
 examples/                 signals.json, auth.log, before-after/ (reproducible Docker cases)
 demo.sh                   one-command catch demo (Linux + Docker)
 architecture.svg          architecture diagram, from the source
 schemas/findings-v2.json  JSON Schema for --json output
 results/                  measured results (*.json) + raw files; `make results` renders README numbers
-scripts/                  build_results.py, render_readme.py, corpus_scan.sh, compare_tools.sh, laptop_scan.sh
-corpus/                   labeled corpus: 10 Dockerfiles, versions.json, ground_truth.json
-PREREGISTRATION.md        preregistered hypothesis H5, metrics, decision rule, addenda
+scripts/                  build_results.py, render_readme.py, corpus_scan.sh, h5b_scan.sh, h5b_build.py, compare_tools.sh, laptop_scan.sh
+corpus/                   H5 labeled corpus and corpus/h5b/ (larger official OpenSSH corpus)
+PREREGISTRATION.md        preregistered hypotheses H5 and H5b, metrics, decision rule, addenda
 COMPARISON.md             measured comparison vs free open-source scanners
 THREAT_MODEL.md           assets, attack surfaces, residual risks
-docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUNTER_BRIDGE.md, RESUME_LINE.md, demo-terminal.png
+docs/                     HARDWARE_BOM.md, FUNDING_BRIEF.md, ROADMAP.md, VULNHUNTER_BRIDGE.md, RESUME_LINE.md, demo.gif, demo.cast, demo-terminal.png
 ```
 
 ## Prior art and what is different
@@ -398,7 +429,11 @@ bundled ruleset is small (see Rules). Use it alongside those tools, not instead 
 
 ## Pre-registered hypotheses and outcomes
 
-[PREREGISTRATION.md](PREREGISTRATION.md) (commit `7a021f3`, before any corpus scan; addenda appended before the scan):
+<!-- BEGIN:hypotheses_head -->
+[PREREGISTRATION.md](PREREGISTRATION.md) records both hypotheses before their respective scans. H5 was preregistered in commit `7a021f3`; H5b was appended as a dated section and preregistered in commit `59bc635` (the original H5 text was left intact).
+<!-- END:hypotheses_head -->
+
+### H5 (earlier corpus)
 
 > **H5:** on the labeled corpus, distro-aware matching has fewer false positives than version-only matching, with
 > non-overlapping 95% intervals, and no more false negatives. Report regardless, including Trivy's numbers.
@@ -412,7 +447,7 @@ bundled ruleset is small (see Rules). Use it alongside those tools, not instead 
 **Outcome: H5 inconclusive** (rule: supported only if it holds on both label sets, otherwise inconclusive (PREREGISTRATION.md addenda)). Preregistration commit `7a021f3`. Source: [results/corpus.json](results/corpus.json).
 <!-- END:h5 -->
 
-**Deviations and disclosures**
+**Deviations and disclosures (H5)**
 - The demo image is the corpus image `ubuntu-22.04-vulnerable`. `demo.sh` (distro-aware) ran on it before the
   preregistration commit while building the demo, and again afterwards for the demo screenshot and timing. No other
   corpus image was scanned before the preregistered run.
@@ -425,6 +460,32 @@ bundled ruleset is small (see Rules). Use it alongside those tools, not instead 
 - `corpus/ground_truth.json` gained `tracker_json_sha256` / `tracker_json_field` on 4 labels after the preregistration
   pinned its sha256. Labels, label sources and versions are identical (checked in `results/raw/corpus/preflight.txt`).
 
+### H5b (larger corpus)
+
+> **H5b:** the same hypothesis as H5, on a larger labeled OpenSSH corpus: distro-aware matching has fewer false
+> positives than version-only matching, with non-overlapping 95% intervals, and no more false negatives. Supported
+> only if it holds on both all-labels and tracker-only labels; otherwise inconclusive. Report Trivy's numbers, which
+> are not in the decision.
+
+<!-- BEGIN:h5b_outcome -->
+| Label set | B's FP interval entirely below A's? | B's FN count ≤ A's? | H5b holds on this set? |
+|---|---|---|---|
+| all labels (n=310) | yes (A 21.6-32.2%, B 0.2-2.7%) | yes (0 vs 0) | yes |
+| tracker-only labels (n=277) | yes (A 24.8-36.5%, B 0.2-3.1%) | yes (0 vs 0) | yes |
+
+**Outcome: H5b supported** (rule: supported only if it holds on both label sets (all labels AND tracker-only), otherwise inconclusive (PREREGISTRATION.md H5b)). Preregistration commit `59bc635`. Source: [results/h5b.json](results/h5b.json).
+<!-- END:h5b_outcome -->
+
+**Deviations and disclosures (H5b)**
+- Dated addendum after the H5b preregistration commit: Docker tags cannot contain `+`, so image names that contained `+` were
+  tagged `dai-corpus:<name with + replaced by _>`. Frozen label names in the preregistration were not changed.
+- All planned images were built or reused; the label count was not shrunk or padded.
+- Both distro-aware false positives are `banner_only` on `debian-11-current` (CVE-2023-48795, CVE-2021-41617): the
+  locked snapshot has no bullseye rows, so those packages are patched but method B cannot see that (disclosed in the
+  preregistration before scanning).
+- The recorded `docs/demo.gif` was made after the H5b results, from `./demo.sh` on this box (notes in
+  [results/raw/demo-gif/](results/raw/demo-gif/)).
+
 ## Limitations
 
 This project is the offline host-defense CLI. Defense against prompt injection and unsafe tool calls in AI agents is a
@@ -435,10 +496,18 @@ Host packages, Alpine/RPM images and Debian 11 (no rows in the current Debian tr
 (Suricata/Zeek on a mirrored port) feeds `defend` as signals (see [docs/ROADMAP.md](docs/ROADMAP.md)). Defensive use
 only. Licensed Apache-2.0.
 
-- The corpus is small (10 affected labels), so false-negative intervals are wide, and it covers one package (OpenSSH)
-  on Debian/Ubuntu containers only.
+- The earlier H5 corpus is small, so false-negative intervals there are wide. H5b is the larger preregistered OpenSSH
+  run (counts in the Results tables above). Both cover one package (OpenSSH) on Debian/Ubuntu containers only.
+- Debian 11 has no tracker rows in the locked Debian security snapshot, so method B falls back to `banner_only` there
+  (the distro-aware false positives are on `debian-11-current`).
 - The laptop-like result comes from a snapshot of containers, not a physical laptop.
 - Container setups show no firewall by design, so a FIREWALL-OFF finding from a container snapshot is expected and is omitted from the laptop example.
+- FIRST EPSS is not bundled: the license does not clearly allow redistributing the dataset in a third-party
+  repository. Record the snapshot with `defensive-ai update-data --set epss` (see [src/defensive_ai/data/LOCK.json](src/defensive_ai/data/LOCK.json)).
+- Container CI tests for the AI-infra checks use recorded fixtures (fake `/proc` and config trees). Live trigger/clean
+  container runs are on the box; see [results/raw/ai-infra/NOTES.txt](results/raw/ai-infra/NOTES.txt).
+- The demo GIF shows box host findings (Docker API on this machine, no firewall, other open ports) because `demo.sh`
+  scans the whole host, not only the Ubuntu 22.04 target.
 - `--apply` and `rollback` refuse to change the live host unless the process is inside a container or you pass `--allow-host-apply`. The playbook-fix demo runs only inside a container (`--network none`).
 - The comparison target is one image; Trivy's and Grype's caches were warm (the same image had been analysed before).
 
@@ -449,9 +518,11 @@ make reproduce       # rebuild results/*.json from the raw files and re-render e
 make check-results   # what CI runs: fail if results or README differ from the raw files
 ```
 
-Re-measure (needs Linux + Docker): `scripts/corpus_scan.sh` (corpus, per the preregistration Procedure),
-`scripts/compare_tools.sh` (comparison), `scripts/laptop_scan.sh` (laptop-like setup), `demo.sh` (demo). Versions of
-the tools and data used are recorded next to the raw files (`results/raw/corpus/preflight.txt`,
+Re-measure (needs Linux + Docker): `scripts/corpus_scan.sh` (H5 corpus, per the preregistration Procedure),
+`scripts/h5b_scan.sh` (H5b corpus; images from `scripts/h5b_build.py` and the locked Debian snapshot),
+`scripts/compare_tools.sh` (comparison), `scripts/laptop_scan.sh` (laptop-like setup), `demo.sh` (demo). The demo
+recording is in [results/raw/demo-gif/](results/raw/demo-gif/). Versions of the tools and data used are recorded next
+to the raw files (`results/raw/corpus/preflight.txt`, `results/raw/h5b/preflight.txt`,
 `results/raw/corpus/trivy_version.txt`, `results/raw/comparison-ubuntu-target/data_versions.txt`,
 `src/defensive_ai/data/LOCK.json`); the hardware is in [results/machine.json](results/machine.json).
 
