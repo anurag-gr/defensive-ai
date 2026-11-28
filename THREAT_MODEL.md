@@ -1,6 +1,6 @@
 # defensive-ai threat model
 
-Version covered: `defensive-ai` 0.1.0 (`pyproject.toml`, `src/defensive_ai/__init__.py`).
+Version covered: `defensive-ai` 1.0.0 (`pyproject.toml`, `src/defensive_ai/__init__.py`).
 Every statement here was checked against `pyproject.toml`, `README.md` and the source in `src/defensive_ai/`
 (Python, playbook YAML and data JSON). Line numbers refer to that code as of this document's commit.
 Where the code does not settle a question, this document says **unknown**.

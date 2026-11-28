@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1680" height="2260" viewBox="0 0 1680 2260" role="img">
   <title>defensive-ai architecture</title>
-  <desc>Layered architecture of the defensive-ai CLI (v0.1.0): command entry, airgap_guard-wrapped DefensiveAgent, playbook engine and bundled YAML playbooks, shared toolbox TOOLS, built-in scanner, optional VulnHunterConnector modes (results-dir, bridge-url, command, unavailable fallback), correlate.py, mitigate.py, offline data files, and reports. There is no separate simulator module: cli.cmd_simulate() plus agent.simulated_signals() plus DefensiveAgent.run(&quot;simulate&quot;).</desc>
+  <desc>Layered architecture of the defensive-ai CLI (v1.0.0): command entry, airgap_guard-wrapped DefensiveAgent, playbook engine and bundled YAML playbooks, shared toolbox TOOLS, built-in scanner, optional VulnHunterConnector modes (results-dir, bridge-url, command, unavailable fallback), correlate.py, mitigate.py, offline data files, and reports. There is no separate simulator module: cli.cmd_simulate() plus agent.simulated_signals() plus DefensiveAgent.run(&quot;simulate&quot;).</desc>
   <rect width="100%" height="100%" fill="#f7f8fa"/>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
@@ -11,7 +11,7 @@
       <path d="M 0 1.4 L 10 5 L 0 8.6 Z" fill="#6b21a8"/>
     </marker>
   </defs>
-  <text x="32.0" y="36.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" font-style="normal" fill="#111827" text-anchor="start">defensive-ai architecture  ·  v0.1.0</text>
+  <text x="32.0" y="36.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" font-style="normal" fill="#111827" text-anchor="start">defensive-ai architecture  ·  v1.0.0</text>
   <text x="32.0" y="58.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" font-weight="normal" font-style="normal" fill="#4b5563" text-anchor="start">Single-agent, air-gapped host-defense CLI. Every box and arrow is taken from source (src/defensive_ai, playbooks/*.yaml, data/, pyproject.toml).</text>
   <rect x="32.0" y="70.0" width="1616.0" height="44.0" rx="6" fill="#fff7ed" stroke="#c2410c" stroke-width="1.2"/>
   <text x="46.0" y="88.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" font-weight="normal" font-style="normal" fill="#9a3412" text-anchor="start">Simulate is not a separate module.  cli.cmd_simulate() calls agent.simulated_signals(), then DefensiveAgent(apply=False).run(&quot;simulate&quot;, …).</text>
