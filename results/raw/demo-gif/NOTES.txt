@@ -1,0 +1,48 @@
+Real recorded demo of ./demo.sh on the Ubuntu 22.04 target
+==========================================================
+
+Recorded: 2026-11-27, 8:29:30 PM–8:29:32 PM America/New_York
+  (cast duration 2.14 s is the live runtime of demo.sh; the GIF holds the
+  last frame for 8 s so the summary can be read. Total GIF length: 10.0 s.)
+
+This is a live recording of the one-command demo, not a synthesized or
+edited frame sequence. demo.sh was not modified. The target is the corpus
+image corpus/ubuntu-22.04-vulnerable, tagged
+dai-demo-target:ubuntu-22.04-openssh-8.9p1-3, with Ubuntu's own
+openssh-server 1:8.9p1-3 from the jammy release pocket, published on
+127.0.0.1:2222.
+
+Recording command (run in /workspace/da-git):
+
+  export DOCKER_HOST=tcp://127.0.0.1:2375
+  export PATH="/workspace/da-git/.venv/bin:/home/box/.local/bin:/usr/bin:/bin"
+  export TERM=xterm-256color
+  export LANG=C.UTF-8
+  asciinema rec --overwrite --cols 132 --rows 38 --idle-time-limit 1 \
+    --title "defensive-ai ./demo.sh on Ubuntu 22.04 (openssh-server 1:8.9p1-3)" \
+    --command 'printf "\$ ./demo.sh\n"; ./demo.sh' \
+    -y -q results/raw/demo-gif/demo.cast
+
+Render command:
+
+  agg --font-family "JetBrains Mono" --font-size 16 --line-height 1.35 \
+    --theme github-dark --idle-time-limit 1 --speed 1 --fps-cap 15 \
+    --last-frame-duration 8 \
+    results/raw/demo-gif/demo.cast docs/demo.gif
+
+Tools (all free):
+  asciinema 2.4.0 (Debian package 2.4.0-1)
+  agg 1.9.0 (GitHub release agg-x86_64-unknown-linux-gnu,
+    sha256 f111e315cd71056b116302342553dd765b7297579ed511f111d0cedb442aeda6)
+
+Outputs:
+  docs/demo.gif   1286x842, 10.0 s, 154436 bytes
+    sha256 d8c50069b1b441186491eb48c64b455fed3655c767fb2f73d503b21c1c7c7494
+    docs/demo.cast  sha256 5b70b2942ab4823efb95f897f47695028d9fb369d4d37cb40121e1e1fe2fe139
+  docs/demo.cast  same bytes as results/raw/demo-gif/demo.cast
+  /workspace/defensive-ai-artifacts/demo.gif  identical copy of docs/demo.gif
+
+The printf line only shows the command that is then actually run; every
+subsequent line is stdout/stderr from ./demo.sh. Other findings in the
+summary (Docker API on port 2375, no firewall, 9 other reachable services)
+come from this machine; demo.sh scans the whole host, not only the target.
