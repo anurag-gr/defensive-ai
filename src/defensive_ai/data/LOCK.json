@@ -1,5 +1,5 @@
 {
-  "description": "Distro security snapshots used for verified_package findings. Written by `defensive-ai update-data --lock`. snapshot_sha256 is what findings report as data_snapshot_sha256. Snapshots with in_git=false live outside the repo (~/.local/share/defensive-ai/distro/).",
+  "description": "Offline data snapshots. Distro security snapshots are used for verified_package findings; CISA KEV and FIRST EPSS enrich each CVE finding. Written by `defensive-ai update-data --lock`. snapshot_sha256 is the sha256 of the (possibly filtered) snapshot file. Each sources[].sha256 is the sha256 of the full official file. Snapshots with in_git=false live outside the repo (~/.local/share/defensive-ai/). Scans never fetch.",
   "snapshots": {
     "debian": {
       "distro": "debian",
@@ -17,6 +17,65 @@
           "release": "bullseye,bookworm,trixie",
           "sha256": "4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820",
           "url": "https://security-tracker.debian.org/tracker/data/json"
+        }
+      ]
+    },
+    "epss": {
+      "cves_filter": [
+        "CVE-2011-2523",
+        "CVE-2015-3306",
+        "CVE-2018-15473",
+        "CVE-2019-10149",
+        "CVE-2021-3156",
+        "CVE-2021-4034",
+        "CVE-2021-41617",
+        "CVE-2023-48795",
+        "CVE-2024-6387",
+        "CVE-2025-26466"
+      ],
+      "downloaded_at": "2026-11-27T19:36:15-05:00",
+      "file": "epss.json",
+      "id": "epss",
+      "in_git": false,
+      "license": "FIRST EPSS scores are published freely at https://www.first.org/epss/data (FAQ: https://www.first.org/epss/faq); attribution is requested when EPSS data is used in publications or products. FIRST Services Terms of Use (https://www.first.org/about/policies/terms, Version 1.0.0, effective September 2023) grant a nonexclusive, nontransferable, revocable, limited license to view, copy, print, and distribute Content retrieved from FIRST's Services only for vulnerability disclosure, cybersecurity incident response, or preventative cybersecurity uses, provided proprietary notices are retained. Those Terms define Services as FIRST member services; the daily CSV is hosted at epss.empiricalsecurity.com and is not clearly covered by a license to bundle or redistribute the dataset in a third-party repository. This repository therefore does not redistribute EPSS data.",
+      "model_version": "v2026.06.15",
+      "score_date": "2026-11-27T12:00:25Z",
+      "snapshot_sha256": "8382ffe4cb2a7034e17b281b01bc44814ed1ba5f82f0e2fff16807576fcba910",
+      "sources": [
+        {
+          "bytes": 2870156,
+          "sha256": "e8e47529a5e976bad6e7a8e8993f9243c921c7fdbe5aa8be4b7775462d6a6d94",
+          "url": "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz"
+        }
+      ]
+    },
+    "kev": {
+      "catalog_version": "2026.11.27",
+      "count_in_catalog": 1808,
+      "cves_filter": [
+        "CVE-2011-2523",
+        "CVE-2015-3306",
+        "CVE-2018-15473",
+        "CVE-2019-10149",
+        "CVE-2021-3156",
+        "CVE-2021-4034",
+        "CVE-2021-41617",
+        "CVE-2023-48795",
+        "CVE-2024-6387",
+        "CVE-2025-26466"
+      ],
+      "date_released": "2026-11-27T18:03:12.5733Z",
+      "downloaded_at": "2026-11-27T19:36:15-05:00",
+      "file": "kev.json",
+      "id": "kev",
+      "in_git": true,
+      "license": "CISA Known Exploited Vulnerabilities (KEV) Catalog is U.S. government public-domain data, distributed under Creative Commons 0 1.0 (https://www.cisa.gov/sites/default/files/licenses/kev/license.txt). Use of the information does not authorize use of the CISA Logo or DHS Seal, and is not an endorsement by CISA or DHS.",
+      "snapshot_sha256": "b4072d98420991d8711c48166d47e396965aa61213792314add4cb549967c5ce",
+      "sources": [
+        {
+          "bytes": 1903958,
+          "sha256": "05be4bfcfd70004c57756f02231e308e4273cd0c0ae513695c91bf45de483b3d",
+          "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
         }
       ]
     },

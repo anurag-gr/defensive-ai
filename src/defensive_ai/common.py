@@ -75,6 +75,8 @@ class Finding:
     fixed_version: Optional[str] = None
     data_snapshot_sha256: Optional[str] = None  # distro security snapshot used for THIS finding, else None
     rules_sha256: Optional[str] = None  # bundled rules file the finding came from, else None
+    kev: Optional[Dict[str, Any]] = None  # CISA KEV status from the offline snapshot; null if no CVE or no snapshot
+    epss: Optional[Dict[str, Any]] = None  # FIRST EPSS score from the offline snapshot; null if no CVE or no snapshot
 
     def __post_init__(self) -> None:
         if self.evidence_grade is not None and self.evidence_grade not in EVIDENCE_GRADES:

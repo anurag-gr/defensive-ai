@@ -614,6 +614,8 @@ def scan(root: str = "/", proc_root: Optional[str] = None, target: str = ".", us
             findings += status.findings
     order = {"CRITICAL": 0, "ACTION NEEDED": 1, "WARNING": 2, "OK": 3}
     findings.sort(key=lambda f: (order.get(f.severity, 9), f.id))
+    from .kev_epss import enrich_findings
+    enrich_findings(findings)  # offline KEV / EPSS; never fetches
     from datetime import datetime, timezone
     return ScanResult(engine, message, findings, listeners,
                       datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"))

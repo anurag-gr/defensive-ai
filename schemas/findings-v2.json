@@ -2,55 +2,286 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/anurag-gr/defensive-ai/schemas/findings-v2.json",
   "title": "defensive-ai --json report, findings v2",
-  "description": "Output of `defensive-ai scan --json FILE` (also defend/simulate/status). Every finding and incident carries an evidence grade. Unknown fields are null, never guessed. v2 replaces v1 (see schemas/README.md): data_snapshot_sha256 now means the distro security snapshot used for that finding (null when none), the bundled rules file hash moved to the new required field rules_sha256, and two grades were added (code_pattern, event_observed). Old v1 documents do not validate against v2, hence a major bump.",
+  "description": "Output of `defensive-ai scan --json FILE` (also defend/simulate/status). Every finding and incident carries an evidence grade. Unknown fields are null, never guessed. v2 replaces v1 (see schemas/README.md): data_snapshot_sha256 now means the distro security snapshot used for that finding (null when none), the bundled rules file hash moved to the new required field rules_sha256, and two grades were added (code_pattern, event_observed). Old v1 documents do not validate against v2, hence a major bump. Optional additive fields `kev` and `epss` carry CISA Known Exploited Vulnerabilities status and the FIRST EPSS score from offline snapshots (null if the finding has no CVE, or, for EPSS, if no snapshot is installed). Scans never fetch these feeds.",
   "type": "object",
-  "required": ["schema", "findings"],
+  "required": [
+    "schema",
+    "findings"
+  ],
   "properties": {
-    "schema": {"const": "findings-v2"},
-    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
-    "incidents": {"type": "array", "items": {"$ref": "#/$defs/incident"}}
+    "schema": {
+      "const": "findings-v2"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "incidents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/incident"
+      }
+    }
   },
   "$defs": {
-    "sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
-    "severity": {"enum": ["OK", "WARNING", "ACTION NEEDED", "CRITICAL"]},
+    "sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "severity": {
+      "enum": [
+        "OK",
+        "WARNING",
+        "ACTION NEEDED",
+        "CRITICAL"
+      ]
+    },
     "finding": {
       "type": "object",
-      "required": ["id", "check_id", "evidence_grade", "severity", "cve", "source_url", "package_name",
-                   "installed_version", "fixed_version", "fix_text", "scan_time", "data_snapshot_sha256",
-                   "rules_sha256"],
+      "required": [
+        "id",
+        "check_id",
+        "evidence_grade",
+        "severity",
+        "cve",
+        "source_url",
+        "package_name",
+        "installed_version",
+        "fixed_version",
+        "fix_text",
+        "scan_time",
+        "data_snapshot_sha256",
+        "rules_sha256"
+      ],
       "properties": {
-        "id": {"type": "string", "minLength": 1},
-        "check_id": {"type": "string", "minLength": 1},
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "check_id": {
+          "type": "string",
+          "minLength": 1
+        },
         "evidence_grade": {
           "description": "verified_package: installed package version read locally and matched against a distro security snapshot. banner_only: only a banner/version string is known (never above WARNING). config_observed: socket/env/config fact read directly. code_pattern: source-code match, not verified at runtime (never above WARNING). event_observed: log/process/network event seen directly.",
-          "enum": ["verified_package", "banner_only", "config_observed", "code_pattern", "event_observed"]
+          "enum": [
+            "verified_package",
+            "banner_only",
+            "config_observed",
+            "code_pattern",
+            "event_observed"
+          ]
         },
-        "severity": {"$ref": "#/$defs/severity"},
-        "cve": {"type": ["string", "null"], "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"},
-        "source_url": {"type": ["string", "null"]},
-        "package_name": {"type": ["string", "null"]},
-        "installed_version": {"type": ["string", "null"]},
-        "fixed_version": {"type": ["string", "null"]},
-        "fix_text": {"type": "string"},
-        "scan_time": {"type": ["string", "null"]},
-        "data_snapshot_sha256": {"$ref": "#/$defs/sha256", "description": "sha256 of the distro security snapshot file used for this finding; null if none was used"},
-        "rules_sha256": {"$ref": "#/$defs/sha256", "description": "sha256 of the bundled rules file (data/local_vulns.json) the finding came from; null for checks written in code"}
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "cve": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "package_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "installed_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fixed_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fix_text": {
+          "type": "string"
+        },
+        "scan_time": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data_snapshot_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "sha256 of the distro security snapshot file used for this finding; null if none was used"
+        },
+        "rules_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "sha256 of the bundled rules file (data/local_vulns.json) the finding came from; null for checks written in code"
+        },
+        "kev": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "CISA KEV catalog status from the offline snapshot. null if the finding has no CVE or no KEV snapshot is installed.",
+          "properties": {
+            "in_catalog": {
+              "type": "boolean"
+            },
+            "date_added": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "catalog_version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "snapshot_date": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "snapshot_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "source": {
+              "type": "string"
+            }
+          }
+        },
+        "epss": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "FIRST EPSS score from the offline snapshot. null if the finding has no CVE or no EPSS snapshot is installed (scans never fetch; run update-data --set epss).",
+          "properties": {
+            "score": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "percentile": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "in_snapshot": {
+              "type": "boolean"
+            },
+            "model_version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "score_date": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "snapshot_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "source": {
+              "type": "string"
+            }
+          }
+        }
       },
       "allOf": [
-        {"if": {"properties": {"evidence_grade": {"enum": ["banner_only", "code_pattern"]}}},
-         "then": {"properties": {"severity": {"enum": ["OK", "WARNING"]}}}},
-        {"if": {"properties": {"evidence_grade": {"const": "verified_package"}}},
-         "then": {"properties": {"package_name": {"type": "string"}, "installed_version": {"type": "string"},
-                                 "data_snapshot_sha256": {"type": "string"}}}}
+        {
+          "if": {
+            "properties": {
+              "evidence_grade": {
+                "enum": [
+                  "banner_only",
+                  "code_pattern"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "enum": [
+                  "OK",
+                  "WARNING"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_grade": {
+                "const": "verified_package"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "package_name": {
+                "type": "string"
+              },
+              "installed_version": {
+                "type": "string"
+              },
+              "data_snapshot_sha256": {
+                "type": "string"
+              }
+            }
+          }
+        }
       ]
     },
     "incident": {
       "type": "object",
-      "required": ["id", "severity", "evidence_grade"],
+      "required": [
+        "id",
+        "severity",
+        "evidence_grade"
+      ],
       "properties": {
-        "id": {"type": "string", "minLength": 1},
-        "severity": {"$ref": "#/$defs/severity"},
-        "evidence_grade": {"const": "event_observed"}
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "evidence_grade": {
+          "const": "event_observed"
+        }
       }
     }
   }

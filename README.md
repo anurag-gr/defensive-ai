@@ -167,6 +167,26 @@ used for this repo's results are recorded in [`src/defensive_ai/data/LOCK.json`]
 finding's `data_snapshot_sha256` is the sha256 of the snapshot it used. Without a snapshot entry for a CVE, the finding
 stays `banner_only`.
 
+### CISA KEV and FIRST EPSS (offline, per finding)
+
+Each finding that has a CVE also shows whether it is in CISA's Known Exploited Vulnerabilities catalog and its FIRST
+EPSS score, read from offline snapshots. Scans never fetch these feeds.
+
+- **CISA KEV** is U.S. government public-domain data, distributed under [CC0 1.0](https://www.cisa.gov/sites/default/files/licenses/kev/license.txt).
+  A compact extract is bundled as [`src/defensive_ai/data/kev.json`](src/defensive_ai/data/kev.json)
+  (date added for every catalog CVE, plus details for this ruleset's CVEs). LOCK.json records the extract sha256 and
+  the sha256 of the [full official JSON](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json).
+  Use of the catalog is not an endorsement by CISA or DHS and does not grant use of the CISA logo or DHS seal.
+- **FIRST EPSS** is **not bundled**. Scores are [published freely](https://www.first.org/epss/data) and
+  [attribution is requested](https://www.first.org/epss/faq), but the [FIRST Services Terms of Use](https://www.first.org/about/policies/terms)
+  (v1.0.0, September 2023) are a limited, revocable license and do not clearly allow redistributing the daily CSV
+  (hosted at epss.empiricalsecurity.com) in a third-party repository. Run `defensive-ai update-data --set epss` to
+  download a snapshot into `~/.local/share/defensive-ai/feeds/`; only the date and full-file sha256 are recorded in
+  LOCK.json. See [NOTICE](NOTICE).
+
+Refresh: `defensive-ai update-data --set kev --out src/defensive_ai/data --lock src/defensive_ai/data/LOCK.json`
+and `defensive-ai update-data --set epss --lock src/defensive_ai/data/LOCK.json`.
+
 ### One agent, playbooks, one toolbox
 
 There is **one agent** (`agent.py`), not a swarm of bots. For each job it looks at what it knows, picks the playbook that
@@ -318,6 +338,8 @@ src/defensive_ai/
   common.py               severity levels, version compare, air-gap guard
   data/attack_kb.json     ATT&CK techniques (defensive-only)
   data/local_vulns.json   offline port / banner / sshd / permission / component rules
+  data/kev.json           compact CISA KEV extract (public domain / CC0)
+  data/LOCK.json          download date + sha256 of every snapshot (full official file too)
   playbooks/*.yaml        operational playbooks
 tests/                    pytest suite
 examples/                 signals.json, auth.log, before-after/ (reproducible Docker cases)

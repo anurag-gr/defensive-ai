@@ -225,6 +225,7 @@ def to_sarif(ctx: Dict[str, Any]) -> Dict[str, Any]:
                                    "properties": {"attack": f["attack"], "source": f["source"],
                                                   "evidence_grade": f.get("evidence_grade"),
                                                   "check_id": f.get("check_id"), "cve": f.get("cve"),
+                                                  "kev": f.get("kev"), "epss": f.get("epss"),
                                                   **({"rule_severity": f["details"]["rule_severity"]}
                                                      if (f.get("details") or {}).get("rule_severity") else {})}}
                                   for f in ctx.get("findings", [])]}]}

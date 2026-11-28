@@ -7,3 +7,5 @@
 
 Why a major bump and not v1.1: the meaning of an existing field changed and a new field became required, so v1
 documents don't validate against v2 and v1 consumers would misread `data_snapshot_sha256`.
+
+Additive fields on v2 (optional, so older v2 documents still validate): `kev` (CISA Known Exploited Vulnerabilities status from the offline snapshot) and `epss` (FIRST EPSS score from the offline snapshot). Current `defensive-ai --json` always emits them; they are `null` when the finding has no CVE, or when the matching snapshot is not installed. Scans never fetch these feeds.

@@ -74,6 +74,27 @@ def _print_findings(out: Out, findings: List[Dict[str, Any]], limit: int) -> Non
             out.p(f"Evidence:         {grade or 'ungraded'} - {note}{extra}", 2)
         if f.get("attack"):
             print(f"  Attack type (MITRE ATT&CK): {', '.join(f['attack'])}")
+        if f.get("cve"):
+            kev, epss = f.get("kev"), f.get("epss")
+            if not kev:
+                out.p("KEV:              no local CISA KEV snapshot", 2)
+            elif kev.get("in_catalog"):
+                extra = f", added {kev['date_added']}" if kev.get("date_added") else ""
+                out.p(f"KEV:              in the CISA Known Exploited Vulnerabilities catalog{extra}", 2)
+            else:
+                out.p("KEV:              not in the CISA Known Exploited Vulnerabilities catalog", 2)
+            if not epss:
+                out.p("EPSS:             no local snapshot (run defensive-ai update-data --set epss); "
+                      "scans never fetch", 2)
+            elif epss.get("in_snapshot"):
+                pct = 100 * float(epss["percentile"])
+                model = f", {epss['model_version']}" if epss.get("model_version") else ""
+                when = ""
+                if epss.get("score_date"):
+                    when = f" as of {str(epss['score_date'])[:10]}"
+                out.p(f"EPSS:             {float(epss['score']):.5f} ({pct:.2f}th percentile){model}{when}", 2)
+            else:
+                out.p("EPSS:             no score for this CVE in the local snapshot", 2)
 
 
 def _print_incidents(out: Out, incidents: List[Dict[str, Any]], kb: Dict[str, Any]) -> None:
@@ -226,6 +247,14 @@ def cmd_status(args, out: Out) -> int:
         sn = load_snapshot(d)
         print(f"Distro data ({d}): " + (f"{sn['_path']} (downloaded {sn.get('downloaded_at')})" if sn
                                          else "none - run `defensive-ai update-data` to enable verified package checks"))
+    from . import kev_epss
+    kev = kev_epss.load_kev()
+    print("CISA KEV: " + (f"{kev['_path']} (catalog {kev.get('catalog_version')}, downloaded {kev.get('downloaded_at')})"
+                           if kev else "none - run `defensive-ai update-data --set kev`"))
+    epss = kev_epss.load_epss()
+    print("FIRST EPSS: " + (f"{epss['_path']} (model {epss.get('model_version')}, score date {epss.get('score_date')}, "
+                            f"downloaded {epss.get('downloaded_at')})"
+                            if epss else "none - run `defensive-ai update-data --set epss` (not shipped; scans never fetch)"))
     print(f"Playbooks: {len(load_playbooks())}")
     print(f"VulnHunter: {VulnHunterConnector().describe()}")
     out.h("Can this box run with no internet?")
@@ -236,27 +265,59 @@ def cmd_status(args, out: Out) -> int:
 
 
 def cmd_update_data(args, out: Out) -> int:
-    """The only command that uses the network: download distro security data into an offline snapshot."""
+    """The only command that uses the network: download offline snapshots (distro security, CISA KEV, FIRST EPSS)."""
     from pathlib import Path
-    from . import distro_data
-    out_dir = Path(args.out) if args.out else distro_data.user_data_dir()
-    distros = ["ubuntu", "debian"] if args.distro == "all" else [args.distro]
+    from . import distro_data, kev_epss
+    if getattr(args, "set", None):
+        items = ["ubuntu", "debian", "kev", "epss"] if args.set == "all" else [args.set]
+    else:
+        items = ["ubuntu", "debian"] if args.distro == "all" else [args.distro]
     rc = 0
-    for d in distros:
+    repo_data = Path(distro_data.DATA_DIR).resolve()
+    for item in items:
         try:
-            snap = distro_data.build_snapshot(d, packages=args.package or distro_data.DEFAULT_PACKAGES)
+            if item in ("ubuntu", "debian"):
+                out_dir = Path(args.out) if args.out else distro_data.user_data_dir()
+                snap = distro_data.build_snapshot(item, packages=args.package or distro_data.DEFAULT_PACKAGES)
+                path = distro_data.write_snapshot(snap, out_dir)
+                if args.lock:
+                    distro_data.update_lock(distro_data.lock_entry(snap, path), Path(args.lock))
+                    print(f"  recorded date + sha256 in {args.lock}")
+                n = sum(len(c) for rel in snap["packages"].values() for c in rel.values())
+                print(f"{item}: wrote {path} ({n} package/release/CVE entries, downloaded {snap['downloaded_at']})")
+            elif item == "kev":
+                out_dir = Path(args.out) if args.out else kev_epss.user_feeds_dir()
+                result = kev_epss.update_kev(out_dir)
+                path, snap = result["path"], result["snap"]
+                in_git = path.resolve().parent == repo_data
+                if args.lock:
+                    distro_data.update_lock(kev_epss.lock_entry("kev", snap, path, in_git), Path(args.lock))
+                    print(f"  recorded date + sha256 in {args.lock}")
+                print(f"kev: wrote {path} ({snap['count_in_catalog']} catalog CVEs, "
+                      f"{len(snap['vulnerabilities'])} with details, downloaded {snap['downloaded_at']})")
+            elif item == "epss":
+                out_dir = Path(args.out) if args.out else kev_epss.user_feeds_dir()
+                if Path(out_dir).resolve() == repo_data or repo_data in Path(out_dir).resolve().parents:
+                    print("EPSS is not redistributed in this repo (see FIRST terms in "
+                          "src/defensive_ai/kev_epss.py); writing to the user data directory instead.")
+                    out_dir = kev_epss.user_feeds_dir()
+                result = kev_epss.update_epss(out_dir)
+                path, snap = result["path"], result["snap"]
+                if args.lock:
+                    distro_data.update_lock(kev_epss.lock_entry("epss", snap, path, False), Path(args.lock))
+                    print(f"  recorded date + sha256 in {args.lock}")
+                print(f"epss: wrote {path} ({len(snap['scores'])} scores, model {snap.get('model_version')}, "
+                      f"score date {snap.get('score_date')}, downloaded {snap['downloaded_at']})")
+            else:
+                print(f"unknown data set {item!r}")
+                rc = 1
+                continue
         except Exception as e:  # network or parse error: report, keep the old snapshot
-            print(f"{d}: download failed ({e}); the existing snapshot (if any) is unchanged.")
+            print(f"{item}: download failed ({e}); the existing snapshot (if any) is unchanged.")
             rc = 1
             continue
-        path = distro_data.write_snapshot(snap, out_dir)
-        if args.lock:
-            distro_data.update_lock(distro_data.lock_entry(snap, path), Path(args.lock))
-            print(f"  recorded date + sha256 in {args.lock}")
-        n = sum(len(c) for rel in snap["packages"].values() for c in rel.values())
-        print(f"{d}: wrote {path} ({n} package/release/CVE entries, downloaded {snap['downloaded_at']})")
         for src in snap["sources"]:
-            print(f"  {src['url']}  sha256 {src['sha256']}  {src['bytes']} bytes")
+            print(f"  {src['url']}  sha256 {src['sha256']}  {src['bytes']} bytes (full official file)")
         print(f"  license: {snap['license']}")
     return rc
 
@@ -316,11 +377,15 @@ def build_parser() -> argparse.ArgumentParser:
     reports(st)
     st.set_defaults(func=cmd_status)
 
-    ud = sub.add_parser("update-data", help="download distro security data for offline package checks (uses the network)")
-    ud.add_argument("--distro", choices=["ubuntu", "debian", "all"], default="all")
+    ud = sub.add_parser("update-data", help="download offline data snapshots (uses the network; scans never do)")
+    ud.add_argument("--distro", choices=["ubuntu", "debian", "all"], default="all",
+                    help="distro security snapshots (default: all). Ignored when --set is given.")
+    ud.add_argument("--set", dest="set", choices=["ubuntu", "debian", "kev", "epss", "all"],
+                    help="which snapshot to refresh: distro data, CISA KEV, FIRST EPSS, or all")
     ud.add_argument("--package", action="append", metavar="SOURCE_PKG",
-                    help="source package to keep (repeatable; default: openssh)")
-    ud.add_argument("--out", metavar="DIR", help="output folder (default: ~/.local/share/defensive-ai/distro)")
+                    help="source package to keep for distro snapshots (repeatable; default: openssh)")
+    ud.add_argument("--out", metavar="DIR", help="output folder (distro default: ~/.local/share/defensive-ai/distro; "
+                    "KEV/EPSS default: ~/.local/share/defensive-ai/feeds). EPSS is never written into the repo.")
     ud.add_argument("--lock", metavar="LOCK.json", help="also record date + sha256 in this lock file "
                     "(maintainers: src/defensive_ai/data/LOCK.json)")
     ud.set_defaults(func=cmd_update_data)

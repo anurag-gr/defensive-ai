@@ -18,3 +18,28 @@ Not included: Debian Security Tracker data (https://security-tracker.debian.org/
   The source states no license, so this repository does not redistribute it. `defensive-ai update-data`
   downloads it into the user's own data directory; only its download date and sha256 are recorded
   in src/defensive_ai/data/LOCK.json.
+
+src/defensive_ai/data/kev.json
+  A compact extract of the CISA Known Exploited Vulnerabilities (KEV) Catalog,
+  https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+  (catalog also at https://www.cisa.gov/known-exploited-vulnerabilities-catalog).
+  This is U.S. government public-domain data, distributed under Creative Commons 0 1.0
+  (https://www.cisa.gov/sites/default/files/licenses/kev/license.txt).
+  Use of the information does not authorize you to use the CISA Logo or DHS Seal, nor
+  should such use be interpreted as an endorsement by CISA or DHS.
+  Changes: the official JSON is reduced to date-added for every catalog CVE and extra
+  fields for CVEs in this project's ruleset. The sha256 of the full official file and
+  of this extract, and the download date, are in src/defensive_ai/data/LOCK.json.
+
+Not included: FIRST EPSS scores (https://www.first.org/epss/data, FAQ: https://www.first.org/epss/faq).
+  FIRST says the scores are published freely and that attribution is requested when EPSS
+  data is used in publications or products. The FIRST Services Terms of Use
+  (https://www.first.org/about/policies/terms, Version 1.0.0, effective September 2023)
+  grant a limited, revocable license to view, copy, print, and distribute Content only
+  for vulnerability disclosure, cybersecurity incident response, or preventative
+  cybersecurity uses, with proprietary notices retained. Those Terms define Services as
+  FIRST member services; the daily CSV is hosted at epss.empiricalsecurity.com and is
+  not clearly covered by a license to bundle the dataset in a third-party repository.
+  This repository therefore does not redistribute EPSS data. `defensive-ai update-data
+  --set epss` downloads a snapshot into the user's own data directory; only its download
+  date and the sha256 of the full official file are recorded in src/defensive_ai/data/LOCK.json.

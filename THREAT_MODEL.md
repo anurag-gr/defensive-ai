@@ -24,7 +24,7 @@ Denial of service (D), Elevation of privilege (E).
 - Bundled offline data: `data/attack_kb.json` (27 techniques, labeled "MITRE ATT&CK Enterprise v20.1") and
   `data/local_vulns.json` (ruleset `2026.11.27d`: 16 port, 8 banner, 2 component, 5 sshd, 6 permission rules), plus offline distro
   security snapshots: `data/distro/ubuntu-oval.json` (bundled, CC BY-SA 4.0) and a Debian snapshot that
-  `update-data` writes to `~/.local/share/defensive-ai/distro/` (not bundled); date + sha256 of each in `data/LOCK.json`.
+  `update-data` writes to `~/.local/share/defensive-ai/distro/` (not bundled); CISA KEV compact extract `data/kev.json` (public domain / CC0, bundled); FIRST EPSS snapshot written by `update-data --set epss` to `~/.local/share/defensive-ai/feeds/` (not bundled — redistribution not clearly allowed); date + sha256 of each in `data/LOCK.json`.
 - Default behavior is a preview. Changes happen only with `--apply` **and** root (`mitigate.py:187-194`).
   `simulate` always runs with `apply=False` (`cli.py:187`).
 
@@ -60,9 +60,7 @@ Denial of service (D), Elevation of privilege (E).
   or the bundled folder (`distro_data.py:189`). No snapshot entry for that release and CVE means no verdict and the
   finding stays `banner_only` (`verified.py:73`). `--version-only` skips these reads entirely.
 - `update-data` (only when the user runs it) downloads `https://security-metadata.canonical.com/oval/com.ubuntu.<release>.cve.oval.xml.bz2`
-  and `https://security-tracker.debian.org/tracker/data/json` with `urllib` over HTTPS, 300 s timeout
-  (`distro_data.py:124-126`), and writes the filtered snapshot (and, with `--lock`, `LOCK.json`). It does not run
-  under the air-gap guard, which wraps agent runs only.
+  `https://security-tracker.debian.org/tracker/data/json`, the CISA KEV catalog JSON, and the FIRST EPSS daily CSV with `urllib` over HTTPS, 300 s timeout (`distro_data.py` / `kev_epss.py`). It writes the filtered snapshot (and, with `--lock`, `LOCK.json`). It does not run under the air-gap guard, which wraps agent runs only. Scans never fetch these feeds.
 - `defend` reads a user-given signals JSON file and an sshd auth log (`cli.py:156-158`, `toolbox.py:73-78`).
 
 **What the tool can do to the host (write side, only with `--apply` as root):** the allow-list in
@@ -253,7 +251,7 @@ remote-management service, is not; with `--apply` as root that could cut off rem
   **unknown** (deployment-dependent).
 
 **Unknown:** whether the bundled ATT&CK data and banner rules are kept up to date (no update mechanism exists for
-them; `update-data` refreshes distro snapshots only); integrity protection of the installed package (the code records SHA-256 digests of
+them; `update-data` refreshes distro, KEV, and EPSS snapshots only); integrity protection of the installed package (the code records SHA-256 digests of
 the data files in `status` output, `toolbox.py:134`, but does not compare them to any expected value); logging or
 audit trail of applied actions beyond the printed output and optional reports (none is written by default, so
 repudiation (R) is not addressed by the code).

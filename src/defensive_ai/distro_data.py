@@ -177,7 +177,7 @@ def update_lock(entry: Dict[str, Any], lock_path: Path = LOCK_PATH) -> None:
                        "`defensive-ai update-data --lock`. snapshot_sha256 is what findings report as "
                        "data_snapshot_sha256. Snapshots with in_git=false live outside the repo "
                        "(~/.local/share/defensive-ai/distro/).", "snapshots": {}}
-    lock["snapshots"][entry["distro"]] = entry
+    lock["snapshots"][entry.get("id") or entry["distro"]] = entry
     lock_path.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n")
 
 
