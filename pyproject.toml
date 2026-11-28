@@ -25,3 +25,4 @@ defensive_ai = ["data/*.json", "data/distro/*.json", "data/distro/*.md", "playbo
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
