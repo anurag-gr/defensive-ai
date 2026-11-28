@@ -1,0 +1,6 @@
+image: dai-corpus:debian-11-current
+image_id: sha256:972f6b31bca272b25cba108daef544aa05bec52e7971159ee9bebe90bbb9e112
+port: 2446
+greeting: SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u7
+installed: openssh-client=1:8.4p1-5+deb11u7 openssh-server=1:8.4p1-5+deb11u7 
+started_at: 2026-11-27T20:23:51-05:00

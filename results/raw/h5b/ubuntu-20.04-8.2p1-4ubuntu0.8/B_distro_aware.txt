@@ -1,0 +1,103 @@
+
+defensive-ai 0.1.0 - security check of this machine
+===================================================
+Mode: SAFE PREVIEW (nothing was changed)   |   Internet: not used (air-gap guard on)
+Playbook chosen: local-vuln-triage  (it handles every 'scan' job)
+Playbook chosen: port-and-service-lockdown  (techniques seen: T1046, T1190, T1562.004)
+Scanner used: local - Built-in offline scanner.
+Open network services: 10 reachable from other machines, 21 local-only
+
+What we found
+=============
+
+[CRIT] CRITICAL  Docker API (unencrypted) is reachable from the network
+  What we found:    Docker API (unencrypted) is listening on port 2375/tcp on every network
+    connection on this machine.
+  Why it matters:   The Docker API without TLS lets anyone who can reach this port control
+    Docker, which amounts to root on this machine. Docker's docs warn: "If steps aren't taken to
+    secure the connection, it's possible for remote non-root users to gain root access on the
+    host."
+  What to do:       Stop Docker listening on tcp:// (keep the local socket, or reach it over SSH
+    with DOCKER_HOST=ssh://...), or require TLS client certificates on port 2376 as Docker's
+    docs describe.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1190, T1068
+
+[ACT!] ACTION NEEDED  No active firewall was detected
+  What we found:    We could not find an enabled firewall (ufw or nftables with a 'drop'
+    policy).
+  Why it matters:   Without a firewall, every service on this machine is reachable by anything
+    on the network.
+  What to do:       Turn on a firewall that blocks incoming connections by default and allows
+    only what you need.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1562.004
+
+[WARN] WARNING  OpenSSH on port 2408 is vulnerable to CVE-2021-41617 (installed package 1:8.2p1-4ubuntu0.8 checked)
+  What we found:    The service on port 2408 reports 'SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.8'.
+    `docker exec dai-h5b-scan dpkg-query -W` shows openssh-server 1:8.2p1-4ubuntu0.8 on Ubuntu
+    focal. The distro's security data says this version is affected (Ubuntu focal fixed it in
+    1:8.2p1-4ubuntu0.11).
+  Why it matters:   In this OpenSSH version, sshd may run
+    AuthorizedKeysCommand/AuthorizedPrincipalsCommand helpers with extra group privileges, which
+    a local user could abuse if such a helper is configured.
+  What to do:       Update openssh-server to 1:8.2p1-4ubuntu0.11 or later. `docker ps` shows
+    port 2408 is served by the Docker container 'dai-h5b-scan' (image dai-
+    corpus:ubuntu-20.04-8.2p1-4ubuntu0.8): rebuild or pull a patched image and recreate the
+    container. Updating this machine's own packages will not fix it.
+  Evidence:         verified_package - verified - installed package version checked against the
+    distro's security data
+  Attack type (MITRE ATT&CK): T1068
+  KEV:              not in the CISA Known Exploited Vulnerabilities catalog
+  EPSS:             0.01472 (74.08th percentile), v2026.06.15 as of 2026-11-27
+
+[WARN] WARNING  OpenSSH on port 2408 is vulnerable to CVE-2023-48795 (installed package 1:8.2p1-4ubuntu0.8 checked)
+  What we found:    The service on port 2408 reports 'SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.8'.
+    `docker exec dai-h5b-scan dpkg-query -W` shows openssh-server 1:8.2p1-4ubuntu0.8 on Ubuntu
+    focal. The distro's security data says this version is affected (Ubuntu focal fixed it in
+    1:8.2p1-4ubuntu0.10).
+  Why it matters:   This OpenSSH version is affected by 'Terrapin': an attacker in the network
+    path can strip some security messages at the start of a connection and weaken its
+    protections.
+  What to do:       Update openssh-server to 1:8.2p1-4ubuntu0.10 or later. `docker ps` shows
+    port 2408 is served by the Docker container 'dai-h5b-scan' (image dai-
+    corpus:ubuntu-20.04-8.2p1-4ubuntu0.8): rebuild or pull a patched image and recreate the
+    container. Updating this machine's own packages will not fix it.
+  Evidence:         verified_package - verified - installed package version checked against the
+    distro's security data
+  Attack type (MITRE ATT&CK): T1557
+  KEV:              not in the CISA Known Exploited Vulnerabilities catalog
+  EPSS:             0.35764 (98.84th percentile), v2026.06.15 as of 2026-11-27
+
+[WARN] WARNING  9 other service(s) are reachable from the network
+  What we found:    These ports accept connections from other machines: tcp/1337, tcp/1338,
+    tcp/1339, tcp/1340, tcp/6080, tcp/6081, tcp/8790, tcp/26500, tcp/50052
+  Why it matters:   Every open port is a door. Doors you do not use should be closed.
+  What to do:       Confirm each one is needed; close or firewall the rest.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1046
+
+What we're doing to protect you
+===============================
+- Close port 2375/tcp to other machines.
+    Status: READY (run again with --apply to do it)
+    $ iptables -I INPUT -p tcp --dport 2375 -j DROP
+- Turn on the firewall: block incoming connections by default, keep SSH open.
+    Status: READY (run again with --apply to do it)
+    $ iptables -A INPUT -i lo -j ACCEPT
+    $ iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+    $ iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+    $ iptables -P INPUT DROP
+- Rebuild or pull a patched image for the container 'dai-h5b-scan' (it serves OpenSSH), then recreate it.
+    Status: ACTION NEEDED: a person must do this
+    $ # rebuild or pull a patched image for container dai-h5b-scan, then recreate it (not a host update)
+- Review these open ports and close any you do not use: tcp/1337, tcp/1338, tcp/1339, tcp/1340, tcp/6080, tcp/6081, tcp/8790, tcp/26500, tcp/50052.
+    Status: ACTION NEEDED: a person must do this
+
+Bottom line
+===========
+[CRIT] CRITICAL  Fix now; this is actively dangerous.
+Report saved: results/raw/h5b/ubuntu-20.04-8.2p1-4ubuntu0.8/B_distro_aware.json

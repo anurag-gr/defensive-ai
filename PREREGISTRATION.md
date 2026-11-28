@@ -374,3 +374,8 @@ power remains limited by the number of affected labels (planned 43).
   is labeled `not_affected` for that CVE (H5 erratum, still true on the larger list).
 - Trixie: the locked snapshot's fixed versions for all five CVEs are older than `1:10.0p1-7`, so
   every trixie image is planned `not_affected` for all five CVEs.
+
+## H5b addenda (appended 2026-11-27, America/New_York, after commit 59bc635)
+
+- **Docker image tags (2026-11-27):** Docker tags cannot contain `+` (invalid reference format). The frozen image names in the list above are unchanged and are the names used in labels and in `results/h5b.json`. For the 12 names that contain `+`, the local image is tagged `dai-corpus:<name with + replaced by _>`. No planned image was added or dropped.
+- **Build outcome (2026-11-27):** all 62 planned images were built or reused from free sources (Launchpad librarian and snapshot.debian.org). n remains 310 (43 affected, 267 not affected); tracker-only n remains 277. No labels were padded or substituted.

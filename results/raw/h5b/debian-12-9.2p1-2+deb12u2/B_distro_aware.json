@@ -1,0 +1,881 @@
+{
+  "schema": "findings-v2",
+  "job": "scan",
+  "generated_at": "2026-11-27T20:24:04-05:00",
+  "apply": false,
+  "playbooks_run": [
+    "local-vuln-triage",
+    "port-and-service-lockdown"
+  ],
+  "decisions": [
+    {
+      "playbook": "local-vuln-triage",
+      "why": "it handles every 'scan' job"
+    },
+    {
+      "playbook": "port-and-service-lockdown",
+      "why": "techniques seen: T1046, T1190, T1562.004"
+    }
+  ],
+  "scan": {
+    "engine": "local",
+    "engine_message": "Built-in offline scanner.",
+    "overall": "CRITICAL",
+    "listeners": [
+      {
+        "proto": "tcp",
+        "address": "::",
+        "port": 1337
+      },
+      {
+        "proto": "tcp",
+        "address": "::",
+        "port": 1338
+      },
+      {
+        "proto": "tcp",
+        "address": "0.0.0.0",
+        "port": 1339
+      },
+      {
+        "proto": "tcp",
+        "address": "0.0.0.0",
+        "port": 1340
+      },
+      {
+        "proto": "tcp",
+        "address": "0.0.0.0",
+        "port": 2375
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 2449
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 5900
+      },
+      {
+        "proto": "tcp",
+        "address": "::1",
+        "port": 5900
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 5905
+      },
+      {
+        "proto": "tcp",
+        "address": "::1",
+        "port": 5905
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 5906
+      },
+      {
+        "proto": "tcp",
+        "address": "::1",
+        "port": 5906
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 5908
+      },
+      {
+        "proto": "tcp",
+        "address": "::1",
+        "port": 5908
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 5911
+      },
+      {
+        "proto": "tcp",
+        "address": "::1",
+        "port": 5911
+      },
+      {
+        "proto": "tcp",
+        "address": "0.0.0.0",
+        "port": 6080
+      },
+      {
+        "proto": "tcp",
+        "address": "0.0.0.0",
+        "port": 6081
+      },
+      {
+        "proto": "tcp",
+        "address": "0.0.0.0",
+        "port": 8790
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 8791
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 11434
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 13605
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 13606
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 13608
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 13611
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 14005
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 14006
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 14008
+      },
+      {
+        "proto": "tcp",
+        "address": "127.0.0.1",
+        "port": 14011
+      },
+      {
+        "proto": "tcp",
+        "address": "0.0.0.0",
+        "port": 26500
+      },
+      {
+        "proto": "tcp",
+        "address": "0.0.0.0",
+        "port": 50052
+      }
+    ],
+    "scan_time": "2026-11-27T20:24:05-05:00",
+    "findings": [
+      {
+        "id": "CVE-2024-6387-2449",
+        "title": "OpenSSH on port 2449 is vulnerable to CVE-2024-6387 (installed package 1:9.2p1-2+deb12u2 checked)",
+        "severity": "CRITICAL",
+        "what_we_found": "The service on port 2449 reports 'SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u2'. `docker exec dai-h5b-scan dpkg-query -W` shows openssh-server 1:9.2p1-2+deb12u2 on Debian bookworm. The distro's security data says this version is affected (Debian bookworm fixed it in 1:9.2p1-2+deb12u3).",
+        "why_it_matters": "This OpenSSH version is in the range affected by 'regreSSHion', a flaw that can let a remote attacker take over the machine.",
+        "what_to_do": "Update openssh-server to 1:9.2p1-2+deb12u3 or later. `docker ps` shows port 2449 is served by the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+        "attack": [
+          "T1190"
+        ],
+        "source": "local",
+        "action": {
+          "type": "update_package",
+          "package": "OpenSSH",
+          "port": 2449,
+          "platform": {
+            "kind": "container",
+            "container": "dai-h5b-scan",
+            "image": "dai-corpus:debian-12-9.2p1-2_deb12u2",
+            "evidence": "`docker ps` shows port 2449 is published from the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2)",
+            "text": "`docker ps` shows port 2449 is served by the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+            "command": null
+          }
+        },
+        "details": {
+          "banner": "SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u2",
+          "reported_version": "9.2p1",
+          "port": 2449,
+          "distro": "debian",
+          "release": "bookworm",
+          "source_package": "openssh",
+          "tracker_status": "fixed",
+          "read_with": "docker exec dai-h5b-scan dpkg-query -W",
+          "snapshot_file": "debian-tracker.json",
+          "snapshot_downloaded_at": "2026-11-27T14:04:37-05:00",
+          "platform_evidence": "`docker ps` shows port 2449 is published from the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2)"
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2024-6387",
+        "evidence_grade": "verified_package",
+        "check_id": "package:CVE-2024-6387",
+        "cve": "CVE-2024-6387",
+        "package_name": "openssh-server",
+        "installed_version": "1:9.2p1-2+deb12u2",
+        "fixed_version": "1:9.2p1-2+deb12u3",
+        "data_snapshot_sha256": "1d73ae4e7c3b944e226deed6b80ae95ce22456d319e68be70bfbbd4074cbdf2a",
+        "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+        "kev": {
+          "in_catalog": false,
+          "date_added": null,
+          "name": null,
+          "catalog_version": "2026.11.27",
+          "snapshot_date": "2026-11-27T18:03:12.5733Z",
+          "snapshot_sha256": "b4072d98420991d8711c48166d47e396965aa61213792314add4cb549967c5ce",
+          "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        },
+        "epss": {
+          "score": 0.60503,
+          "percentile": 0.99363,
+          "in_snapshot": true,
+          "model_version": "v2026.06.15",
+          "score_date": "2026-11-27T12:00:25Z",
+          "snapshot_sha256": "8382ffe4cb2a7034e17b281b01bc44814ed1ba5f82f0e2fff16807576fcba910",
+          "source": "https://www.first.org/epss/data"
+        },
+        "source_url": "https://security-tracker.debian.org/tracker/CVE-2024-6387",
+        "fix_text": "Update openssh-server to 1:9.2p1-2+deb12u3 or later. `docker ps` shows port 2449 is served by the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+        "scan_time": "2026-11-27T20:24:05-05:00"
+      },
+      {
+        "id": "PORT-TCP-2375",
+        "title": "Docker API (unencrypted) is reachable from the network",
+        "severity": "CRITICAL",
+        "what_we_found": "Docker API (unencrypted) is listening on port 2375/tcp on every network connection on this machine.",
+        "why_it_matters": "The Docker API without TLS lets anyone who can reach this port control Docker, which amounts to root on this machine. Docker's docs warn: \"If steps aren't taken to secure the connection, it's possible for remote non-root users to gain root access on the host.\"",
+        "what_to_do": "Stop Docker listening on tcp:// (keep the local socket, or reach it over SSH with DOCKER_HOST=ssh://...), or require TLS client certificates on port 2376 as Docker's docs describe.",
+        "attack": [
+          "T1190",
+          "T1068"
+        ],
+        "source": "local",
+        "action": {
+          "type": "close_port",
+          "port": 2375,
+          "proto": "tcp"
+        },
+        "details": {
+          "address": "0.0.0.0",
+          "port": 2375,
+          "proto": "tcp",
+          "observed": "listening socket 0.0.0.0:2375/tcp in /proc/net"
+        },
+        "reference": "https://docs.docker.com/engine/daemon/remote-access/",
+        "evidence_grade": "config_observed",
+        "check_id": "port:tcp/2375",
+        "cve": null,
+        "package_name": null,
+        "installed_version": null,
+        "fixed_version": null,
+        "data_snapshot_sha256": null,
+        "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+        "kev": null,
+        "epss": null,
+        "source_url": "https://docs.docker.com/engine/daemon/remote-access/",
+        "fix_text": "Stop Docker listening on tcp:// (keep the local socket, or reach it over SSH with DOCKER_HOST=ssh://...), or require TLS client certificates on port 2376 as Docker's docs describe.",
+        "scan_time": "2026-11-27T20:24:05-05:00"
+      },
+      {
+        "id": "FIREWALL-OFF",
+        "title": "No active firewall was detected",
+        "severity": "ACTION NEEDED",
+        "what_we_found": "We could not find an enabled firewall (ufw or nftables with a 'drop' policy).",
+        "why_it_matters": "Without a firewall, every service on this machine is reachable by anything on the network.",
+        "what_to_do": "Turn on a firewall that blocks incoming connections by default and allows only what you need.",
+        "attack": [
+          "T1562.004"
+        ],
+        "source": "local",
+        "action": {
+          "type": "enable_firewall"
+        },
+        "details": {
+          "observed": "no ufw.conf with ENABLED=yes, no nftables.conf with a drop policy; live rules not read (needs root on /)"
+        },
+        "reference": null,
+        "evidence_grade": "config_observed",
+        "check_id": "firewall:off",
+        "cve": null,
+        "package_name": null,
+        "installed_version": null,
+        "fixed_version": null,
+        "data_snapshot_sha256": null,
+        "rules_sha256": null,
+        "kev": null,
+        "epss": null,
+        "source_url": null,
+        "fix_text": "Turn on a firewall that blocks incoming connections by default and allows only what you need.",
+        "scan_time": "2026-11-27T20:24:05-05:00"
+      },
+      {
+        "id": "PORT-OTHER",
+        "title": "9 other service(s) are reachable from the network",
+        "severity": "WARNING",
+        "what_we_found": "These ports accept connections from other machines: tcp/1337, tcp/1338, tcp/1339, tcp/1340, tcp/6080, tcp/6081, tcp/8790, tcp/26500, tcp/50052",
+        "why_it_matters": "Every open port is a door. Doors you do not use should be closed.",
+        "what_to_do": "Confirm each one is needed; close or firewall the rest.",
+        "attack": [
+          "T1046"
+        ],
+        "source": "local",
+        "action": {
+          "type": "review_ports",
+          "ports": [
+            "tcp/1337",
+            "tcp/1338",
+            "tcp/1339",
+            "tcp/1340",
+            "tcp/6080",
+            "tcp/6081",
+            "tcp/8790",
+            "tcp/26500",
+            "tcp/50052"
+          ]
+        },
+        "details": {
+          "ports": [
+            "tcp/1337",
+            "tcp/1338",
+            "tcp/1339",
+            "tcp/1340",
+            "tcp/6080",
+            "tcp/6081",
+            "tcp/8790",
+            "tcp/26500",
+            "tcp/50052"
+          ]
+        },
+        "reference": null,
+        "evidence_grade": "config_observed",
+        "check_id": "port:other",
+        "cve": null,
+        "package_name": null,
+        "installed_version": null,
+        "fixed_version": null,
+        "data_snapshot_sha256": null,
+        "rules_sha256": null,
+        "kev": null,
+        "epss": null,
+        "source_url": null,
+        "fix_text": "Confirm each one is needed; close or firewall the rest.",
+        "scan_time": "2026-11-27T20:24:05-05:00"
+      },
+      {
+        "id": "CVE-2023-48795-2449",
+        "title": "OpenSSH on port 2449: not affected by CVE-2023-48795 (installed package 1:9.2p1-2+deb12u2 checked)",
+        "severity": "OK",
+        "what_we_found": "The service on port 2449 reports 'SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u2'. `docker exec dai-h5b-scan dpkg-query -W` shows openssh-server 1:9.2p1-2+deb12u2 on Debian bookworm. The version string alone matched CVE-2023-48795, but the distro's security data says it was fixed in 1:9.2p1-2+deb12u2.",
+        "why_it_matters": "Distros backport fixes without changing the upstream version number, so the banner was misleading.",
+        "what_to_do": "Nothing to do for this CVE.",
+        "attack": [
+          "T1557"
+        ],
+        "source": "local",
+        "action": {
+          "type": "update_package",
+          "package": "OpenSSH",
+          "port": 2449,
+          "platform": {
+            "kind": "container",
+            "container": "dai-h5b-scan",
+            "image": "dai-corpus:debian-12-9.2p1-2_deb12u2",
+            "evidence": "`docker ps` shows port 2449 is published from the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2)",
+            "text": "`docker ps` shows port 2449 is served by the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+            "command": null
+          }
+        },
+        "details": {
+          "banner": "SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u2",
+          "reported_version": "9.2p1",
+          "port": 2449,
+          "distro": "debian",
+          "release": "bookworm",
+          "source_package": "openssh",
+          "tracker_status": "fixed",
+          "read_with": "docker exec dai-h5b-scan dpkg-query -W",
+          "snapshot_file": "debian-tracker.json",
+          "snapshot_downloaded_at": "2026-11-27T14:04:37-05:00",
+          "platform_evidence": "`docker ps` shows port 2449 is published from the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2)"
+        },
+        "reference": "https://security-tracker.debian.org/tracker/CVE-2023-48795",
+        "evidence_grade": "verified_package",
+        "check_id": "package:CVE-2023-48795",
+        "cve": "CVE-2023-48795",
+        "package_name": "openssh-server",
+        "installed_version": "1:9.2p1-2+deb12u2",
+        "fixed_version": "1:9.2p1-2+deb12u2",
+        "data_snapshot_sha256": "1d73ae4e7c3b944e226deed6b80ae95ce22456d319e68be70bfbbd4074cbdf2a",
+        "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+        "kev": {
+          "in_catalog": false,
+          "date_added": null,
+          "name": null,
+          "catalog_version": "2026.11.27",
+          "snapshot_date": "2026-11-27T18:03:12.5733Z",
+          "snapshot_sha256": "b4072d98420991d8711c48166d47e396965aa61213792314add4cb549967c5ce",
+          "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        },
+        "epss": {
+          "score": 0.35764,
+          "percentile": 0.98837,
+          "in_snapshot": true,
+          "model_version": "v2026.06.15",
+          "score_date": "2026-11-27T12:00:25Z",
+          "snapshot_sha256": "8382ffe4cb2a7034e17b281b01bc44814ed1ba5f82f0e2fff16807576fcba910",
+          "source": "https://www.first.org/epss/data"
+        },
+        "source_url": "https://security-tracker.debian.org/tracker/CVE-2023-48795",
+        "fix_text": "Nothing to do for this CVE.",
+        "scan_time": "2026-11-27T20:24:05-05:00"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "CVE-2024-6387-2449",
+      "title": "OpenSSH on port 2449 is vulnerable to CVE-2024-6387 (installed package 1:9.2p1-2+deb12u2 checked)",
+      "severity": "CRITICAL",
+      "what_we_found": "The service on port 2449 reports 'SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u2'. `docker exec dai-h5b-scan dpkg-query -W` shows openssh-server 1:9.2p1-2+deb12u2 on Debian bookworm. The distro's security data says this version is affected (Debian bookworm fixed it in 1:9.2p1-2+deb12u3).",
+      "why_it_matters": "This OpenSSH version is in the range affected by 'regreSSHion', a flaw that can let a remote attacker take over the machine.",
+      "what_to_do": "Update openssh-server to 1:9.2p1-2+deb12u3 or later. `docker ps` shows port 2449 is served by the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+      "attack": [
+        "T1190"
+      ],
+      "source": "local",
+      "action": {
+        "type": "update_package",
+        "package": "OpenSSH",
+        "port": 2449,
+        "platform": {
+          "kind": "container",
+          "container": "dai-h5b-scan",
+          "image": "dai-corpus:debian-12-9.2p1-2_deb12u2",
+          "evidence": "`docker ps` shows port 2449 is published from the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2)",
+          "text": "`docker ps` shows port 2449 is served by the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+          "command": null
+        }
+      },
+      "details": {
+        "banner": "SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u2",
+        "reported_version": "9.2p1",
+        "port": 2449,
+        "distro": "debian",
+        "release": "bookworm",
+        "source_package": "openssh",
+        "tracker_status": "fixed",
+        "read_with": "docker exec dai-h5b-scan dpkg-query -W",
+        "snapshot_file": "debian-tracker.json",
+        "snapshot_downloaded_at": "2026-11-27T14:04:37-05:00",
+        "platform_evidence": "`docker ps` shows port 2449 is published from the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2)"
+      },
+      "reference": "https://security-tracker.debian.org/tracker/CVE-2024-6387",
+      "evidence_grade": "verified_package",
+      "check_id": "package:CVE-2024-6387",
+      "cve": "CVE-2024-6387",
+      "package_name": "openssh-server",
+      "installed_version": "1:9.2p1-2+deb12u2",
+      "fixed_version": "1:9.2p1-2+deb12u3",
+      "data_snapshot_sha256": "1d73ae4e7c3b944e226deed6b80ae95ce22456d319e68be70bfbbd4074cbdf2a",
+      "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+      "kev": {
+        "in_catalog": false,
+        "date_added": null,
+        "name": null,
+        "catalog_version": "2026.11.27",
+        "snapshot_date": "2026-11-27T18:03:12.5733Z",
+        "snapshot_sha256": "b4072d98420991d8711c48166d47e396965aa61213792314add4cb549967c5ce",
+        "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      },
+      "epss": {
+        "score": 0.60503,
+        "percentile": 0.99363,
+        "in_snapshot": true,
+        "model_version": "v2026.06.15",
+        "score_date": "2026-11-27T12:00:25Z",
+        "snapshot_sha256": "8382ffe4cb2a7034e17b281b01bc44814ed1ba5f82f0e2fff16807576fcba910",
+        "source": "https://www.first.org/epss/data"
+      },
+      "source_url": "https://security-tracker.debian.org/tracker/CVE-2024-6387",
+      "fix_text": "Update openssh-server to 1:9.2p1-2+deb12u3 or later. `docker ps` shows port 2449 is served by the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+      "scan_time": "2026-11-27T20:24:05-05:00"
+    },
+    {
+      "id": "PORT-TCP-2375",
+      "title": "Docker API (unencrypted) is reachable from the network",
+      "severity": "CRITICAL",
+      "what_we_found": "Docker API (unencrypted) is listening on port 2375/tcp on every network connection on this machine.",
+      "why_it_matters": "The Docker API without TLS lets anyone who can reach this port control Docker, which amounts to root on this machine. Docker's docs warn: \"If steps aren't taken to secure the connection, it's possible for remote non-root users to gain root access on the host.\"",
+      "what_to_do": "Stop Docker listening on tcp:// (keep the local socket, or reach it over SSH with DOCKER_HOST=ssh://...), or require TLS client certificates on port 2376 as Docker's docs describe.",
+      "attack": [
+        "T1190",
+        "T1068"
+      ],
+      "source": "local",
+      "action": {
+        "type": "close_port",
+        "port": 2375,
+        "proto": "tcp"
+      },
+      "details": {
+        "address": "0.0.0.0",
+        "port": 2375,
+        "proto": "tcp",
+        "observed": "listening socket 0.0.0.0:2375/tcp in /proc/net"
+      },
+      "reference": "https://docs.docker.com/engine/daemon/remote-access/",
+      "evidence_grade": "config_observed",
+      "check_id": "port:tcp/2375",
+      "cve": null,
+      "package_name": null,
+      "installed_version": null,
+      "fixed_version": null,
+      "data_snapshot_sha256": null,
+      "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+      "kev": null,
+      "epss": null,
+      "source_url": "https://docs.docker.com/engine/daemon/remote-access/",
+      "fix_text": "Stop Docker listening on tcp:// (keep the local socket, or reach it over SSH with DOCKER_HOST=ssh://...), or require TLS client certificates on port 2376 as Docker's docs describe.",
+      "scan_time": "2026-11-27T20:24:05-05:00"
+    },
+    {
+      "id": "FIREWALL-OFF",
+      "title": "No active firewall was detected",
+      "severity": "ACTION NEEDED",
+      "what_we_found": "We could not find an enabled firewall (ufw or nftables with a 'drop' policy).",
+      "why_it_matters": "Without a firewall, every service on this machine is reachable by anything on the network.",
+      "what_to_do": "Turn on a firewall that blocks incoming connections by default and allows only what you need.",
+      "attack": [
+        "T1562.004"
+      ],
+      "source": "local",
+      "action": {
+        "type": "enable_firewall"
+      },
+      "details": {
+        "observed": "no ufw.conf with ENABLED=yes, no nftables.conf with a drop policy; live rules not read (needs root on /)"
+      },
+      "reference": null,
+      "evidence_grade": "config_observed",
+      "check_id": "firewall:off",
+      "cve": null,
+      "package_name": null,
+      "installed_version": null,
+      "fixed_version": null,
+      "data_snapshot_sha256": null,
+      "rules_sha256": null,
+      "kev": null,
+      "epss": null,
+      "source_url": null,
+      "fix_text": "Turn on a firewall that blocks incoming connections by default and allows only what you need.",
+      "scan_time": "2026-11-27T20:24:05-05:00"
+    },
+    {
+      "id": "PORT-OTHER",
+      "title": "9 other service(s) are reachable from the network",
+      "severity": "WARNING",
+      "what_we_found": "These ports accept connections from other machines: tcp/1337, tcp/1338, tcp/1339, tcp/1340, tcp/6080, tcp/6081, tcp/8790, tcp/26500, tcp/50052",
+      "why_it_matters": "Every open port is a door. Doors you do not use should be closed.",
+      "what_to_do": "Confirm each one is needed; close or firewall the rest.",
+      "attack": [
+        "T1046"
+      ],
+      "source": "local",
+      "action": {
+        "type": "review_ports",
+        "ports": [
+          "tcp/1337",
+          "tcp/1338",
+          "tcp/1339",
+          "tcp/1340",
+          "tcp/6080",
+          "tcp/6081",
+          "tcp/8790",
+          "tcp/26500",
+          "tcp/50052"
+        ]
+      },
+      "details": {
+        "ports": [
+          "tcp/1337",
+          "tcp/1338",
+          "tcp/1339",
+          "tcp/1340",
+          "tcp/6080",
+          "tcp/6081",
+          "tcp/8790",
+          "tcp/26500",
+          "tcp/50052"
+        ]
+      },
+      "reference": null,
+      "evidence_grade": "config_observed",
+      "check_id": "port:other",
+      "cve": null,
+      "package_name": null,
+      "installed_version": null,
+      "fixed_version": null,
+      "data_snapshot_sha256": null,
+      "rules_sha256": null,
+      "kev": null,
+      "epss": null,
+      "source_url": null,
+      "fix_text": "Confirm each one is needed; close or firewall the rest.",
+      "scan_time": "2026-11-27T20:24:05-05:00"
+    },
+    {
+      "id": "CVE-2023-48795-2449",
+      "title": "OpenSSH on port 2449: not affected by CVE-2023-48795 (installed package 1:9.2p1-2+deb12u2 checked)",
+      "severity": "OK",
+      "what_we_found": "The service on port 2449 reports 'SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u2'. `docker exec dai-h5b-scan dpkg-query -W` shows openssh-server 1:9.2p1-2+deb12u2 on Debian bookworm. The version string alone matched CVE-2023-48795, but the distro's security data says it was fixed in 1:9.2p1-2+deb12u2.",
+      "why_it_matters": "Distros backport fixes without changing the upstream version number, so the banner was misleading.",
+      "what_to_do": "Nothing to do for this CVE.",
+      "attack": [
+        "T1557"
+      ],
+      "source": "local",
+      "action": {
+        "type": "update_package",
+        "package": "OpenSSH",
+        "port": 2449,
+        "platform": {
+          "kind": "container",
+          "container": "dai-h5b-scan",
+          "image": "dai-corpus:debian-12-9.2p1-2_deb12u2",
+          "evidence": "`docker ps` shows port 2449 is published from the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2)",
+          "text": "`docker ps` shows port 2449 is served by the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+          "command": null
+        }
+      },
+      "details": {
+        "banner": "SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u2",
+        "reported_version": "9.2p1",
+        "port": 2449,
+        "distro": "debian",
+        "release": "bookworm",
+        "source_package": "openssh",
+        "tracker_status": "fixed",
+        "read_with": "docker exec dai-h5b-scan dpkg-query -W",
+        "snapshot_file": "debian-tracker.json",
+        "snapshot_downloaded_at": "2026-11-27T14:04:37-05:00",
+        "platform_evidence": "`docker ps` shows port 2449 is published from the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2)"
+      },
+      "reference": "https://security-tracker.debian.org/tracker/CVE-2023-48795",
+      "evidence_grade": "verified_package",
+      "check_id": "package:CVE-2023-48795",
+      "cve": "CVE-2023-48795",
+      "package_name": "openssh-server",
+      "installed_version": "1:9.2p1-2+deb12u2",
+      "fixed_version": "1:9.2p1-2+deb12u2",
+      "data_snapshot_sha256": "1d73ae4e7c3b944e226deed6b80ae95ce22456d319e68be70bfbbd4074cbdf2a",
+      "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+      "kev": {
+        "in_catalog": false,
+        "date_added": null,
+        "name": null,
+        "catalog_version": "2026.11.27",
+        "snapshot_date": "2026-11-27T18:03:12.5733Z",
+        "snapshot_sha256": "b4072d98420991d8711c48166d47e396965aa61213792314add4cb549967c5ce",
+        "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      },
+      "epss": {
+        "score": 0.35764,
+        "percentile": 0.98837,
+        "in_snapshot": true,
+        "model_version": "v2026.06.15",
+        "score_date": "2026-11-27T12:00:25Z",
+        "snapshot_sha256": "8382ffe4cb2a7034e17b281b01bc44814ed1ba5f82f0e2fff16807576fcba910",
+        "source": "https://www.first.org/epss/data"
+      },
+      "source_url": "https://security-tracker.debian.org/tracker/CVE-2023-48795",
+      "fix_text": "Nothing to do for this CVE.",
+      "scan_time": "2026-11-27T20:24:05-05:00"
+    }
+  ],
+  "incidents": [],
+  "mitigations": [
+    {
+      "action": {
+        "type": "update_package",
+        "package": "OpenSSH",
+        "port": 2449,
+        "platform": {
+          "kind": "container",
+          "container": "dai-h5b-scan",
+          "image": "dai-corpus:debian-12-9.2p1-2_deb12u2",
+          "evidence": "`docker ps` shows port 2449 is published from the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2)",
+          "text": "`docker ps` shows port 2449 is served by the Docker container 'dai-h5b-scan' (image dai-corpus:debian-12-9.2p1-2_deb12u2): rebuild or pull a patched image and recreate the container. Updating this machine's own packages will not fix it.",
+          "command": null
+        },
+        "reason": "OpenSSH on port 2449 is vulnerable to CVE-2024-6387 (installed package 1:9.2p1-2+deb12u2 checked)",
+        "severity": "CRITICAL",
+        "finding_ids": [
+          "CVE-2024-6387-2449"
+        ]
+      },
+      "explain": "Rebuild or pull a patched image for the container 'dai-h5b-scan' (it serves OpenSSH), then recreate it.",
+      "commands": [
+        "# rebuild or pull a patched image for container dai-h5b-scan, then recreate it (not a host update)"
+      ],
+      "backend": "iptables",
+      "status": "manual"
+    },
+    {
+      "action": {
+        "type": "close_port",
+        "port": 2375,
+        "proto": "tcp",
+        "reason": "Docker API (unencrypted) is reachable from the network",
+        "severity": "CRITICAL",
+        "finding_ids": [
+          "PORT-TCP-2375"
+        ]
+      },
+      "explain": "Close port 2375/tcp to other machines.",
+      "commands": [
+        "iptables -I INPUT -p tcp --dport 2375 -j DROP"
+      ],
+      "backend": "iptables",
+      "status": "planned"
+    },
+    {
+      "action": {
+        "type": "enable_firewall",
+        "reason": "No active firewall was detected",
+        "severity": "ACTION NEEDED",
+        "finding_ids": [
+          "FIREWALL-OFF"
+        ]
+      },
+      "explain": "Turn on the firewall: block incoming connections by default, keep SSH open.",
+      "commands": [
+        "iptables -A INPUT -i lo -j ACCEPT",
+        "iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT",
+        "iptables -A INPUT -p tcp --dport 22 -j ACCEPT",
+        "iptables -P INPUT DROP"
+      ],
+      "backend": "iptables",
+      "status": "planned"
+    },
+    {
+      "action": {
+        "type": "review_ports",
+        "ports": [
+          "tcp/1337",
+          "tcp/1338",
+          "tcp/1339",
+          "tcp/1340",
+          "tcp/6080",
+          "tcp/6081",
+          "tcp/8790",
+          "tcp/26500",
+          "tcp/50052"
+        ],
+        "reason": "9 other service(s) are reachable from the network",
+        "severity": "WARNING",
+        "finding_ids": [
+          "PORT-OTHER"
+        ]
+      },
+      "explain": "Review these open ports and close any you do not use: tcp/1337, tcp/1338, tcp/1339, tcp/1340, tcp/6080, tcp/6081, tcp/8790, tcp/26500, tcp/50052.",
+      "commands": [],
+      "backend": "iptables",
+      "status": "manual"
+    }
+  ],
+  "steps_log": [
+    {
+      "playbook": "local-vuln-triage",
+      "step": "scan",
+      "tool": "scan_local_system",
+      "explain": "Check open ports, service versions, SSH settings, firewall and file permissions (read-only).",
+      "result": {
+        "engine": "local",
+        "engine_message": "Built-in offline scanner.",
+        "count": 5,
+        "overall": "CRITICAL"
+      },
+      "status": "done"
+    },
+    {
+      "playbook": "local-vuln-triage",
+      "step": "map",
+      "tool": "lookup_attack_pattern",
+      "explain": "Look up which known attack techniques each weak spot enables.",
+      "result": {
+        "count": 4,
+        "ids": [
+          "T1046",
+          "T1190",
+          "T1068",
+          "T1562.004"
+        ]
+      },
+      "status": "done"
+    },
+    {
+      "playbook": "local-vuln-triage",
+      "step": "plan",
+      "tool": "run_mitigation",
+      "explain": "Turn each weak spot into a concrete fix (dry-run unless --apply).",
+      "result": {
+        "actions": 4,
+        "by_status": {
+          "manual": 2,
+          "planned": 2
+        }
+      },
+      "status": "done"
+    },
+    {
+      "playbook": "local-vuln-triage",
+      "step": "report",
+      "tool": "write_report",
+      "explain": "Write the plain-language report.",
+      "result": {
+        "written": []
+      },
+      "status": "done"
+    },
+    {
+      "playbook": "port-and-service-lockdown",
+      "step": "scan-ports",
+      "tool": "scan_local_system",
+      "explain": "List services listening on the network (skipped if a scan already ran in this job).",
+      "status": "skipped",
+      "why": "condition not met: not scan"
+    },
+    {
+      "playbook": "port-and-service-lockdown",
+      "step": "lockdown",
+      "tool": "run_mitigation",
+      "explain": "Generate firewall rules that close risky ports and turn the firewall on.",
+      "result": {
+        "actions": 0,
+        "by_status": {}
+      },
+      "status": "done"
+    },
+    {
+      "playbook": "port-and-service-lockdown",
+      "step": "report",
+      "tool": "write_report",
+      "explain": "",
+      "result": {
+        "written": []
+      },
+      "status": "done"
+    }
+  ],
+  "overall": "CRITICAL"
+}

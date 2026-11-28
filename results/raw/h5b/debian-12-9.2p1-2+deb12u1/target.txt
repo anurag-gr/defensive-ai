@@ -1,0 +1,6 @@
+image: dai-corpus:debian-12-9.2p1-2_deb12u1
+image_id: sha256:389aea30a97f7ef90bf331aab8c5505100c7f81cc6d144726b7d4d6c9039ffb6
+port: 2448
+greeting: SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u1
+installed: openssh-client=1:9.2p1-2+deb12u1 openssh-server=1:9.2p1-2+deb12u1 
+started_at: 2026-11-27T20:23:58-05:00

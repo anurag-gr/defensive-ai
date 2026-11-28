@@ -1,0 +1,6 @@
+image: dai-corpus:ubuntu-22.04-8.9p1-3ubuntu0.1
+image_id: sha256:98eb7e66653ebea186b721eb8389a6594b61b1bf5825f92d28514688ddc475d7
+port: 2415
+greeting: SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.1
+installed: openssh-client=1:8.9p1-3ubuntu0.1 openssh-server=1:8.9p1-3ubuntu0.1 
+started_at: 2026-11-27T20:21:57-05:00

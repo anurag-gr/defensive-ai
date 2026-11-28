@@ -1,0 +1,6 @@
+image: dai-corpus:ubuntu-24.04-9.6p1-3ubuntu13.7
+image_id: sha256:3886b2c7e55de32a44af9a2bf64bebb94c1d322f92c7083dd8eb9835a56306dc
+port: 2433
+greeting: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.7
+installed: openssh-client=1:9.6p1-3ubuntu13.7 openssh-server=1:9.6p1-3ubuntu13.7 
+started_at: 2026-11-27T20:23:02-05:00

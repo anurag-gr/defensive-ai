@@ -1,0 +1,6 @@
+image: dai-corpus:ubuntu-20.04-vulnerable
+image_id: sha256:4ac437964d2c6caed885d4d965b4c87ea3fd64cb61ec3415e00d12d78691c753
+port: 2401
+greeting: SSH-2.0-OpenSSH_8.2p1 Ubuntu-4
+installed: openssh-client=1:8.2p1-4 openssh-server=1:8.2p1-4 
+started_at: 2026-11-27T20:21:07-05:00

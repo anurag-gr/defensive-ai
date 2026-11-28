@@ -1,0 +1,3260 @@
+{
+  "what": "H5b labeled corpus scan per PREREGISTRATION.md: 62 official openssh-server images x 5 CVEs; A = defensive-ai scan --version-only, B = defensive-ai scan (distro-aware), C = Trivy (reported, not in the H5b decision)",
+  "preregistration_commit": "59bc635a9a08e2d41219b5f41295c59da34359ac",
+  "preregistration_committed_at": "2026-11-27T20:12:52-05:00",
+  "scanned_from": "59bc635a9a08e2d41219b5f41295c59da34359ac",
+  "started_at": "2026-11-27T20:21:06-05:00",
+  "finished_at": "2026-11-27T20:24:57-05:00",
+  "rules_sha256": "9b241af1faf2d62947ca0f3436abc9d7683e9d2fe0dd1b0b350ffeb37e4ddba9",
+  "ubuntu_snapshot_sha256": "cb31b8d9ed81156b038905ddc42be64285cb2be38debd7d1617a1c30fdff6ab5",
+  "debian_snapshot_sha256": "1d73ae4e7c3b944e226deed6b80ae95ce22456d319e68be70bfbbd4074cbdf2a",
+  "debian_tracker_json_sha256": "4f9cae25829dee5366e35b94a3d429e84583bd3ce75a27acaab4e07215d0a820",
+  "snapshot_sha256_seen_in_B_findings": {
+    "debian": [
+      "1d73ae4e7c3b944e226deed6b80ae95ce22456d319e68be70bfbbd4074cbdf2a"
+    ],
+    "ubuntu": [
+      "cb31b8d9ed81156b038905ddc42be64285cb2be38debd7d1617a1c30fdff6ab5"
+    ]
+  },
+  "trivy": "Version: 0.76.2 Vulnerability DB: Version: 2 UpdatedAt: 2026-11-27 13:04:37.454241928 +0000 UTC NextUpdate: 2026-11-28 13:04:37.454241698 +0000 UTC DownloadedAt: 2026-11-27 16:42:48.647383105 +0000 UTC",
+  "B_calls": {
+    "verified_package": 110,
+    "banner_matched_no_snapshot_verdict_fell_back_to_banner_only": 4,
+    "banner_out_of_range_no_check_needed": 196,
+    "of": 310
+  },
+  "trivy_status_breakdown": {
+    "fixed": 129
+  },
+  "label_sets": {
+    "all_labels": {
+      "n": 310,
+      "n_affected": 43,
+      "n_not_affected": 267,
+      "A_version_only": {
+        "FP": {
+          "k": 71,
+          "n": 267,
+          "p": 0.2659,
+          "lo": 0.2165,
+          "hi": 0.322
+        },
+        "FN": {
+          "k": 0,
+          "n": 43,
+          "p": 0.0,
+          "lo": 0.0,
+          "hi": 0.082
+        }
+      },
+      "B_distro_aware": {
+        "FP": {
+          "k": 2,
+          "n": 267,
+          "p": 0.0075,
+          "lo": 0.0021,
+          "hi": 0.0269
+        },
+        "FN": {
+          "k": 0,
+          "n": 43,
+          "p": 0.0,
+          "lo": 0.0,
+          "hi": 0.082
+        }
+      },
+      "C_trivy": {
+        "FP": {
+          "k": 0,
+          "n": 267,
+          "p": 0.0,
+          "lo": 0.0,
+          "hi": 0.0142
+        },
+        "FN": {
+          "k": 0,
+          "n": 43,
+          "p": 0.0,
+          "lo": 0.0,
+          "hi": 0.082
+        }
+      },
+      "H5b": {
+        "fp_intervals_non_overlapping_and_B_lower": true,
+        "B_fn_not_more_than_A": true,
+        "holds": true
+      }
+    },
+    "tracker_only": {
+      "n": 277,
+      "n_affected": 43,
+      "n_not_affected": 234,
+      "A_version_only": {
+        "FP": {
+          "k": 71,
+          "n": 234,
+          "p": 0.3034,
+          "lo": 0.2481,
+          "hi": 0.3651
+        },
+        "FN": {
+          "k": 0,
+          "n": 43,
+          "p": 0.0,
+          "lo": 0.0,
+          "hi": 0.082
+        }
+      },
+      "B_distro_aware": {
+        "FP": {
+          "k": 2,
+          "n": 234,
+          "p": 0.0085,
+          "lo": 0.0023,
+          "hi": 0.0306
+        },
+        "FN": {
+          "k": 0,
+          "n": 43,
+          "p": 0.0,
+          "lo": 0.0,
+          "hi": 0.082
+        }
+      },
+      "C_trivy": {
+        "FP": {
+          "k": 0,
+          "n": 234,
+          "p": 0.0,
+          "lo": 0.0,
+          "hi": 0.0162
+        },
+        "FN": {
+          "k": 0,
+          "n": 43,
+          "p": 0.0,
+          "lo": 0.0,
+          "hi": 0.082
+        }
+      },
+      "H5b": {
+        "fp_intervals_non_overlapping_and_B_lower": true,
+        "B_fn_not_more_than_A": true,
+        "holds": true
+      }
+    }
+  },
+  "H5b": {
+    "verdict": "supported",
+    "rule": "supported only if it holds on both label sets (all labels AND tracker-only), otherwise inconclusive (PREREGISTRATION.md H5b)",
+    "per_set": {
+      "all_labels": true,
+      "tracker_only": true
+    }
+  },
+  "missing_pairs": [],
+  "pairs": [
+    {
+      "image": "ubuntu-20.04-vulnerable",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-vulnerable",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-vulnerable",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-vulnerable",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-vulnerable",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.1",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.1",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.1",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.1",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.1",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.2",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.2",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.2",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.2",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.2",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.3",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.3",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.3",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.3",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.3",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.4",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.4",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.4",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.4",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.4",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.5",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.5",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.5",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.5",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.5",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.7",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.7",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.7",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.7",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.7",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.8",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.8",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.8",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.8",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.8",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.9",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.9",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.9",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.9",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.9",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.10",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.10",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.10",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.10",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.10",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.11",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.11",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.11",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.11",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.11",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.12",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.12",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.12",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.12",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-8.2p1-4ubuntu0.12",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-current",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-current",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-current",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-current",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-20.04-current",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-vulnerable",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-vulnerable",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-vulnerable",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-vulnerable",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-vulnerable",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.1",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.1",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.1",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.1",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.1",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.3",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.3",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.3",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.3",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.3",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.4",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.4",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.4",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.4",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.4",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.5",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.5",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.5",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.5",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.5",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.6",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.6",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.6",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.6",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.6",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.7",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.7",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.7",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.7",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.7",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.10",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.10",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.10",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.10",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.10",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.11",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.11",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.11",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.11",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.11",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.13",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.13",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.13",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.13",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.13",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.14",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.14",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.14",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.14",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.14",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.15",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.15",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.15",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.15",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.15",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.16",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.16",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.16",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.16",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.16",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.17",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.17",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.17",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.17",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-8.9p1-3ubuntu0.17",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-current",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-current",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-current",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-current",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-22.04-current",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-vulnerable",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-24.04-vulnerable",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-vulnerable",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-vulnerable",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-vulnerable",
+      "cve": "CVE-2025-26466",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.3",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.3",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.3",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.3",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.3",
+      "cve": "CVE-2025-26466",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.4",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.4",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.4",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.4",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.4",
+      "cve": "CVE-2025-26466",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.5",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.5",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.5",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.5",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.5",
+      "cve": "CVE-2025-26466",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.7",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.7",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.7",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.7",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.7",
+      "cve": "CVE-2025-26466",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.8",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.8",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.8",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.8",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.8",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.9",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.9",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.9",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.9",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.9",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.11",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.11",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.11",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.11",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.11",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.12",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.12",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.12",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.12",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.12",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.13",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.13",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.13",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.13",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.13",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.14",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.14",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.14",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.14",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.14",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.15",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.15",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.15",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.15",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.15",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.16",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.16",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.16",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.16",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.16",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.18",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.18",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.18",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.18",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.18",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.19",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.19",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.19",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.19",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-9.6p1-3ubuntu13.19",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-current",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-current",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-current",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-current",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "ubuntu-24.04-current",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-11-vulnerable",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-11-vulnerable",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-11-vulnerable",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "banner_only",
+      "C_trivy": true
+    },
+    {
+      "image": "debian-11-vulnerable",
+      "cve": "CVE-2021-41617",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "banner_only",
+      "C_trivy": true
+    },
+    {
+      "image": "debian-11-vulnerable",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-11-current",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-11-current",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "derived",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-11-current",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "banner_only",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-11-current",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "banner_only",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-11-current",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-vulnerable",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "debian-12-vulnerable",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-vulnerable",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "debian-12-vulnerable",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-vulnerable",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u1",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u1",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u1",
+      "cve": "CVE-2023-48795",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u1",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u1",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u2",
+      "cve": "CVE-2024-6387",
+      "label": "affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": true,
+      "B_grade": "verified_package",
+      "C_trivy": true
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u2",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u2",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u2",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u2",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u3",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u3",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u3",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u3",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u3",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u4",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u4",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u4",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u4",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u4",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u5",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u5",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u5",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u5",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u5",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u6",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u6",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u6",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u6",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u6",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u7",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u7",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u7",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u7",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u7",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u8",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u8",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u8",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u8",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u8",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u9",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u9",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u9",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u9",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-9.2p1-2+deb12u9",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-current",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-current",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-current",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": true,
+      "B_distro_aware": false,
+      "B_grade": "verified_package",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-current",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-12-current",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u1",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u1",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u1",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u1",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u1",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u2",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u2",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u2",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u2",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u2",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u3",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u3",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u3",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u3",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-10.0p1-7+deb13u3",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-current",
+      "cve": "CVE-2024-6387",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-current",
+      "cve": "CVE-2018-15473",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-current",
+      "cve": "CVE-2023-48795",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-current",
+      "cve": "CVE-2021-41617",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    },
+    {
+      "image": "debian-13-current",
+      "cve": "CVE-2025-26466",
+      "label": "not_affected",
+      "label_source": "tracker",
+      "A_version_only": false,
+      "B_distro_aware": false,
+      "B_grade": "none",
+      "C_trivy": false
+    }
+  ],
+  "raw_dir": "results/raw/h5b"
+}

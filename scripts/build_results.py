@@ -247,6 +247,90 @@ def build_corpus() -> dict:
 RANK = {"CRITICAL": 4, "ACTION NEEDED": 3, "WARNING": 2, "OK": 1}
 
 
+
+def build_h5b() -> dict:
+    """H5b: same methods and decision rule as H5, on the larger frozen corpus."""
+    d = RAW / "h5b"
+    gt = json.loads((ROOT / "corpus" / "h5b" / "ground_truth.json").read_text())
+    pairs, fallback, not_attempted, trivy_status, snap_shas = [], 0, 0, {}, {}
+    missing = []
+    for lab in gt["labels"]:
+        img, cve = lab["image"], lab["cve"]
+        tdir = d / img
+        if not (tdir / "target.txt").exists() or not (tdir / "A_version_only.json").exists():
+            missing.append({"image": img, "cve": cve, "reason": "scan raw files missing"})
+            continue
+        port = int(_kv(tdir / "target.txt")["port"])
+
+        def hits(name):
+            js = json.loads((tdir / name).read_text())
+            return [f for f in js["findings"] if (f.get("details") or {}).get("port") == port and f.get("cve") == cve]
+        a = hits("A_version_only.json")
+        b = hits("B_distro_aware.json")
+        bv = [f for f in b if f["evidence_grade"] == "verified_package"]
+        if bv:
+            b_call = any(f["severity"] != "OK" for f in bv)
+            for f in bv:
+                snap_shas.setdefault(f["details"]["distro"], set()).add(f["data_snapshot_sha256"])
+        else:
+            b_call = bool(b)
+            if b:
+                fallback += 1
+            else:
+                not_attempted += 1
+        tv = json.loads(gzip.decompress((tdir / "C_trivy.json.gz").read_bytes()))
+        tvv = [v for r in tv.get("Results", []) for v in (r.get("Vulnerabilities") or [])
+               if v["PkgName"].startswith("openssh") and (v["VulnerabilityID"] == cve or cve in (v.get("VendorIDs") or []))]
+        for v in tvv:
+            trivy_status[v.get("Status", "")] = trivy_status.get(v.get("Status", ""), 0) + 1
+        pairs.append({"image": img, "cve": cve, "label": lab["label"], "label_source": lab["label_source"],
+                      "A_version_only": bool(a), "B_distro_aware": b_call,
+                      "B_grade": "verified_package" if bv else ("banner_only" if b else "none"),
+                      "C_trivy": bool(tvv)})
+    methods = ("A_version_only", "B_distro_aware", "C_trivy")
+
+    def metrics(rows):
+        neg = [r for r in rows if r["label"] == "not_affected"]
+        pos = [r for r in rows if r["label"] == "affected"]
+        return {"n": len(rows), "n_affected": len(pos), "n_not_affected": len(neg),
+                **{m: {"FP": wilson(sum(r[m] for r in neg), len(neg)), "FN": wilson(sum(not r[m] for r in pos), len(pos))}
+                   for m in methods}}
+    sets = {"all_labels": metrics(pairs), "tracker_only": metrics([r for r in pairs if r["label_source"] == "tracker"])}
+
+    def holds(s):
+        a, b = s["A_version_only"], s["B_distro_aware"]
+        fp_ok = b["FP"]["hi"] < a["FP"]["lo"]
+        fn_ok = b["FN"]["k"] <= a["FN"]["k"]
+        return {"fp_intervals_non_overlapping_and_B_lower": fp_ok, "B_fn_not_more_than_A": fn_ok,
+                "holds": fp_ok and fn_ok}
+    for s in sets.values():
+        s["H5b"] = holds(s)
+    both = all(s["H5b"]["holds"] for s in sets.values())
+    pre = _kv(d / "preflight.txt")
+    return {"what": "H5b labeled corpus scan per PREREGISTRATION.md: 62 official openssh-server images x 5 CVEs; "
+                    "A = defensive-ai scan --version-only, B = defensive-ai scan (distro-aware), "
+                    "C = Trivy (reported, not in the H5b decision)",
+            "preregistration_commit": "59bc635a9a08e2d41219b5f41295c59da34359ac",
+            "preregistration_committed_at": "2026-11-27T20:12:52-05:00",
+            "scanned_from": pre["HEAD"], "started_at": (d / "started_at.txt").read_text().strip(),
+            "finished_at": (d / "finished_at.txt").read_text().strip(),
+            "rules_sha256": pre["rules_sha256"], "ubuntu_snapshot_sha256": pre["ubuntu_snapshot_sha256"],
+            "debian_snapshot_sha256": pre["debian_snapshot_in_use_sha256"],
+            "debian_tracker_json_sha256": pre["debian_raw_tracker_sha256"],
+            "snapshot_sha256_seen_in_B_findings": {k: sorted(v) for k, v in sorted(snap_shas.items())},
+            "trivy": " ".join((d / "trivy_version.txt").read_text().split()),
+            "B_calls": {"verified_package": len(pairs) - fallback - not_attempted,
+                        "banner_matched_no_snapshot_verdict_fell_back_to_banner_only": fallback,
+                        "banner_out_of_range_no_check_needed": not_attempted, "of": len(pairs)},
+            "trivy_status_breakdown": dict(sorted(trivy_status.items())),
+            "label_sets": sets,
+            "H5b": {"verdict": "supported" if both else "inconclusive",
+                    "rule": "supported only if it holds on both label sets (all labels AND tracker-only), otherwise inconclusive (PREREGISTRATION.md H5b)",
+                    "per_set": {k: v["H5b"]["holds"] for k, v in sets.items()}},
+            "missing_pairs": missing,
+            "pairs": pairs, "raw_dir": str(d.relative_to(ROOT))}
+
+
 def build_laptop() -> dict:
     d = RAW / "laptop"
     st = _kv(d / "setup.txt")
@@ -271,6 +355,8 @@ def main() -> int:
     built = {"timing.json": build_timing(), "machine.json": build_machine(), "comparison.json": build_comparison_current(),
              "comparison_alpine_archive.json": build_comparison_alpine_archive(),
              "corpus.json": build_corpus(), "laptop.json": build_laptop()}
+    if (RAW / "h5b" / "finished_at.txt").exists():
+        built["h5b.json"] = build_h5b()
     check = "--check" in sys.argv
     bad = 0
     for name, data in built.items():

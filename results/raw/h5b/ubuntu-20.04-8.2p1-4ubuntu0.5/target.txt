@@ -1,0 +1,6 @@
+image: dai-corpus:ubuntu-20.04-8.2p1-4ubuntu0.5
+image_id: sha256:296817d8876502187f2afdf7d5fb8eef677da49f19c0f2eb45d87fad8d5d83d7
+port: 2406
+greeting: SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.5
+installed: openssh-client=1:8.2p1-4ubuntu0.5 openssh-server=1:8.2p1-4ubuntu0.5 
+started_at: 2026-11-27T20:21:25-05:00

@@ -1,0 +1,6 @@
+image: dai-corpus:debian-13-10.0p1-7_deb13u1
+image_id: sha256:bebe74762093474f80946e9341d7669fd7e268c7003c9d9d62f4155fadd3f988
+port: 2459
+greeting: SSH-2.0-OpenSSH_10.0p2 Debian-7+deb13u1
+installed: openssh-client=1:10.0p1-7+deb13u1 openssh-server=1:10.0p1-7+deb13u1 
+started_at: 2026-11-27T20:24:42-05:00
