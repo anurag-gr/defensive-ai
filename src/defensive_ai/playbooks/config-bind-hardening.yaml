@@ -1,0 +1,28 @@
+id: config-bind-hardening
+name: Config bind and SSH hardening
+priority: 11
+goal: >
+  Plan (and optionally apply) file-based fixes only: stage an SSH hardening drop-in, and rebind
+  Redis or Ollama to 127.0.0.1. Dry-run prints a unified diff and changes nothing. Apply copies
+  each file aside first, writes the change, re-scans the targeted finding, and restores the backup
+  if the finding is still there. Does not enable the firewall or close ports with iptables.
+  Apply on the live host is refused unless the process is inside a container or --allow-host-apply
+  is given.
+triggers:
+  jobs: [fix]
+  techniques: []
+steps:
+  - id: scan
+    tool: scan_local_system
+    required: true
+    explain: Check SSH settings, Redis and Ollama bind addresses, and other local weak spots (read-only).
+  - id: plan
+    tool: run_mitigation
+    when: findings
+    args: {source: findings, min_severity: WARNING, actions: [harden_ssh, bind_loopback]}
+    explain: >
+      Stage SSH hardening and rebind Redis/Ollama to loopback (dry-run unless --apply). After
+      apply, the targeted finding is re-scanned; a failed verify restores the backup.
+  - id: report
+    tool: write_report
+    explain: Write the plain-language report.

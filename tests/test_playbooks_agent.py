@@ -7,7 +7,7 @@ from defensive_ai.common import AirGapViolation, airgap_guard
 from defensive_ai.playbooks import PlaybookError, condition_true, execute, load_playbooks, validate
 
 EXPECTED = {"local-vuln-triage", "multi-vector-defense", "port-and-service-lockdown",
-            "credential-and-brute-force", "airgap-health-check"}
+            "credential-and-brute-force", "airgap-health-check", "config-bind-hardening"}
 
 
 def test_all_playbooks_load():
@@ -75,3 +75,29 @@ def test_airgap_guard_blocks_internet_but_allows_loopback():
         c = socket.create_connection(s.getsockname(), timeout=1)
         c.close()
         s.close()
+
+
+def test_fix_job_plans_redis_bind_loopback(tmp_path):
+    """close_port on Redis is refined to bind_loopback before the playbook action filter."""
+    from tests.conftest import HDR, _line
+    root = tmp_path / "root"
+    (root / "proc/net").mkdir(parents=True)
+    tcp = HDR + _line(0, "00000000", 6379, "0A")
+    (root / "proc/net/tcp").write_text(tcp)
+    (root / "proc/net/tcp6").write_text(HDR)
+    (root / "proc/net/udp").write_text(HDR)
+    (root / "etc/redis").mkdir(parents=True)
+    (root / "etc/redis/redis.conf").write_text("bind 0.0.0.0\nport 6379\n")
+    (root / "etc/ssh").mkdir(parents=True)
+    (root / "etc/ssh/sshd_config").write_text("PermitRootLogin yes\n")
+    ctx = DefensiveAgent(scan_options={"root": str(root), "grab_banners": False,
+                                       "use_vulnhunter": False}).run("fix")
+    assert ctx["playbooks_run"] == ["config-bind-hardening"]
+    types = {m["action"]["type"] for m in ctx["mitigations"]}
+    assert "bind_loopback" in types
+    redis = [m for m in ctx["mitigations"] if m["action"].get("service") == "redis"]
+    assert redis and redis[0]["status"] == "planned"
+    assert "bind 127.0.0.1" in (redis[0].get("diff") or "")
+    assert "close_port" not in types
+    # the redis.conf on disk was not changed (dry-run)
+    assert (root / "etc/redis/redis.conf").read_text() == "bind 0.0.0.0\nport 6379\n"

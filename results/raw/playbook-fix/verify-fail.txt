@@ -1,0 +1,5 @@
+status: rolled-back
+rolled_back: True
+original_sha256_length: 51 bytes
+restored_byte_identical: True
+ok: verify failed, rollback restored a byte-identical original

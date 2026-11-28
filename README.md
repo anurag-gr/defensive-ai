@@ -288,6 +288,14 @@ plain-English output before and after a fix:
 
 A "missing firewall" case was left out because it can't be shown honestly inside a container (see that README).
 
+The same SSH, Redis-bind and Ollama-bind fixes can be applied for real, but **only inside a demo
+container** (`examples/playbook-fix/`, `--network none`). `defensive-ai fix` is a dry-run by default and
+prints a unified diff of each planned file change. `defensive-ai fix --apply` copies the file aside first,
+writes the change, re-scans the targeted finding, and restores the backup if the finding is still there
+(`defensive-ai rollback` does that restore by hand). The CLI refuses `--apply` on the live host unless the
+process is inside a container or you pass `--allow-host-apply`. The demo never uses that flag, and never
+applies on the host. Demo output is in `examples/playbook-fix/` and `results/raw/playbook-fix/`.
+
 ### Install and everyday commands
 
 ```bash
@@ -295,10 +303,13 @@ git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e .            # offline: pip install --no-index --find-links ./wheels -e .
 defensive-ai status         # is the box healthy and internet-free?
-defensive-ai scan           # check this machine (read-only)
+defensive-ai scan           # check this machine (read-only; planned file fixes include a unified diff)
+defensive-ai fix            # plan SSH / Redis / Ollama bind fixes (diffs only; nothing is changed)
+defensive-ai fix --apply    # inside a container: backup, apply, re-scan; rolls back if the finding remains
+defensive-ai rollback       # restore the last --apply backup (also automatic when verify fails)
 defensive-ai simulate       # watch the agent stop a made-up multi-vector attack
 defensive-ai defend --signals examples/signals.json --auth-log /var/log/auth.log
-defensive-ai playbooks --show multi-vector-defense
+defensive-ai playbooks --show config-bind-hardening
 pip install pytest jsonschema && pytest
 ```
 
@@ -376,7 +387,9 @@ host configuration. Snyk was not run (no account).
   without TLS.
 - **Playbook-driven response.** One agent picks YAML playbooks, links related alerts into one incident, and
   plans containment such as firewall blocks, closing ports and staged SSH hardening. Everything is a preview
-  until you pass `--apply`.
+  until you pass `--apply`. File-based fixes (`defensive-ai fix`) print a unified diff; `--apply` backs the
+  file up first, re-scans the targeted finding, and rolls back if it is still there. `--apply` on the live
+  host is refused unless you are inside a container or you pass `--allow-host-apply`.
 
 **What it doesn't do:** Trivy and Grype already do distro-aware vulnerability matching for container images and
 filesystems and find far more CVEs; Lynis audits host configuration; nmap+vulners matches network banners but needs
@@ -426,6 +439,7 @@ only. Licensed Apache-2.0.
   on Debian/Ubuntu containers only.
 - The laptop-like result comes from a snapshot of containers, not a physical laptop.
 - Container setups show no firewall by design, so a FIREWALL-OFF finding from a container snapshot is expected and is omitted from the laptop example.
+- `--apply` and `rollback` refuse to change the live host unless the process is inside a container or you pass `--allow-host-apply`. The playbook-fix demo runs only inside a container (`--network none`).
 - The comparison target is one image; Trivy's and Grype's caches were warm (the same image had been analysed before).
 
 ## Reproduce

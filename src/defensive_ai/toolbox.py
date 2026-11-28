@@ -19,6 +19,7 @@ from .common import (DATA_DIR, LEVEL_MEANING, LEVEL_RANK, AirGapViolation, airga
                      is_local_address, local_vulns, worst)
 from .correlate import correlate, signals_from_auth_log
 from .mitigate import actions_from_findings, actions_from_incidents, run_actions
+from .fixcycle import prefer_bind_loopback
 from .scanner import VulnHunterConnector, scan
 
 
@@ -100,13 +101,29 @@ def run_mitigation(ctx: Dict[str, Any], source: str = "findings", actions: Optio
         planned = actions_from_incidents(ctx.get("incidents", []))
     else:
         planned = actions_from_findings(ctx.get("findings", []), LEVEL_RANK.get(min_severity, 1))
+        planned = prefer_bind_loopback(planned, ctx.get("scan_options", {}).get("root", "/"))
     if actions:
         planned = [a for a in planned if a["type"] in actions]
     done = ctx.setdefault("_mitigation_keys", set())
+    verify_report = {}
     results = run_actions(planned, apply=ctx.get("apply", False), backend=ctx.get("firewall_backend"),
                           runner=ctx.get("runner") or __import__("subprocess").run,
-                          is_root=ctx.get("is_root"), root=ctx.get("scan_options", {}).get("root", "/"), done=done)
+                          is_root=ctx.get("is_root"), root=ctx.get("scan_options", {}).get("root", "/"), done=done,
+                          verify=ctx.get("apply", False), verify_fn=ctx.get("verify_fn"),
+                          verify_report=verify_report)
     ctx.setdefault("mitigations", []).extend(results)
+    if verify_report:
+        ctx["verify"] = verify_report
+        # Refresh findings so the report and CLI reflect the post-apply (or
+        # post-rollback) tree, not the stale pre-apply scan.
+        if ctx.get("apply") and (verify_report.get("ok") or verify_report.get("rolled_back")
+                                 or verify_report.get("checked") or verify_report.get("pending_restart")):
+            from .scanner import scan as _rescan
+            root = ctx.get("scan_options", {}).get("root", "/")
+            result = _rescan(root=root, use_vulnhunter=False, grab_banners=False, verify_packages=False)
+            ctx["findings"] = [f.to_dict() for f in result.findings]
+            if ctx.get("scan") is not None:
+                ctx["scan"]["findings"] = ctx["findings"]
     counts: Dict[str, int] = {}
     for r in results:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
@@ -207,6 +224,17 @@ def render_markdown(ctx: Dict[str, Any]) -> str:
         lines += ["## What we're doing to protect you", "", "| Status | Action | Command(s) |", "|---|---|---|"]
         for m in ctx["mitigations"]:
             lines.append(f"| {m['status']} | {m['explain']} | `{' ; '.join(m['commands'])}` |")
+            if m.get("diff"):
+                lines += ["", "```diff", m["diff"].rstrip(), "```", ""]
+        if ctx.get("verify"):
+            v = ctx["verify"]
+            if v.get("rolled_back"):
+                lines += ["Verify failed; the backup was restored. Remaining: "
+                          + ", ".join(r["id"] for r in v.get("remaining") or []) + ".", ""]
+            elif v.get("ok"):
+                lines += ["Re-scan: targeted findings cleared"
+                          + (("; pending restart: " + ", ".join(v["pending_restart"])) if v.get("pending_restart") else "")
+                          + ".", ""]
         lines.append("")
     if ctx.get("airgap"):
         lines += ["## Air-gap readiness", "", "| Status | Check | Detail |", "|---|---|---|"]

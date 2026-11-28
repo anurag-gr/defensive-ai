@@ -135,7 +135,7 @@ def check_ollama(listeners, root: str = "/") -> List[Finding]:
                            + (" OLLAMA_HOST is set to " + ", ".join(f"{s['value']!r} in {s['where']}" for s in exposed_settings)
                               + "." if exposed_settings else "")),
             why_it_matters=WHY, what_to_do=FIX, attack=["T1190", "T1133"],
-            action={"type": "close_port", "port": l.port, "proto": "tcp"},
+            action={"type": "bind_loopback", "service": "ollama", "port": l.port},
             details={"address": l.address, "port": l.port, "ollama_host_settings": settings,
                      "observed": f"listening socket {l.address}:{l.port}/tcp in /proc/net"},
             reference=OLLAMA_DOC_AUTH, evidence_grade="config_observed", check_id="ai:ollama-exposed"))
@@ -147,7 +147,8 @@ def check_ollama(listeners, root: str = "/") -> List[Finding]:
             what_we_found=(f"OLLAMA_HOST is {s['value']!r} in {s['where']}, which binds Ollama to {s['host']} "
                            f"port {s['port']}. Nothing is listening there right now."),
             why_it_matters=WHY + " It will be exposed the next time Ollama starts.", what_to_do=FIX,
-            attack=["T1133"], details={"ollama_host_settings": settings, "observed": s["where"]},
+            attack=["T1133"], action={"type": "bind_loopback", "service": "ollama"},
+            details={"ollama_host_settings": settings, "observed": s["where"]},
             reference=OLLAMA_DOC_DEFAULT, evidence_grade="config_observed", check_id="ai:ollama-host-setting"))
     return findings
 

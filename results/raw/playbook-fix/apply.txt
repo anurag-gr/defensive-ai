@@ -1,0 +1,81 @@
+
+defensive-ai 0.1.0 - file-based fixes (SSH, Redis bind, Ollama bind)
+====================================================================
+Mode: APPLY (changes allowed)   |   Internet: not used (air-gap guard on)
+Playbook chosen: config-bind-hardening  (it handles every 'fix' job)
+Scanner used: local - Built-in offline scanner.
+
+What we found
+=============
+
+[ACT!] ACTION NEEDED  No active firewall was detected
+  What we found:    We could not find an enabled firewall (ufw or nftables with a 'drop'
+    policy).
+  Why it matters:   Without a firewall, every service on this machine is reachable by anything
+    on the network.
+  What to do:       Turn on a firewall that blocks incoming connections by default and allows
+    only what you need.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1562.004
+
+[WARN] WARNING  SSH is reachable from the network
+  What we found:    SSH is listening on port 22/tcp on every network connection on this machine.
+  Why it matters:   SSH remote login is available.
+  What to do:       Keep SSH limited to your local network and use keys instead of passwords.
+  Evidence:         config_observed - observed - read directly from this machine's sockets,
+    settings or files
+  Attack type (MITRE ATT&CK): T1133, T1021.004
+
+What we're doing to protect you
+===============================
+- Bind redis to 127.0.0.1 only (this machine), so other machines cannot reach it.
+    Status: DONE
+    $ write-file /etc/redis/redis.conf
+    $ # then restart redis, or: redis-cli CONFIG SET bind 127.0.0.1
+    Planned change (unified diff):
+    --- /etc/redis/redis.conf (current)
+    +++ /etc/redis/redis.conf (planned)
+    @@ -65,7 +65,7 @@
+     # IF YOU ARE SURE YOU WANT YOUR INSTANCE TO LISTEN TO ALL THE INTERFACES
+     # JUST COMMENT OUT THE FOLLOWING LINE.
+     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    -bind 0.0.0.0
+    +bind 127.0.0.1
+     
+     # Protected mode is a layer of security protection, in order to avoid that
+     # Redis instances left open on the internet are accessed and exploited.
+- Bind ollama to 127.0.0.1 only (this machine), so other machines cannot reach it.
+    Status: DONE
+    $ write-file /etc/systemd/system/ollama.service.d/10-open.conf
+    $ # then restart Ollama so OLLAMA_HOST=127.0.0.1:11434 takes effect
+    Planned change (unified diff):
+    --- /etc/systemd/system/ollama.service.d/10-open.conf (current)
+    +++ /etc/systemd/system/ollama.service.d/10-open.conf (planned)
+    @@ -1,2 +1,2 @@
+     [Service]
+    -Environment=OLLAMA_HOST=0.0.0.0:11434
+    +Environment=OLLAMA_HOST=127.0.0.1:11434
+- Tighten SSH login settings: MaxAuthTries 3, PasswordAuthentication no, PermitRootLogin no, X11Forwarding no.
+    Status: STAGED (file written; reload or restart the service to take effect)
+    $ write-file /etc/ssh/sshd_config.d/90-defensive-ai.conf
+    $ sshd -t
+    Planned change (unified diff):
+    --- /etc/ssh/sshd_config.d/90-defensive-ai.conf (current)
+    +++ /etc/ssh/sshd_config.d/90-defensive-ai.conf (planned)
+    @@ -0,0 +1,5 @@
+    +# Written by defensive-ai. Confirm key-based login works, then reload sshd.
+    +MaxAuthTries 3
+    +PasswordAuthentication no
+    +PermitRootLogin no
+    +X11Forwarding no
+
+Verify (re-scan of targeted findings)
+=====================================
+Re-scan: cleared (PORT-TCP-6379, OLLAMA-EXPOSED-11434, SSHD-PERMITROOTLOGIN, SSHD-MAXAUTHTRIES,
+  SSHD-PASSWORDAUTHENTICATION, SSHD-X11FORWARDING).
+    Backup (kept): /var/lib/defensive-ai/backups/20261128T005528Z
+
+Bottom line
+===========
+[ACT!] ACTION NEEDED  Please fix this; it makes an attack noticeably easier.

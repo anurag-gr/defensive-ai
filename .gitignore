@@ -5,3 +5,4 @@ __pycache__/
 defensive-ai-out/
 dist/
 build/
+examples/playbook-fix/ollama-bind

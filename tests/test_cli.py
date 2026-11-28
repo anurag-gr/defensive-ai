@@ -62,3 +62,35 @@ def test_defend_with_signals_and_auth_log(tmp_path, capsys):
 
 def test_defend_needs_input(capsys):
     assert main(["defend"]) == 2
+
+
+def test_apply_refused_on_host_without_flag(monkeypatch, capsys):
+    monkeypatch.setattr("defensive_ai.fixcycle.running_in_container", lambda: False)
+    rc = main(["--no-color", "scan", "--apply", "--root", "/", "--no-banners", "--no-vulnhunter"])
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "refusing to apply changes on the host" in err
+    assert "--allow-host-apply" in err
+
+
+def test_fix_dry_run_on_fake_root_shows_diff(fake_root, capsys):
+    rc = main(["--no-color", "fix", "--root", str(fake_root), "--no-banners", "--no-vulnhunter"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "SAFE PREVIEW" in out
+    assert "Planned change (unified diff):" in out
+    assert "90-defensive-ai.conf" in out
+    assert "PermitRootLogin no" in out
+    # nothing written
+    assert not (fake_root / "etc/ssh/sshd_config.d/90-defensive-ai.conf").exists()
+
+
+def test_fix_help_documents_host_guard():
+    import defensive_ai.cli as cli
+    help_text = cli.build_parser().parse_args  # noqa: just get parser
+    p = cli.build_parser()
+    fix_help = p._subparsers._group_actions[0].choices["fix"].format_help()
+    assert "--allow-host-apply" in fix_help
+    assert "container" in fix_help.lower()
+    scan_help = p._subparsers._group_actions[0].choices["scan"].format_help()
+    assert "--allow-host-apply" in scan_help

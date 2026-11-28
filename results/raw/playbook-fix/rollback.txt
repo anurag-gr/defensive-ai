@@ -1,0 +1,7 @@
+
+Rollback
+========
+Restored backup /var/lib/defensive-ai/backups/20261128T005528Z.
+- /etc/ssh/sshd_config.d/90-defensive-ai.conf: removed
+- /etc/systemd/system/ollama.service.d/10-open.conf: restored  sha256=c2e6d73ccc5e3b107ce78981909829c96b7a81d8f78020310461f28b7a7bd969
+- /etc/redis/redis.conf: restored  sha256=ad48d2824551fd6aacf93562ea3acf3eccc7236aa8a3622f904a710e3d7a55e8

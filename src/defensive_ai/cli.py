@@ -122,14 +122,36 @@ def _print_mitigations(out: Out, ctx: Dict[str, Any]) -> None:
     if not mits:
         out.p("Nothing needs to change right now.")
         return
-    label = {"planned": "READY (run again with --apply to do it)", "applied": "DONE", "staged": "STAGED (check, then reload SSH)",
+    label = {"planned": "READY (run again with --apply to do it)", "applied": "DONE",
+             "staged": "STAGED (file written; reload or restart the service to take effect)",
              "needs-admin": "ACTION NEEDED: run with sudo to apply", "manual": "ACTION NEEDED: a person must do this",
-             "failed": "FAILED (see commands)"}
+             "failed": "FAILED (see commands)",
+             "rolled-back": "ROLLED BACK (re-scan still saw the finding; the original file was restored)"}
     for m in mits:
         print(f"- {m['explain']}")
         print(f"    Status: {label.get(m['status'], m['status'])}")
         for c in m["commands"]:
             print(f"    $ {c}")
+        if m.get("diff"):
+            print("    Planned change (unified diff):")
+            for line in m["diff"].splitlines() or ["(no changes)"]:
+                print("    " + line)
+    v = ctx.get("verify")
+    if v:
+        out.h("Verify (re-scan of targeted findings)")
+        if v.get("rolled_back"):
+            left = ", ".join(r["id"] for r in v.get("remaining") or []) or "(unspecified)"
+            out.p("Re-scan still found: " + left + ". The backup was restored automatically. "
+                  "The original files are byte-identical to what they were before apply.")
+            if v.get("backup"):
+                print(f"    Backup: {v['backup']}")
+        elif v.get("ok"):
+            checked = ", ".join(v.get("checked") or []) or "targeted findings"
+            out.p("Re-scan: cleared (" + checked + ").")
+            if v.get("pending_restart"):
+                out.p("Still waiting on a service restart to clear: " + ", ".join(v["pending_restart"]) + ".")
+            if v.get("backup"):
+                print(f"    Backup (kept): {v['backup']}")
 
 
 def _summary(out: Out, ctx: Dict[str, Any]) -> None:
@@ -155,7 +177,23 @@ def _agent(args, **kw) -> DefensiveAgent:
     return DefensiveAgent(apply=getattr(args, "apply", False), airgap=not args.no_airgap_guard, **kw)
 
 
+
+def _guard_host_writes(args) -> Optional[int]:
+    """Refuse --apply / rollback on the live host unless in a container or flagged."""
+    from .fixcycle import apply_allowed
+    root = getattr(args, "root", "/")
+    err = apply_allowed(root, getattr(args, "allow_host_apply", False))
+    if err:
+        print(err, file=sys.stderr)
+        return 2
+    return None
+
+
 def cmd_scan(args, out: Out) -> int:
+    if getattr(args, "apply", False):
+        refused = _guard_host_writes(args)
+        if refused is not None:
+            return refused
     opts = {"root": args.root, "use_vulnhunter": not args.no_vulnhunter, "grab_banners": not args.no_banners,
             "target": args.target, "verify_packages": not args.version_only}
     if args.vulnhunter_results:
@@ -193,6 +231,10 @@ def _defend_output(out: Out, ctx: Dict[str, Any], title: str) -> None:
 
 
 def cmd_defend(args, out: Out) -> int:
+    if getattr(args, "apply", False):
+        refused = _guard_host_writes(args)
+        if refused is not None:
+            return refused
     signals = _load_signals(args.signals) if args.signals else []
     if not signals and not args.auth_log:
         print("Nothing to analyze: give --signals FILE.json and/or --auth-log /var/log/auth.log")
@@ -329,6 +371,46 @@ def _exit(ctx: Dict[str, Any], args) -> int:
     return 0
 
 
+
+def cmd_fix(args, out: Out) -> int:
+    """Plan (default) or apply file-based SSH / Redis / Ollama fixes, then re-scan."""
+    if getattr(args, "apply", False):
+        refused = _guard_host_writes(args)
+        if refused is not None:
+            return refused
+    opts = {"root": args.root, "use_vulnhunter": not args.no_vulnhunter, "grab_banners": not args.no_banners,
+            "target": getattr(args, "target", "."), "verify_packages": not args.version_only}
+    ctx = _agent(args, scan_options=opts).run("fix", report_targets=_report_targets(args))
+    _print_banner(out, ctx, "file-based fixes (SSH, Redis bind, Ollama bind)")
+    scan = ctx.get("scan", {})
+    if scan:
+        print(f"Scanner used: {scan.get('engine', 'local')} - {scan.get('engine_message', '')}")
+    out.h("What we found")
+    _print_findings(out, ctx.get("findings") or [], args.limit)
+    _print_mitigations(out, ctx)
+    _summary(out, ctx)
+    return _exit(ctx, args)
+
+
+def cmd_rollback(args, out: Out) -> int:
+    """Restore the latest (or named) file backup written by --apply."""
+    refused = _guard_host_writes(args)
+    if refused is not None:
+        return refused
+    from .fixcycle import BackupError, latest_backup, restore_backup
+    try:
+        bdir = latest_backup(args.root, args.backup)
+        info = restore_backup(bdir, args.root)
+    except BackupError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    out.h("Rollback")
+    out.p(f"Restored backup {info['backup']}.")
+    for r in info["restored"]:
+        print(f"- {r['path']}: {r['action']}" + (f"  sha256={r['sha256']}" if r.get("sha256") else ""))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="defensive-ai", description="Air-gapped defensive AI: find weak spots, spot attacks, explain them plainly.")
     p.add_argument("--version", action="version", version=f"defensive-ai {__version__}")
@@ -352,7 +434,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="match CVEs on the greeting's version string only (banner_only); skip the installed-package "
                         "check against distro data (baseline method for the corpus study)")
     s.add_argument("--limit", type=int, default=15, help="max findings to print")
-    s.add_argument("--apply", action="store_true", help="actually apply safe local fixes (needs sudo)")
+    s.add_argument("--apply", action="store_true",
+                   help="apply safe local fixes (needs root). Refused on the live host unless "
+                        "you are inside a container or pass --allow-host-apply. File changes are "
+                        "backed up first and rolled back if a re-scan still sees the finding.")
+    s.add_argument("--allow-host-apply", action="store_true",
+                   help="allow --apply to change this machine even when not running inside a container")
     reports(s)
     s.set_defaults(func=cmd_scan)
 
@@ -360,7 +447,11 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--signals", metavar="FILE.json", help="alerts as a JSON list (see examples/signals.json)")
     d.add_argument("--auth-log", metavar="FILE", help="sshd auth log to check for password guessing")
     d.add_argument("--root", default="/")
-    d.add_argument("--apply", action="store_true", help="actually apply containment (needs sudo)")
+    d.add_argument("--apply", action="store_true",
+                   help="apply containment (needs root). Refused on the live host unless you are "
+                        "inside a container or pass --allow-host-apply.")
+    d.add_argument("--allow-host-apply", action="store_true",
+                   help="allow --apply to change this machine even when not running inside a container")
     reports(d)
     d.set_defaults(func=cmd_defend)
 
@@ -371,6 +462,30 @@ def build_parser() -> argparse.ArgumentParser:
     pb = sub.add_parser("playbooks", help="list the playbooks or show one")
     pb.add_argument("--show", metavar="ID")
     pb.set_defaults(func=cmd_playbooks)
+
+    fx = sub.add_parser("fix", help="plan or apply file-based SSH / Redis / Ollama bind fixes "
+                                    "(dry-run default; unified diffs; backup + verify + rollback)")
+    fx.add_argument("--root", default="/", help="filesystem root to inspect (default /)")
+    fx.add_argument("--no-vulnhunter", action="store_true", help="only use the built-in scanner")
+    fx.add_argument("--no-banners", action="store_true", help="do not read local service greetings")
+    fx.add_argument("--version-only", action="store_true",
+                    help="match CVEs on the greeting's version string only (banner_only)")
+    fx.add_argument("--limit", type=int, default=15, help="max findings to print")
+    fx.add_argument("--apply", action="store_true",
+                    help="backup, apply, re-scan; roll back if the targeted finding remains. "
+                         "Refused on the live host unless inside a container or --allow-host-apply.")
+    fx.add_argument("--allow-host-apply", action="store_true",
+                    help="allow --apply to change this machine even when not running inside a container")
+    reports(fx)
+    fx.set_defaults(func=cmd_fix)
+
+    rb = sub.add_parser("rollback", help="restore the last backup written by fix/scan --apply")
+    rb.add_argument("--root", default="/")
+    rb.add_argument("--backup", metavar="DIR", help="backup directory (default: the latest under "
+                    "<root>/var/lib/defensive-ai/backups/)")
+    rb.add_argument("--allow-host-apply", action="store_true",
+                    help="allow rollback to change this machine even when not running inside a container")
+    rb.set_defaults(func=cmd_rollback)
 
     st = sub.add_parser("status", help="health and air-gap readiness of this box")
     st.add_argument("--root", default="/")

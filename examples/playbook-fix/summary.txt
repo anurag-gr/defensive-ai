@@ -1,0 +1,39 @@
+Playbook-fix demo (America/New_York).
+
+The apply cycle ran ONLY inside the demo container dai-playbook-fix.
+The container used --network none (0 published ports).
+The host was never changed; --allow-host-apply was not passed.
+
+Base image: ubuntu@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+  Id: sha256:4c738ec33362ed21d54f5e6ca4eadc9f2707fd6516cd7eb5be2a772dfdfaa938
+Demo image: dai-playbook-fix:ubuntu-22.04
+  Id: sha256:88c35087074276cb3221c3c3f9f78eaf682f200ecf51f33f3a887352c6f9021c
+No new images were pulled (ubuntu:22.04 was already local; apt packages
+were installed at image-build time from Ubuntu archives, which are free).
+
+Services in the container (children of PID 1, not PID 1):
+- sshd with PermitRootLogin yes, PasswordAuthentication yes, X11Forwarding yes, MaxAuthTries 6
+  in /etc/ssh/sshd_config (drop-in 90-defensive-ai.conf is what apply writes)
+- redis-server with bind 0.0.0.0 in /etc/redis/redis.conf
+- /usr/local/bin/ollama (ollama-bind.c) with OLLAMA_HOST=0.0.0.0:11434
+
+Commands:
+- defensive-ai fix              (dry-run, unified diffs)
+- defensive-ai fix --apply      (backup, apply, re-scan, auto-rollback on verify fail)
+- demo_verify_fail.py           (forced verify failure; byte-identical restore)
+- defensive-ai rollback         (manual restore of the live apply backup)
+
+Ran: 2026-11-27T19:55:45-0500
+
+After a successful apply, the targeted findings are gone (PORT-TCP-6379, OLLAMA-EXPOSED-11434,
+SSHD-PERMITROOTLOGIN, SSHD-MAXAUTHTRIES, SSHD-PASSWORDAUTHENTICATION, SSHD-X11FORWARDING).
+Two findings remain on purpose: FIREWALL-OFF (container setups show no firewall by design) and
+PORT-TCP-22 (SSH is still listening; the drop-in is staged and sshd is not reloaded, so a
+password-only admin is not locked out). Redis and Ollama listen on 127.0.0.1 only.
+
+demo_verify_fail.py forced a verify failure on a temp redis.conf (live services untouched) and
+restored a byte-identical original (51 bytes).
+
+Manual defensive-ai rollback restored the three files and rebounded the live services; the
+after-rollback scan shows Redis, the SSH settings, and Ollama exposed again.
+
