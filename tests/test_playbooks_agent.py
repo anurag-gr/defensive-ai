@@ -79,7 +79,7 @@ def test_airgap_guard_blocks_internet_but_allows_loopback():
 
 def test_fix_job_plans_redis_bind_loopback(tmp_path):
     """close_port on Redis is refined to bind_loopback before the playbook action filter."""
-    from tests.conftest import HDR, _line
+    from conftest import HDR, _line
     root = tmp_path / "root"
     (root / "proc/net").mkdir(parents=True)
     tcp = HDR + _line(0, "00000000", 6379, "0A")
