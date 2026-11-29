@@ -1,0 +1,45 @@
+name: Wrong finding (false positive or missed CVE)
+description: defensive-ai reported a vulnerability that isn't there, or missed one that is.
+labels: [accuracy]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - False positive (reported, but the installed package is fixed / not affected)
+        - False negative (affected, but not reported)
+    validations:
+      required: true
+  - type: input
+    id: finding
+    attributes:
+      label: Finding ID and evidence grade
+      placeholder: "CVE-2024-6387-2222, verified_package"
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distro and release
+      placeholder: "Ubuntu 22.04 (jammy)"
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Installed package version
+      description: "Output of `dpkg-query -W <package>`"
+      placeholder: "openssh-server 1:8.9p1-3ubuntu0.10"
+    validations:
+      required: true
+  - type: input
+    id: tracker
+    attributes:
+      label: Distro tracker link
+      description: The Ubuntu or Debian security tracker page that shows the correct status.
+  - type: textarea
+    id: json
+    attributes:
+      label: The finding from `defensive-ai scan --json`
+      render: json

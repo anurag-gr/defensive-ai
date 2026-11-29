@@ -1,6 +1,21 @@
+<div align="center">
+
 # defensive-ai
 
+**An offline host-security scanner that tells you *how* it knows.**
+
+Distro-aware CVE checks · exposed AI-infrastructure checks (Ollama, Docker API, MCP, Open WebUI) · evidence-graded findings · fixes that verify themselves and roll back
+
 [![CI](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fanurag-gr%2Fdefensive-ai%2Fmain%2Fpyproject.toml&query=%24.project.version&label=version&color=blue)](CHANGELOG.md)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
+[![Network at scan time: none](https://img.shields.io/badge/network%20at%20scan%20time-none-2ea44f.svg)](THREAT_MODEL.md)
+[![Results: pre-registered](https://img.shields.io/badge/results-pre--registered-8957e5.svg)](PREREGISTRATION.md)
+
+[Quickstart](#try-it-in-one-command) · [Results](#results) · [How it works](#how-it-works) · [Prior art](#prior-art-and-what-is-different) · [Limitations](#limitations) · [Threat model](THREAT_MODEL.md) · [Changelog](CHANGELOG.md)
+
+</div>
 
 <!-- BEGIN:claim -->
 **defensive-ai is a fully offline host-security scanner.** It never fetches data while scanning, grades the evidence behind every finding (a version-banner match is capped at WARNING), checks for exposed AI infrastructure (Ollama, Docker API, MCP HTTP/SSE, Open WebUI, OpenClaw), and fixes through playbooks that show a diff, back the file up, re-scan to verify and roll back.
