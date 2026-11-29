@@ -14,7 +14,7 @@ Denial of service (D), Elevation of privilege (E).
 
 **In scope: the `defensive-ai` command-line tool as shipped in this repository.**
 
-- Entry point: console script `defensive-ai = defensive_ai.cli:main` (`pyproject.toml`). Python `>=3.9`; the only
+- Entry point: console script `defensive-ai = defensive_ai.cli:main` (`pyproject.toml`). Python `>=3.10`; the only
   runtime dependency is `PyYAML>=5.4` (`pyproject.toml`).
 - Commands (`src/defensive_ai/cli.py:419-495`): `scan`, `defend`, `simulate`, `playbooks`, `fix`, `rollback`, `status`, `update-data` (`cli.py:495`, the only command that uses the network). Global flags:
   `--no-color`, `--no-airgap-guard` (`cli.py:274-275`).
