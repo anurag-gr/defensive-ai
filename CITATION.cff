@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use defensive-ai in your work, please cite it as below."
+title: "defensive-ai"
+abstract: "Offline host-security scanner: distro-aware CVE checks, exposed AI-infrastructure checks, evidence-graded findings, and fixes that verify themselves and roll back."
+type: software
+authors:
+  - given-names: Anurag
+    family-names: Inampudi
+repository-code: "https://github.com/anurag-gr/defensive-ai"
+license: Apache-2.0
+keywords:
+  - security
+  - vulnerability-scanner
+  - offline
+  - cve
+  - linux
+  - ollama
+  - mcp
+  - devsecops

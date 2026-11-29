@@ -5,7 +5,7 @@
 # Requirements:
 #   - Linux (defensive-ai reads listening sockets from /proc/net/*)
 #   - Docker (a reachable daemon; `docker info` must work, honours DOCKER_HOST if you set it)
-#   - python3 >= 3.9 with venv; pip needs internet once to install PyYAML if no venv exists yet
+#   - python3 >= 3.10 with venv; pip needs internet once to install PyYAML if no venv exists yet
 #   - internet once to build the target image (ubuntu:22.04 base + an Ubuntu archive package)
 #   - free local port 2222 (override with DAI_DEMO_PORT=NNNN)
 #

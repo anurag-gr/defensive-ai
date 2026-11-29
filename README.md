@@ -1,6 +1,21 @@
+<div align="center">
+
 # defensive-ai
 
+**An offline host-security scanner that tells you *how* it knows.**
+
+Distro-aware CVE checks · exposed AI-infrastructure checks (Ollama, Docker API, MCP, Open WebUI) · evidence-graded findings · fixes that verify themselves and roll back
+
 [![CI](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/anurag-gr/defensive-ai/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fanurag-gr%2Fdefensive-ai%2Fmain%2Fpyproject.toml&query=%24.project.version&label=version&color=blue)](CHANGELOG.md)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
+[![Network at scan time: none](https://img.shields.io/badge/network%20at%20scan%20time-none-2ea44f.svg)](THREAT_MODEL.md)
+[![Results: pre-registered](https://img.shields.io/badge/results-pre--registered-8957e5.svg)](PREREGISTRATION.md)
+
+[Quickstart](#try-it-in-one-command) · [Results](#results) · [How it works](#how-it-works) · [Prior art](#prior-art-and-what-is-different) · [Limitations](#limitations) · [Threat model](THREAT_MODEL.md) · [Changelog](CHANGELOG.md)
+
+</div>
 
 <!-- BEGIN:claim -->
 **defensive-ai is a fully offline host-security scanner.** It never fetches data while scanning, grades the evidence behind every finding (a version-banner match is capped at WARNING), checks for exposed AI infrastructure (Ollama, Docker API, MCP HTTP/SSE, Open WebUI, OpenClaw), and fixes through playbooks that show a diff, back the file up, re-scan to verify and roll back.
@@ -16,7 +31,7 @@ Distro-aware package matching is not new: Trivy does it too, and it also had 0/2
 The earlier 50-pair run was inconclusive: version-only 10/40 (25.00%, 95% CI 14.19-40.19%) vs distro-aware 2/40 (5.00%, 95% CI 1.38-16.50%), intervals overlapped (H5: inconclusive). Source: [results/h5b.json](results/h5b.json), [results/corpus.json](results/corpus.json).
 <!-- END:claim -->
 
-> **Portfolio thesis:** "Can a $1,200 laptop run an AI agent that is both safe and cheap?" ToolStrike attacks the
+> **Portfolio thesis:** "Can an everyday laptop run an AI agent that is both safe and cheap?" ToolStrike attacks the
 > agent, the Skill Packager guard defends it, the Cost Ladder measures what that safety costs in joules, Defensive AI
 > secures the host it runs on.
 
@@ -40,7 +55,15 @@ git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
 ./demo.sh          # or: bash demo.sh
 ```
 
-Needs Linux, Docker and python3 (and internet once, to build the target image). `demo.sh` builds
+Or install just the CLI and scan your own machine (read-only by default). This needs only Linux and
+Python 3.10 or newer, not Docker:
+
+```bash
+pipx install git+https://github.com/anurag-gr/defensive-ai.git    # or: pip install git+https://github.com/anurag-gr/defensive-ai.git
+defensive-ai status && defensive-ai scan
+```
+
+The demo (`./demo.sh`) needs Linux, Docker and python3 (and internet once, to build the target image). It builds
 [`corpus/ubuntu-22.04-vulnerable`](corpus/ubuntu-22.04-vulnerable/Dockerfile): Ubuntu 22.04 (pinned by digest) with
 Ubuntu's own `openssh-server 1:8.9p1-3` from the jammy release pocket, older than the CVE-2024-6387 ("regreSSHion")
 fix `1:8.9p1-3ubuntu0.10`. It runs it on loopback only (nobody can log in), installs defensive-ai into `./.venv` if
@@ -538,6 +561,24 @@ to the raw files (`results/raw/corpus/preflight.txt`, `results/raw/h5b/preflight
 
 ## Related projects
 
-- **ToolStrike** (Attack Surface Mapper): attacks the agent and maps its tool-call attack surface.
-- **Defensive Skill Packager guard**: defends the agent against prompt injection and unsafe tool calls.
-- **Local Cost Ladder**: measures what that safety costs in joules on local hardware.
+These four projects ask one question: **can an everyday laptop run an AI agent that is both safe and cheap?**
+
+```mermaid
+flowchart LR
+  subgraph laptop["One laptop · local Qwen3 via Ollama on 127.0.0.1"]
+    TS["ToolStrike<br/>attack the agent"]
+    SG["Skill Packager guard<br/>defend the agent"]
+    CL["Local Cost Ladder<br/>measure the cost"]
+    DA["defensive-ai<br/>defend the host"]
+    HOST[("Ollama · MCP servers · Docker API")]
+  end
+  TS -- "compiled policy.yaml<br/>(opt-in loader, provisional schema)" --> SG
+  TS -. "shared agent-trace format" .-> SG
+  SG -. "shared agent-trace format" .-> CL
+  DA -- "checks for exposure" --> HOST
+```
+
+- **Attack the agent**: **ToolStrike** (publishing with its results): maps every tool-call path in an AI agent, scores it for prompt-injection risk, runs the attacks on a local model, and compiles confirmed paths into a deny policy.
+- **Defend the agent**: **Skill Packager guard** (publishing with its results): a deterministic guard at the tool-call boundary that blocks sensitive actions whose arguments came from untrusted tool output.
+- **Measure the cost**: **Local Cost Ladder** (publishing with its results): whole-laptop energy (GPU + CPU) per safe, successful task for local Qwen3 models, and when a bigger model saves energy.
+- **Defend the host**: **defensive-ai** (this repo): a fully offline host-security scanner with evidence-graded findings, AI-infrastructure exposure checks, and fixes that verify and roll back.
