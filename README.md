@@ -55,6 +55,13 @@ git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
 ./demo.sh          # or: bash demo.sh
 ```
 
+Or install just the CLI and scan your own machine (read-only by default):
+
+```bash
+pipx install git+https://github.com/anurag-gr/defensive-ai.git    # or: pip install git+https://github.com/anurag-gr/defensive-ai.git
+defensive-ai status && defensive-ai scan
+```
+
 Needs Linux, Docker and python3 (and internet once, to build the target image). `demo.sh` builds
 [`corpus/ubuntu-22.04-vulnerable`](corpus/ubuntu-22.04-vulnerable/Dockerfile): Ubuntu 22.04 (pinned by digest) with
 Ubuntu's own `openssh-server 1:8.9p1-3` from the jammy release pocket, older than the CVE-2024-6387 ("regreSSHion")
