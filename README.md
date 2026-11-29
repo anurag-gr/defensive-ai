@@ -31,7 +31,7 @@ Distro-aware package matching is not new: Trivy does it too, and it also had 0/2
 The earlier 50-pair run was inconclusive: version-only 10/40 (25.00%, 95% CI 14.19-40.19%) vs distro-aware 2/40 (5.00%, 95% CI 1.38-16.50%), intervals overlapped (H5: inconclusive). Source: [results/h5b.json](results/h5b.json), [results/corpus.json](results/corpus.json).
 <!-- END:claim -->
 
-> **Portfolio thesis:** "Can a $1,200 laptop run an AI agent that is both safe and cheap?" ToolStrike attacks the
+> **Portfolio thesis:** "Can an everyday laptop run an AI agent that is both safe and cheap?" ToolStrike attacks the
 > agent, the Skill Packager guard defends it, the Cost Ladder measures what that safety costs in joules, Defensive AI
 > secures the host it runs on.
 
@@ -55,14 +55,15 @@ git clone https://github.com/anurag-gr/defensive-ai.git && cd defensive-ai
 ./demo.sh          # or: bash demo.sh
 ```
 
-Or install just the CLI and scan your own machine (read-only by default):
+Or install just the CLI and scan your own machine (read-only by default). This needs only Linux and
+Python 3.10 or newer, not Docker:
 
 ```bash
 pipx install git+https://github.com/anurag-gr/defensive-ai.git    # or: pip install git+https://github.com/anurag-gr/defensive-ai.git
 defensive-ai status && defensive-ai scan
 ```
 
-Needs Linux, Docker and python3 (and internet once, to build the target image). `demo.sh` builds
+The demo (`./demo.sh`) needs Linux, Docker and python3 (and internet once, to build the target image). It builds
 [`corpus/ubuntu-22.04-vulnerable`](corpus/ubuntu-22.04-vulnerable/Dockerfile): Ubuntu 22.04 (pinned by digest) with
 Ubuntu's own `openssh-server 1:8.9p1-3` from the jammy release pocket, older than the CVE-2024-6387 ("regreSSHion")
 fix `1:8.9p1-3ubuntu0.10`. It runs it on loopback only (nobody can log in), installs defensive-ai into `./.venv` if
