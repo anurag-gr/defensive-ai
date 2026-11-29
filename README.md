@@ -553,6 +553,24 @@ to the raw files (`results/raw/corpus/preflight.txt`, `results/raw/h5b/preflight
 
 ## Related projects
 
-- **ToolStrike** (Attack Surface Mapper): attacks the agent and maps its tool-call attack surface.
-- **Defensive Skill Packager guard**: defends the agent against prompt injection and unsafe tool calls.
-- **Local Cost Ladder**: measures what that safety costs in joules on local hardware.
+These four projects ask one question: **can a $1,200 laptop run an AI agent that is both safe and cheap?**
+
+```mermaid
+flowchart LR
+  subgraph laptop["One laptop · RTX 5060 8 GB · local Qwen3 via Ollama on 127.0.0.1"]
+    TS["ToolStrike<br/>attack the agent"]
+    SG["Skill Packager guard<br/>defend the agent"]
+    CL["Local Cost Ladder<br/>measure the cost"]
+    DA["defensive-ai<br/>defend the host"]
+    HOST[("Ollama · MCP servers · Docker API")]
+  end
+  TS -- "compiled policy.yaml" --> SG
+  TS -. "shared agent-trace format" .-> SG
+  SG -. "shared agent-trace format" .-> CL
+  DA -- "checks for exposure" --> HOST
+```
+
+- **Attack the agent**: **ToolStrike** (publishing with its results): maps every tool-call path in an AI agent, scores it for prompt-injection risk, runs the attacks on a local model, and compiles confirmed paths into a deny policy.
+- **Defend the agent**: **Skill Packager guard** (publishing with its results): a deterministic guard at the tool-call boundary that blocks sensitive actions whose arguments came from untrusted tool output.
+- **Measure the cost**: **Local Cost Ladder** (publishing with its results): whole-laptop energy (GPU + CPU) per safe, successful task for local Qwen3 models, and when a bigger model saves energy.
+- **Defend the host**: **defensive-ai** (this repo): a fully offline host-security scanner with evidence-graded findings, AI-infrastructure exposure checks, and fixes that verify and roll back.
